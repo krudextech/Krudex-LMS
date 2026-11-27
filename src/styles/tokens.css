@@ -1,0 +1,159 @@
+/*
+ * Krudex design tokens. The only place colors, type, spacing, radii, shadows and motion are defined.
+ * Theme: follows the OS unless <html data-theme="light|dark"> overrides it (set from a cookie on the server).
+ * Every text/background pair below is checked to WCAG AA by scripts/check-contrast.ts.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Color — light */
+  --bg: #fbfaf7;
+  --surface: #ffffff;
+  --surface-2: #f3f1ec;
+  --border: #e4e0d8;
+  --border-strong: #8c867b;
+  --text: #16181d;
+  --text-muted: #5b5f68;
+  --accent: #0b6e63;
+  --accent-hover: #095c53;
+  --accent-fg: #ffffff;
+  --accent-soft: #e3f2ef;
+  --success: #1f7a3d;
+  --success-soft: #e6f3ea;
+  --warning: #8a5a00;
+  --warning-soft: #fbf0dc;
+  --danger: #b42318;
+  --danger-soft: #fbe9e7;
+  --focus: var(--accent);
+  --overlay: rgb(22 24 29 / 0.45);
+
+  /* Type */
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "Cascadia Code", monospace;
+  --text-xs: 0.75rem;   /* 12 */
+  --text-sm: 0.875rem;  /* 14 */
+  --text-base: 1rem;    /* 16 */
+  --text-lg: 1.125rem;  /* 18 */
+  --text-xl: 1.25rem;   /* 20 */
+  --text-2xl: 1.5rem;   /* 24 */
+  --text-3xl: 1.875rem; /* 30 */
+  --text-4xl: 2.375rem; /* 38 */
+  --text-5xl: 3rem;     /* 48 */
+  --leading-body: 1.6;
+  --leading-heading: 1.15;
+  --measure: 68ch;
+
+  /* Space (4px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+
+  /* Shape */
+  --radius-control: 6px;
+  --radius-card: 10px;
+  --radius-sheet: 16px;
+
+  /* Depth: cards use borders; only menus and overlays get shadows */
+  --shadow-raised: 0 1px 2px rgb(22 24 29 / 0.06), 0 4px 12px rgb(22 24 29 / 0.08);
+  --shadow-overlay: 0 8px 24px rgb(22 24 29 / 0.12), 0 24px 48px rgb(22 24 29 / 0.12);
+
+  /* Motion */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Dark palette, applied by OS preference unless the user chose light, or when the user chose dark. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0f1114;
+    --surface: #171a1f;
+    --surface-2: #1f232a;
+    --border: #2c313a;
+    --border-strong: #6b7380;
+    --text: #ecedef;
+    --text-muted: #a2a7b0;
+    --accent: #4cc3b1;
+    --accent-hover: #6dd0c1;
+    --accent-fg: #06201c;
+    --accent-soft: #15302c;
+    --success: #5bc783;
+    --success-soft: #16291d;
+    --warning: #e8b04b;
+    --warning-soft: #2e2413;
+    --danger: #f07167;
+    --danger-soft: #34191a;
+    --overlay: rgb(0 0 0 / 0.6);
+    --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 12px rgb(0 0 0 / 0.35);
+    --shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.45), 0 24px 48px rgb(0 0 0 / 0.45);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1114;
+  --surface: #171a1f;
+  --surface-2: #1f232a;
+  --border: #2c313a;
+  --border-strong: #6b7380;
+  --text: #ecedef;
+  --text-muted: #a2a7b0;
+  --accent: #4cc3b1;
+  --accent-hover: #6dd0c1;
+  --accent-fg: #06201c;
+  --accent-soft: #15302c;
+  --success: #5bc783;
+  --success-soft: #16291d;
+  --warning: #e8b04b;
+  --warning-soft: #2e2413;
+  --danger: #f07167;
+  --danger-soft: #34191a;
+  --overlay: rgb(0 0 0 / 0.6);
+  --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 12px rgb(0 0 0 / 0.35);
+  --shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.45), 0 24px 48px rgb(0 0 0 / 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}
+
+/* Print always uses the light palette (certificates printed from the dark theme must stay readable).
+   Same specificity as the dark selectors above and declared later, so it wins. */
+@media print {
+  :root:not([data-print-dark]) {
+    color-scheme: light;
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f3f1ec;
+    --border: #e4e0d8;
+    --border-strong: #8c867b;
+    --text: #16181d;
+    --text-muted: #5b5f68;
+    --accent: #0b6e63;
+    --accent-hover: #095c53;
+    --accent-fg: #ffffff;
+    --accent-soft: #e3f2ef;
+    --success: #1f7a3d;
+    --success-soft: #e6f3ea;
+    --warning: #8a5a00;
+    --warning-soft: #fbf0dc;
+    --danger: #b42318;
+    --danger-soft: #fbe9e7;
+    --shadow-raised: none;
+    --shadow-overlay: none;
+  }
+}

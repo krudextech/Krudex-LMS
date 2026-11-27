@@ -1,0 +1,60 @@
+"use client";
+
+import { useState } from "react";
+import { Button, Field, Input, Switch } from "@/components/ui";
+import { saveLesson } from "../actions";
+import { SaveMessage } from "./save-message";
+import { useSave, useUnsavedWarning } from "./use-save";
+
+type Props = {
+  courseId: string;
+  lesson: { id: string; moduleId: string; kind: "video" | "article" | "quiz" | "assignment"; title: string; durationMin: number; isPreview: boolean };
+};
+
+export function LessonDetailsForm({ courseId, lesson }: Props) {
+  const [title, setTitle] = useState(lesson.title);
+  const [duration, setDuration] = useState(String(lesson.durationMin));
+  const [isPreview, setIsPreview] = useState(lesson.isPreview);
+  const { pending, status, run, clear } = useSave();
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+
+  const dirty = title !== lesson.title || duration !== String(lesson.durationMin) || isPreview !== lesson.isPreview;
+  useUnsavedWarning(dirty);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    clear();
+    const res = await run(
+      () =>
+        saveLesson({
+          courseId,
+          moduleId: lesson.moduleId,
+          id: lesson.id,
+          title,
+          kind: lesson.kind,
+          durationMin: duration.trim() === "" ? 0 : duration,
+          isPreview,
+        }),
+      { inline: true, success: "Lesson details saved." },
+    );
+    setFieldErrors(res.ok ? {} : (res.error.fieldErrors ?? {}));
+  }
+
+  return (
+    <form onSubmit={submit} noValidate className="flex max-w-2xl flex-col gap-4">
+      <Field label="Lesson title" required error={fieldErrors.title?.[0]}>
+        <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} />
+      </Field>
+      <Field label="Duration (minutes)" error={fieldErrors.durationMin?.[0]} hint="Shown to learners in the syllabus. Whole minutes, 0 to 600." className="sm:max-w-48">
+        <Input type="number" inputMode="numeric" min={0} max={600} step={1} value={duration} onChange={(e) => setDuration(e.target.value)} />
+      </Field>
+      <Switch label="Free preview: anyone can watch this lesson without enrolling" checked={isPreview} onCheckedChange={setIsPreview} />
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit" loading={pending}>
+          Save details
+        </Button>
+        <SaveMessage status={status} dirty={dirty && !pending} />
+      </div>
+    </form>
+  );
+}

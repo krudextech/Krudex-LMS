@@ -1,0 +1,64 @@
+import { ChevronDown, CircleHelp, CirclePlay, ClipboardList, FileText, Lock, type LucideIcon } from "lucide-react";
+import { formatDuration } from "@/lib/format";
+import type { CourseDetail } from "../queries";
+import { PreviewLessonButton } from "./preview-lesson";
+
+const KIND: Record<CourseDetail["modules"][number]["lessons"][number]["kind"], { icon: LucideIcon; label: string }> = {
+  video: { icon: CirclePlay, label: "Video" },
+  article: { icon: FileText, label: "Reading" },
+  quiz: { icon: CircleHelp, label: "Quiz" },
+  assignment: { icon: ClipboardList, label: "Assignment" },
+};
+
+/** One native <details> per module: keyboard and screen-reader support come for free, and it works without JavaScript. */
+export function Syllabus({ modules }: { modules: CourseDetail["modules"] }) {
+  return (
+    <div className="flex flex-col gap-3">
+      {modules.map((module, index) => {
+        const total = module.lessons.reduce((sum, l) => sum + l.duration_sec, 0);
+        return (
+          <details key={module.id} open={index === 0} className="group rounded-card border border-border bg-surface">
+            <summary className="flex cursor-pointer list-none items-center gap-3 p-4 [&::-webkit-details-marker]:hidden">
+              <ChevronDown
+                strokeWidth={1.5}
+                aria-hidden="true"
+                className="size-5 shrink-0 text-muted transition-transform duration-[var(--duration-fast)] group-open:rotate-180"
+              />
+              <span className="min-w-0 flex-1 font-semibold text-text">{module.title}</span>
+              <span className="shrink-0 text-sm text-muted">
+                {module.lessons.length} {module.lessons.length === 1 ? "lesson" : "lessons"}
+                {total > 0 && <span className="max-sm:hidden"> · {formatDuration(total)}</span>}
+              </span>
+            </summary>
+            <ul className="border-t border-border">
+              {module.lessons.map((lesson) => {
+                const { icon: Icon, label } = KIND[lesson.kind];
+                return (
+                  <li
+                    key={lesson.id}
+                    className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-4 py-3 last:border-b-0"
+                  >
+                    <Icon strokeWidth={1.5} aria-hidden="true" className="size-5 shrink-0 text-muted" />
+                    <span className="min-w-0 flex-1 basis-40 text-sm text-text">
+                      <span className="sr-only">{label}: </span>
+                      {lesson.title}
+                    </span>
+                    <span className="shrink-0 text-sm text-muted">{lesson.duration_sec > 0 ? formatDuration(lesson.duration_sec) : ""}</span>
+                    {lesson.is_preview ? (
+                      <PreviewLessonButton lessonId={lesson.id} title={lesson.title} />
+                    ) : (
+                      <span className="flex w-20 shrink-0 justify-center">
+                        <Lock strokeWidth={1.5} aria-hidden="true" className="size-4 text-muted" />
+                        <span className="sr-only">Locked</span>
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </details>
+        );
+      })}
+    </div>
+  );
+}
