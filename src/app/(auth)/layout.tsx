@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { HeroStudy } from "@/components/art";
 import { SkipLink } from "@/components/shell/skip-link";
-import { Wordmark } from "@/components/shell/wordmark";
+import { Tagline, Wordmark } from "@/components/shell/wordmark";
 import { Card } from "@/components/ui";
 
 // Static on purpose: no session reads, so every auth page prerenders its shell.
@@ -20,6 +20,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       <div className="hidden w-1/2 max-w-xl flex-col justify-center gap-8 border-l border-border bg-surface-2 p-12 lg:flex">
         <HeroStudy className="h-auto w-full text-text" />
         <p className="max-w-prose font-display text-2xl text-text">Learn at your own pace. Pick up where you left off, one lesson at a time.</p>
+        <Tagline />
       </div>
     </div>
   );

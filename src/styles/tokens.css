@@ -1,4 +1,5 @@
 /*
+ * Krudex design tokens (brand: krudex.in palette — black, #2b7bb4 blue family; Outfit + Plus Jakarta Sans).
  * Krudex design tokens. The only place colors, type, spacing, radii, shadows and motion are defined.
  * Theme: follows the OS unless <html data-theme="light|dark"> overrides it (set from a cookie on the server).
  * Every text/background pair below is checked to WCAG AA by scripts/check-contrast.ts.
@@ -8,17 +9,17 @@
   color-scheme: light;
 
   /* Color — light */
-  --bg: #fbfaf7;
+  --bg: #fafafa;
   --surface: #ffffff;
-  --surface-2: #f3f1ec;
-  --border: #e4e0d8;
-  --border-strong: #8c867b;
-  --text: #16181d;
-  --text-muted: #5b5f68;
-  --accent: #0b6e63;
-  --accent-hover: #095c53;
+  --surface-2: #f4f4f5;
+  --border: #e5e5e5;
+  --border-strong: #8a8a8a;
+  --text: #0a0a0a;
+  --text-muted: #5c5c5c;
+  --accent: #236899;
+  --accent-hover: #1c557d;
   --accent-fg: #ffffff;
-  --accent-soft: #e3f2ef;
+  --accent-soft: #e6f0f8;
   --success: #1f7a3d;
   --success-soft: #e6f3ea;
   --warning: #8a5a00;
@@ -26,11 +27,11 @@
   --danger: #b42318;
   --danger-soft: #fbe9e7;
   --focus: var(--accent);
-  --overlay: rgb(22 24 29 / 0.45);
+  --overlay: rgb(0 0 0 / 0.5);
 
   /* Type */
-  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "Cascadia Code", monospace;
   --text-xs: 0.75rem;   /* 12 */
   --text-sm: 0.875rem;  /* 14 */
@@ -76,23 +77,23 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #0f1114;
-    --surface: #171a1f;
-    --surface-2: #1f232a;
-    --border: #2c313a;
-    --border-strong: #6b7380;
-    --text: #ecedef;
-    --text-muted: #a2a7b0;
-    --accent: #4cc3b1;
-    --accent-hover: #6dd0c1;
-    --accent-fg: #06201c;
-    --accent-soft: #15302c;
+    --bg: #000000;
+    --surface: #0a0a0a;
+    --surface-2: #121212;
+    --border: #262626;
+    --border-strong: #6b6b6b;
+    --text: #ededed;
+    --text-muted: #8f8f8f;
+    --accent: #4a9ede;
+    --accent-hover: #6fb3e6;
+    --accent-fg: #03111c;
+    --accent-soft: #0c1d2b;
     --success: #5bc783;
-    --success-soft: #16291d;
+    --success-soft: #0f2116;
     --warning: #e8b04b;
-    --warning-soft: #2e2413;
+    --warning-soft: #261d0e;
     --danger: #f07167;
-    --danger-soft: #34191a;
+    --danger-soft: #2b1314;
     --overlay: rgb(0 0 0 / 0.6);
     --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 12px rgb(0 0 0 / 0.35);
     --shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.45), 0 24px 48px rgb(0 0 0 / 0.45);
@@ -101,23 +102,23 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0f1114;
-  --surface: #171a1f;
-  --surface-2: #1f232a;
-  --border: #2c313a;
-  --border-strong: #6b7380;
-  --text: #ecedef;
-  --text-muted: #a2a7b0;
-  --accent: #4cc3b1;
-  --accent-hover: #6dd0c1;
-  --accent-fg: #06201c;
-  --accent-soft: #15302c;
+  --bg: #000000;
+  --surface: #0a0a0a;
+  --surface-2: #121212;
+  --border: #262626;
+  --border-strong: #6b6b6b;
+  --text: #ededed;
+  --text-muted: #8f8f8f;
+  --accent: #4a9ede;
+  --accent-hover: #6fb3e6;
+  --accent-fg: #03111c;
+  --accent-soft: #0c1d2b;
   --success: #5bc783;
-  --success-soft: #16291d;
+  --success-soft: #0f2116;
   --warning: #e8b04b;
-  --warning-soft: #2e2413;
+  --warning-soft: #261d0e;
   --danger: #f07167;
-  --danger-soft: #34191a;
+  --danger-soft: #2b1314;
   --overlay: rgb(0 0 0 / 0.6);
   --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 12px rgb(0 0 0 / 0.35);
   --shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.45), 0 24px 48px rgb(0 0 0 / 0.45);
@@ -138,15 +139,15 @@
     color-scheme: light;
     --bg: #ffffff;
     --surface: #ffffff;
-    --surface-2: #f3f1ec;
-    --border: #e4e0d8;
-    --border-strong: #8c867b;
-    --text: #16181d;
-    --text-muted: #5b5f68;
-    --accent: #0b6e63;
-    --accent-hover: #095c53;
+    --surface-2: #f4f4f5;
+    --border: #e5e5e5;
+    --border-strong: #8a8a8a;
+    --text: #0a0a0a;
+    --text-muted: #5c5c5c;
+    --accent: #236899;
+    --accent-hover: #1c557d;
     --accent-fg: #ffffff;
-    --accent-soft: #e3f2ef;
+    --accent-soft: #e6f0f8;
     --success: #1f7a3d;
     --success-soft: #e6f3ea;
     --warning: #8a5a00;

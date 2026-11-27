@@ -282,6 +282,12 @@
       //   "sender_name": "Admin"
       // },
 
+      // Branded auth emails (supabase/templates). Restart the local stack after editing.
+      "template": {
+        "confirmation": { "subject": "Confirm your email for Krudex", "content_path": "./supabase/templates/confirmation.html" },
+        "magic_link": { "subject": "Your Krudex sign-in link", "content_path": "./supabase/templates/magic_link.html" },
+        "recovery": { "subject": "Reset your Krudex password", "content_path": "./supabase/templates/recovery.html" }
+      },
       // Uncomment to customize email template
       // "template": {
       //   "invite": {

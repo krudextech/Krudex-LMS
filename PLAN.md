@@ -162,6 +162,8 @@ SEED_PASSWORD=                        # demo account password, seed script only
 ## B. UI, UX & graphic design system
 
 ### B.1 Identity
+> **Superseded 2026-11-28 by the Krudex brand** (logo reveal video + krudex.in): black/`#0a0a0a`/`#121212` surfaces, `#262626` borders, `#ededed` text, Krudex blue accent (`#236899` light theme, `#4a9ede` dark theme — `#2b7bb4` itself fails AA as text on dark cards), Outfit headings + Plus Jakarta Sans text, the split-X wordmark (`src/components/shell/wordmark.tsx`) and the BUILD • SOLVE • SCALE tagline. Values live in `src/styles/tokens.css`. The palette and fonts below are the original v1 proposal.
+
 **Krudex** — "a well-kept study": warm paper surfaces, ink text, one deep-teal accent, an editorial serif for headings. Calm, focused, not a SaaS dashboard.
 
 ### B.2 Color tokens (one accent; every pair checked to AA in Phase 1 with a contrast script)

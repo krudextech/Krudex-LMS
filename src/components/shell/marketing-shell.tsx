@@ -4,7 +4,7 @@ import { Menu } from "lucide-react";
 import { Button, IconButton, Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui";
 import { NavLink } from "./nav-link";
 import { SkipLink } from "./skip-link";
-import { Wordmark } from "./wordmark";
+import { Tagline, Wordmark } from "./wordmark";
 
 const links = [
   { href: "/courses", label: "Courses" },
@@ -71,7 +71,8 @@ export function MarketingShell({ children, account }: { children: ReactNode; acc
       <footer className="border-t border-border">
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-12 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex max-w-sm flex-col gap-2">
-            <p className="font-display text-xl font-semibold text-text">Krudex</p>
+            <Wordmark href={null} />
+            <Tagline />
             <p className="text-sm text-muted">Free courses in data, design and code, with certificates you can verify.</p>
           </div>
           <nav aria-label="Footer" className="flex flex-col gap-2 text-sm sm:items-end">
