@@ -11,7 +11,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       <SkipLink />
       <div className="flex min-w-0 flex-1 flex-col px-4 py-6 sm:px-8">
         <header>
-          <Wordmark />
+          <Wordmark className="text-3xl" />
         </header>
         <main id="main" tabIndex={-1} className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-8 focus:outline-none">
           <Card>{children}</Card>

@@ -19,14 +19,14 @@ export function Wordmark({ href = "/", className }: { href?: string | null; clas
   // Accessible name comes from content ("Krude" + a screen-reader-only "x"), not an aria-label, so it always
   // contains the visible text and voice-control users can say what they read.
   const mark = (
-    <span className={cn("inline-flex items-baseline font-display text-xl font-medium tracking-tight text-text", className)}>
+    <span className={cn("inline-flex items-baseline font-display text-2xl font-medium tracking-tight text-text", className)}>
       Krude
       <KrudexX className="ml-[0.04em] h-[0.7em] w-[0.7em]" />
       <span className="sr-only">x</span>
     </span>
   );
   return href ? (
-    <Link href={href} className="rounded-control">
+    <Link href={href} className="inline-flex min-h-6 items-center rounded-control">
       {mark}
     </Link>
   ) : (

@@ -50,7 +50,7 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
       <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex min-w-0 flex-col gap-10">
           <header className="flex flex-col items-start gap-4">
-            <Link href="/courses" className="inline-flex items-center gap-1 text-sm text-muted hover:text-text">
+            <Link href="/courses" className="inline-flex min-h-6 items-center gap-1 text-sm text-muted hover:text-text">
               <ChevronLeft strokeWidth={1.5} aria-hidden="true" className="size-4" />
               All courses
             </Link>

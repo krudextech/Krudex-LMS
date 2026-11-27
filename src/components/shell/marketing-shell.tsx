@@ -32,7 +32,7 @@ export function MarketingShell({ children, account }: { children: ReactNode; acc
       <SkipLink />
       <header className="border-b border-border bg-bg">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
-          <Wordmark />
+          <Wordmark className="text-3xl" />
           <nav aria-label="Main" className="hidden items-center gap-1 sm:flex">
             {links.map((link) => (
               <NavLink key={link.href} href={link.href} variant="top">
@@ -71,7 +71,7 @@ export function MarketingShell({ children, account }: { children: ReactNode; acc
       <footer className="border-t border-border">
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-12 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex max-w-sm flex-col gap-2">
-            <Wordmark href={null} />
+            <Wordmark href={null} className="text-3xl" />
             <Tagline />
             <p className="text-sm text-muted">Free courses in data, design and code, with certificates you can verify.</p>
           </div>
