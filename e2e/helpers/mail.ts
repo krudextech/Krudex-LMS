@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 
-const MAILPIT = "http://127.0.0.1:55424/api/v1";
+const MAILPIT = "http://127.0.0.1:34324/api/v1";
 
 /** Waits for the signup email in the local Mailpit inbox and returns its confirmation link. */
 export async function confirmationLink(email: string): Promise<string> {

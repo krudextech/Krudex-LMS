@@ -244,9 +244,9 @@ Env is validated with Zod at startup (`src/lib/env.ts`); a missing variable fail
 
 ## 8. Local development
 
-Verified commands live in `AGENTS.md` §3. Supabase CLI 3.x writes `supabase/config.jsonc` (not `config.toml`). This project uses ports **55420–55429** (API 55421, DB 55422, Studio 55423, Mailpit 55424) so it can run beside another local Supabase project on the default 5432x ports. Realtime, edge runtime and analytics are disabled because the app does not use them. Email confirmation is on, minimum password length 8, storage limit 500 MiB. The SQL seed is disabled; `pnpm seed` loads demo data through the Auth admin API and refuses to run against anything but a local URL.
+Verified commands live in `AGENTS.md` §3. Supabase CLI 3.x writes `supabase/config.jsonc` (not `config.toml`). This project uses ports **34320–34329** — below 49152 on purpose: Windows (Hyper-V/WinNAT) reserves blocks of ports in the 49152+ dynamic range at boot, which once swallowed the earlier 5542x choice (API 34321, DB 34322, Studio 34323, Mailpit 34324) so it can run beside another local Supabase project on the default 5432x ports. Realtime, edge runtime and analytics are disabled because the app does not use them. Email confirmation is on, minimum password length 8, storage limit 500 MiB. The SQL seed is disabled; `pnpm seed` loads demo data through the Auth admin API and refuses to run against anything but a local URL.
 
-Local auth emails are visible in Mailpit at http://127.0.0.1:55424.
+Local auth emails are visible in Mailpit at http://127.0.0.1:34324.
 
 Demo videos are four 20-second branded MP4s in `scripts/sample-media/`, generated locally by `node scripts/make-sample-videos.mjs` (records a canvas in the installed Chrome; no download). The seed uploads one per video lesson to the private `course-media` bucket, so demo playback uses the same signed-URL path as real uploads. (Public sample-video URLs were tried first and turned out to return 403.)
 

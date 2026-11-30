@@ -75,7 +75,7 @@ Memory is for durable facts that would change how a future session behaves: a us
 | `src/components/` | `ui/` primitives, `shell/` app shells, `art/` SVG illustrations and generators. |
 | `src/lib/` | `cn.ts`, `theme.ts`, generated `database.types.ts`. |
 | `src/styles/tokens.css` | The design tokens (single source). |
-| `supabase/` | `config.jsonc` (ports 55420–55429), `migrations/`. |
+| `supabase/` | `config.jsonc` (ports 34320–34329), `migrations/`. |
 | `scripts/` | `seed.ts` + `seed-data.ts` (demo data), `check-contrast.ts` (WCAG check of tokens). |
 | `.env.example` | Env var template; real values go in git-ignored `.env.local`. |
 
@@ -86,7 +86,7 @@ Keep this table to top-level folders and key root files. Keep it to top-level fo
 | Task | Command |
 |---|---|
 | Install dependencies | `pnpm install` |
-| Start local Supabase (Docker must be running) | `pnpm db:start` — API http://127.0.0.1:55421, Studio :55423, Mailpit :55424 |
+| Start local Supabase (Docker must be running) | `pnpm db:start` — API http://127.0.0.1:34321, Studio :34323, Mailpit :34324 |
 | Fill `.env.local` | copy `.env.example`, then take `API_URL`, `ANON_KEY`, `SERVICE_ROLE_KEY` from `pnpm exec supabase status -o env` |
 | Reset DB (re-applies all migrations, wipes data) | `pnpm db:reset` |
 | Load demo data (re-runnable) | `pnpm seed` — all demo accounts use `SEED_PASSWORD` from `.env.local` |

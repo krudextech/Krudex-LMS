@@ -20,7 +20,7 @@ pnpm seed
 pnpm dev
 ```
 
-Open http://localhost:3100. Emails sent by the app (sign-up confirmation, magic links, password resets) appear in Mailpit at http://127.0.0.1:55424. Supabase Studio is at http://127.0.0.1:55423.
+Open http://localhost:3100. Emails sent by the app (sign-up confirmation, magic links, password resets) appear in Mailpit at http://127.0.0.1:34324. Supabase Studio is at http://127.0.0.1:34323.
 
 ## Demo accounts
 
