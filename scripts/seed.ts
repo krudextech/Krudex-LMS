@@ -13,8 +13,9 @@ const env = (name: string): string => {
 };
 
 const url = env("NEXT_PUBLIC_SUPABASE_URL");
-if (!/^http:\/\/(127\.0\.0\.1|localhost):/.test(url)) {
-  throw new Error(`Refusing to seed ${url}: seeding deletes data and is only allowed against the local stack.`);
+// A hosted project can be seeded only by naming its exact URL in SEED_ALLOW_REMOTE (deliberate, one project at a time).
+if (!/^http:\/\/(127\.0\.0\.1|localhost):/.test(url) && process.env.SEED_ALLOW_REMOTE !== url) {
+  throw new Error(`Refusing to seed ${url}: seeding deletes data. Set SEED_ALLOW_REMOTE=${url} to seed this hosted project on purpose.`);
 }
 const db = createClient<Database>(url, env("SUPABASE_SERVICE_ROLE_KEY"), {
   auth: { persistSession: false, autoRefreshToken: false },
