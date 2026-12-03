@@ -1,0 +1,8 @@
+# Local-only folders: test output, screenshots and review notes never need to reach Vercel.
+.superpowers
+test-results
+playwright-report
+.vitest
+.next
+node_modules
+.env*
