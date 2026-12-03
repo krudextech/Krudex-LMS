@@ -1,5 +1,8 @@
 -- Regressions found after the main suite was written.
 begin;
+-- Hosted test runs log in as a helper role without access to the extensions schema; act as postgres, as locally.
+set local role postgres;
+set local search_path = public, extensions;
 create extension if not exists pgtap with schema extensions;
 select plan(3);
 
@@ -22,11 +25,11 @@ select is(
   'courses: the created course is a draft the owner can read'
 );
 
-reset role;
+set local role postgres;
 select set_config('request.jwt.claims', '', true);
 set local role anon;
 select is((select count(*)::int from public.courses where slug = 'regression-course-returning'), 0, 'courses: a visitor cannot see the new draft');
-reset role;
+set local role postgres;
 
 select * from finish();
 rollback;

@@ -1,5 +1,8 @@
 -- pgTAP: 06_storage (docs/TRD.md section 5). Fixtures are created inside the transaction and rolled back; no seed data is used.
 begin;
+-- Hosted test runs log in as a helper role without access to the extensions schema; act as postgres, as locally.
+set local role postgres;
+set local search_path = public, extensions;
 create extension if not exists pgtap with schema extensions;
 select plan(65);
 
@@ -24,7 +27,7 @@ begin
 end $$;
 create function pg_temp.as_pg() returns void language plpgsql as $$
 begin
-  execute 'reset role';
+  execute 'set local role postgres';
   perform set_config('request.jwt.claims', '', true);
 end $$;
 -- Run a query as the current role: row count / comma-joined sorted first column / rows touched by a write.
