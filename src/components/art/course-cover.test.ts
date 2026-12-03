@@ -1,4 +1,5 @@
 import { createElement } from "react";
+import { X_MIN_X } from "@/components/shell/wordmark";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { contrast } from "@/lib/contrast";
@@ -143,12 +144,12 @@ describe("CourseCover", () => {
   });
 
   it("keeps the big chevron clear of the title block for every seed", () => {
-    // The title is at x=32 and up to ~430 wide; the chevron's leftmost edge (polygon x=6) must start right of it.
+    // The title is at x=32 and up to ~430 wide; the mark's leftmost point (X_MIN_X, the blue tail) must start right of it.
     for (let seed = 0; seed < 200; seed++) {
       const html = render({ seed, title: "Supercalifragilistic expialidocious course" });
       const m = html.match(/translate\((-?\d+) -?\d+\) scale\(([\d.]+)\)" stroke="none"/);
       expect(m, `seed ${seed}`).not.toBeNull();
-      expect(Number(m![1]) + 6 * Number(m![2]), `seed ${seed}`).toBeGreaterThanOrEqual(450 - 1e-6);
+      expect(Number(m![1]) + X_MIN_X * Number(m![2]), `seed ${seed}`).toBeGreaterThanOrEqual(450 - 1e-6);
     }
   });
 

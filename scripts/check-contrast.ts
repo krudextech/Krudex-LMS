@@ -37,6 +37,9 @@ const pairs: [string, string, number][] = [
   ["border-strong", "surface", 3],
   ["border-strong", "bg", 3],
   ["accent", "bg", 3],
+  // The logo X is a graphic (3:1), on the page background and on cards.
+  ["brand-blue", "bg", 3],
+  ["brand-blue", "surface", 3],
 ];
 
 let failures = 0;

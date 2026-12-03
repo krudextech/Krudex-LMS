@@ -17,6 +17,8 @@
   --text: #0a0a0a;
   --text-muted: #5c5c5c;
   --accent: #236899;
+  /* The logo's royal blue (krudex-global-logo-royal). Same in every theme; used only for the X mark, never for text. */
+  --brand-blue: #2b7cb4;
   --accent-hover: #1c557d;
   --accent-fg: #ffffff;
   --accent-soft: #e6f0f8;

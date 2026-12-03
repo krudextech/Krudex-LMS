@@ -19,11 +19,12 @@ function SplitXSeal() {
   return (
     <svg data-split-x viewBox="0 0 100 100" aria-hidden="true" focusable="false" className="krx-draw size-9 shrink-0 sm:size-12">
       <g fill="none" strokeWidth="3" strokeLinejoin="round" className="[--krx-draw-duration:300ms]">
-        <polygon points={X_LEFT} pathLength={1} stroke="var(--accent)" />
         <polygon points={X_RIGHT} pathLength={1} stroke="var(--text)" className="[--krx-delay:60ms]" />
+        <polygon points={X_LEFT} pathLength={1} stroke="var(--brand-blue)" />
       </g>
-      <polygon points={X_LEFT} fill="var(--accent)" className={fill} />
+      {/* Light first, blue on top where they cross, as in the logo. */}
       <polygon points={X_RIGHT} fill="var(--text)" className={fill} />
+      <polygon points={X_LEFT} fill="var(--brand-blue)" className={fill} />
     </svg>
   );
 }

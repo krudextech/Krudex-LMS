@@ -31,9 +31,10 @@ export function HeroMark({ className }: { className?: string }) {
           <line key={l.x} x1={l.x} y1={-20} x2={l.x - 60} y2={130} strokeOpacity={l.opacity} />
         ))}
       </g>
-      <circle className="krx-hero-glow" cx="50" cy="50" r="60" fill={`url(#${glowId})`} />
-      <polygon className="krx-chevron-left" points={X_LEFT} fill="var(--accent)" />
+      <circle className="krx-hero-glow" cx="58" cy="49" r="60" fill={`url(#${glowId})`} />
+      {/* Light first, blue on top where they cross, as in the logo. */}
       <polygon className="krx-chevron-right" points={X_RIGHT} fill="var(--text)" />
+      <polygon className="krx-chevron-left" points={X_LEFT} fill="var(--brand-blue)" />
     </svg>
   );
 }

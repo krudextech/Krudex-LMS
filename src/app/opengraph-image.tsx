@@ -1,11 +1,13 @@
 import { ImageResponse } from "next/og";
+import { X_LEFT, X_RIGHT } from "@/components/shell/wordmark";
 
 // Link-preview image for the whole site: the Krudex mark and tagline on black, like the brand reveal.
 export const alt = "Krudex — free courses with certificates you can verify";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const BLUE = "#4a9ede";
+// Literal colours: the image renderer cannot read CSS variables. BLUE is the logo blue (--brand-blue).
+const BLUE = "#2b7cb4";
 const WHITE = "#fafafa";
 
 export default function Image() {
@@ -26,9 +28,9 @@ export default function Image() {
       >
         <div style={{ display: "flex", alignItems: "flex-end", fontSize: 150, fontWeight: 600, letterSpacing: -4 }}>
           Krude
-          <svg width="108" height="108" viewBox="0 0 100 100" style={{ marginLeft: -22, marginBottom: 24 }}>
-            <polygon points="6,2 30,2 58,50 30,98 6,98 34,50" fill={BLUE} />
-            <polygon points="94,2 70,2 42,50 70,98 94,98 66,50" fill={WHITE} />
+          <svg width="108" height="108" viewBox="0 0 100 100" style={{ marginLeft: -35, marginBottom: 23 }}>
+            <polygon points={X_RIGHT} fill={WHITE} />
+            <polygon points={X_LEFT} fill={BLUE} />
           </svg>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 24, fontSize: 30, letterSpacing: 12, color: "#d4d4d4" }}>

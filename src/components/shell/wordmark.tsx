@@ -1,19 +1,22 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 
-/** Polygon points of the two chevrons, shared by every drawing of the X (hero mark, completion seal). */
-export const X_LEFT = "6,2 30,2 58,50 30,98 6,98 34,50";
-export const X_RIGHT = "94,2 70,2 42,50 70,98 94,98 66,50";
-
 /**
- * The Krudex "X": two chevrons meeting in the middle — a blue one pointing right and a light one pointing left,
- * as in the brand logo reveal. Colors come from tokens, so it works on light and dark backgrounds.
+ * The two strokes of the X, traced from the logo (krudex-global-logo-royal) into a 100-unit box, shared by every drawing
+ * of the X. Blue ">" from the x-height down past the baseline; light "<" from above the x-height down to the baseline
+ * (y=84). Their bends meet at (58,49); draw the light one first so the blue sits on top, as in the logo.
  */
-export function KrudexX({ className, blue = "var(--accent)", light = "var(--text)" }: { className?: string; blue?: string; light?: string }) {
+export const X_LEFT = "21.2,17.6 36.3,17.6 58.1,49 17.5,100 1.5,100 42.8,49";
+export const X_RIGHT = "83.4,0 98.5,0 59,48.7 82.8,82.4 67.7,82.4 43.8,49";
+/** Leftmost x of the mark (the blue tail's bottom-left corner). */
+export const X_MIN_X = 1.5;
+
+/** The Krudex "X" from the logo. Colors come from tokens, so the light stroke follows the theme. */
+export function KrudexX({ className, blue = "var(--brand-blue)", light = "var(--text)" }: { className?: string; blue?: string; light?: string }) {
   return (
     <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false" className={className}>
-      <polygon points={X_LEFT} fill={blue} />
       <polygon points={X_RIGHT} fill={light} />
+      <polygon points={X_LEFT} fill={blue} />
     </svg>
   );
 }
@@ -23,9 +26,10 @@ export function Wordmark({ href = "/", className }: { href?: string | null; clas
   // Accessible name comes from content ("Krude" + a screen-reader-only "x"), not an aria-label, so it always
   // contains the visible text and voice-control users can say what they read.
   const mark = (
-    <span className={cn("inline-flex items-baseline font-display text-2xl font-medium tracking-tight text-text", className)}>
+    <span className={cn("inline-flex items-baseline font-display text-2xl font-semibold tracking-[-0.04em] text-text", className)}>
       Krude
-      <KrudexX className="ml-[0.04em] h-[0.7em] w-[0.7em]" />
+      {/* Sized from the logo: 0.72em tall, tail hangs 0.115em below the baseline and tucks under the "e". */}
+      <KrudexX className="relative top-[0.115em] -ml-[0.15em] h-[0.72em] w-[0.72em] shrink-0" />
       <span className="sr-only">x</span>
     </span>
   );

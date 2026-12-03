@@ -1,3 +1,4 @@
+import { X_LEFT, X_MIN_X, X_RIGHT } from "@/components/shell/wordmark";
 import { ArtSvg } from "./illustrations";
 import { createRandom, hashString } from "./random";
 
@@ -9,10 +10,6 @@ import { createRandom, hashString } from "./random";
 
 const SPACE_WIDTH = 640;
 const SIZES = { card: { width: 640, height: 360 }, share: { width: 1200, height: 630 } } as const;
-
-/** Same polygons as `KrudexX` in shell/wordmark.tsx, in a 100-unit box. */
-const X_LEFT = "6,2 30,2 58,50 30,98 6,98 34,50";
-const X_RIGHT = "94,2 70,2 42,50 70,98 94,98 66,50";
 
 export const COVER_PALETTE = [
   { bg: "#0b2a45", chevron: "#4a9ede" },
@@ -96,8 +93,8 @@ export function CourseCover({ seed, title, categoryName, variant = "card", class
 
   const rnd = createRandom(seed);
   const big = rnd.int(32, 44) / 10;
-  // The chevron's leftmost edge (polygon x=6) stays right of the widest title line.
-  const bigX = Math.max(SPACE_WIDTH - Math.round(big * rnd.int(55, 80)), Math.ceil(TITLE_CLEAR_X - 6 * big));
+  // The mark's leftmost point (the blue tail) stays right of the widest title line.
+  const bigX = Math.max(SPACE_WIDTH - Math.round(big * rnd.int(55, 80)), Math.ceil(TITLE_CLEAR_X - X_MIN_X * big));
   const bigY = Math.round(spaceHeight / 2 - big * 50) + rnd.int(-60, 60);
   const small = rnd.int(12, 20) / 10;
   const smallX = rnd.int(260, 480);
@@ -113,12 +110,13 @@ export function CourseCover({ seed, title, categoryName, variant = "card", class
         <rect width={SPACE_WIDTH} height={spaceHeight} fill={bg} stroke="none" />
 
         <g transform={`translate(${smallX} ${smallY}) scale(${small})`} stroke={chevron} strokeOpacity={0.35} strokeWidth={2 / small}>
-          <polygon points={X_LEFT} />
           <polygon points={X_RIGHT} />
+          <polygon points={X_LEFT} />
         </g>
+        {/* Light first, blue (category colour) on top where they cross, as in the logo. */}
         <g transform={`translate(${bigX} ${bigY}) scale(${big})`} stroke="none">
-          <polygon points={X_LEFT} fill={chevron} />
           <polygon points={X_RIGHT} fill={WHITE} fillOpacity={0.14} />
+          <polygon points={X_LEFT} fill={chevron} />
         </g>
 
         {category ? (

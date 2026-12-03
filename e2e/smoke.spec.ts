@@ -139,6 +139,13 @@ test("the login page renders", async ({ page }) => {
 });
 
 test("course page counts up to the real numbers", async ({ page }) => {
+  // Record animation starts from the first paint: on a slow dev server the 600 ms count-up can finish before
+  // goto() returns, so polling getAnimations() afterwards would miss it.
+  await page.addInitScript(() => {
+    const w = window as unknown as { __starts: string[] };
+    w.__starts = [];
+    document.addEventListener("animationstart", (e) => w.__starts.push(e.animationName), true);
+  });
   await page.goto("/courses/sql-for-product-analysts");
   const lessons = page.getByRole("listitem").filter({ hasText: /lessons?/ }).first();
   // textContent: innerText would put the visually hidden number on its own line.
@@ -146,7 +153,7 @@ test("course page counts up to the real numbers", async ({ page }) => {
   expect(text).toMatch(/^\d+ lessons?/);
   const end = Number(text.match(/^\d+/)![0]);
   const count = lessons.locator(".krx-count");
-  expect(await count.evaluate((el) => el.getAnimations().length)).toBeGreaterThan(0);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __starts: string[] }).__starts)).toContain("krx-count");
   await page.waitForTimeout(800);
   expect(await count.evaluate((el) => getComputedStyle(el).getPropertyValue("--krx-n"))).toBe(String(end));
 });
