@@ -4,7 +4,7 @@ begin;
 set local role postgres;
 set local search_path = public, extensions;
 create extension if not exists pgtap with schema extensions;
-select plan(74);
+select plan(80);
 
 -- Helpers. Impersonation: as_user/as_anon/as_nouid switch the DB role; as_pg returns to postgres.
 grant all on table __tcache__ to authenticated, anon;
@@ -152,10 +152,23 @@ select is((select full_name from public.profiles where id = 'dddddddd-0000-0000-
 
 -- ================================================================ profiles: read
 select pg_temp.as_anon();
-select is(pg_temp.cnt($$select 1 from public.profiles where id in ('aaaaaaaa-0000-0000-0000-000000000001', 'cccccccc-0000-0000-0000-000000000001')$$), 2, 'profiles: anon can read public profiles');
+select is(pg_temp.cnt($$select 1 from public.profiles where id in ('aaaaaaaa-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000001')$$), 2, 'profiles: anon can read instructor and admin profiles');
+select is(pg_temp.cnt($$select 1 from public.profiles where id = 'cccccccc-0000-0000-0000-000000000001'$$), 0, 'profiles: anon cannot read a learner profile');
 select is(pg_temp.affected($$update public.profiles set full_name = 'Hacked' where id = 'cccccccc-0000-0000-0000-000000000001'$$), 0, 'profiles: anon update affects no rows');
 select pg_temp.as_pg();
 select is((select full_name from public.profiles where id = 'cccccccc-0000-0000-0000-000000000001'), 'PT Learner One', 'profiles: anon update left the row unchanged');
+
+-- ================================================================ profiles: who can see a learner
+select pg_temp.as_user('cccccccc-0000-0000-0000-000000000002');
+select is(pg_temp.cnt($$select 1 from public.profiles where id = 'cccccccc-0000-0000-0000-000000000001'$$), 0, 'profiles: a learner cannot read another learner');
+select is(pg_temp.cnt($$select 1 from public.profiles where id = 'cccccccc-0000-0000-0000-000000000002'$$), 1, 'profiles: a learner can read their own profile');
+select pg_temp.as_user('bbbbbbbb-0000-0000-0000-000000000001');
+select is(pg_temp.cnt($$select 1 from public.profiles where id = 'cccccccc-0000-0000-0000-000000000001'$$), 1, 'profiles: an instructor can read a learner enrolled in their course');
+select pg_temp.as_user('bbbbbbbb-0000-0000-0000-000000000002');
+select is(pg_temp.cnt($$select 1 from public.profiles where id = 'cccccccc-0000-0000-0000-000000000001'$$), 0, 'profiles: an instructor cannot read a learner who is not in their courses');
+select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000001');
+select is(pg_temp.cnt($$select 1 from public.profiles where id = 'cccccccc-0000-0000-0000-000000000001'$$), 1, 'profiles: an admin can read any learner');
+select pg_temp.as_pg();
 
 -- ================================================================ profiles: self update and the role guard
 select pg_temp.as_user('cccccccc-0000-0000-0000-000000000001');

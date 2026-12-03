@@ -115,15 +115,13 @@ test("the instructor builds the curriculum and submits the course for review", a
 
   // Make the first lesson a free preview.
   await page.getByRole("link", { name: "Back to curriculum" }).click();
-  // A toggle clicked right after navigating back is sometimes dropped (state flips and reverts, no request is sent),
-  // so retry until the save is confirmed. See the report.
-  const preview = page.getByRole("switch", { name: "Free preview" }).first();
-  await expect(async () => {
-    await preview.check();
-    await expect(toastText(page, "Lesson is now a free preview.")).toBeVisible({ timeout: 3000 });
-  }).toPass({ timeout: 30_000, intervals: [500] });
+  // Exact name: the lesson editor just left stays in the DOM hidden (Next keeps recent routes), and its own switch,
+  // "Free preview: anyone can watch…", would otherwise match first and never become clickable.
+  const preview = page.getByRole("switch", { name: "Free preview", exact: true }).first();
+  await preview.check();
+  await expect(toastText(page, "Lesson is now a free preview.")).toBeVisible();
   await page.reload();
-  await expect(page.getByRole("switch", { name: "Free preview" }).first()).toBeChecked();
+  await expect(page.getByRole("switch", { name: "Free preview", exact: true }).first()).toBeChecked();
 
   // Settings: summary, one outcome, cover.
   await page.goto(`/studio/courses/${courseId}/settings`);

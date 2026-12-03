@@ -391,7 +391,7 @@ All six phases are built. Evidence comes from runs, not from reading code: **E2E
 Performance (production build, local machine, installed Chrome, median of 3 cold loads): `/` FCP/LCP 112 ms, `/courses` 104 ms, course page FCP 92 ms / LCP 392 ms. Lighthouse itself was not run (not installed).
 
 **Known issues and limits (v1)**
-- Curriculum builder: a click on the "Free preview" switch in the first moments after navigating back from a lesson editor can be overwritten by the arriving server refresh (seen in dev mode only).
+- Resolved 2026-12-03: the flaky "Free preview" step in the course-lifecycle journey was a test locator, not the app. The lesson editor just left stays in the DOM hidden (Activity) and its "Free preview: anyone can watch…" switch matched first; the test now matches the curriculum switch by exact name (passes 4/4 on a production build, 2/2 in dev).
 - Not-found on dynamic routes renders the not-found page with HTTP 200 (Next streams before `notFound()`); pages carry `noindex`.
 - Replacing an uploaded video or cover, or deleting a draft course, leaves the old files in Storage.
 - Roster and CSV load up to 1,000 learners per course (PostgREST row cap); notifications page shows the newest 50.
