@@ -119,6 +119,17 @@ async function settle(page: Page) {
     null,
     { timeout: 15_000 },
   );
+  // Let finite entrance animations (delayed hero fades, draw-ins) end: axe reads colours mid-fade otherwise.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        // Scroll-driven (view()) animations never finish on their own, and ambient loops never end.
+        .filter((a) => a.timeline === document.timeline && a.effect?.getComputedTiming().iterations !== Infinity)
+        // A paused or idle animation never finishes; give up on it after 5 s rather than hang the audit.
+        .map((a) => Promise.race([a.finished.catch(() => {}), new Promise((resolve) => setTimeout(resolve, 5000))])),
+    ),
+  );
   await page.waitForTimeout(250); // let transitions finish before measuring contrast
 }
 

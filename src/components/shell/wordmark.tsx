@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 
+/** Polygon points of the two chevrons, shared by every drawing of the X (hero mark, completion seal). */
+export const X_LEFT = "6,2 30,2 58,50 30,98 6,98 34,50";
+export const X_RIGHT = "94,2 70,2 42,50 70,98 94,98 66,50";
+
 /**
  * The Krudex "X": two chevrons meeting in the middle — a blue one pointing right and a light one pointing left,
  * as in the brand logo reveal. Colors come from tokens, so it works on light and dark backgrounds.
@@ -8,8 +12,8 @@ import { cn } from "@/lib/cn";
 export function KrudexX({ className, blue = "var(--accent)", light = "var(--text)" }: { className?: string; blue?: string; light?: string }) {
   return (
     <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false" className={className}>
-      <polygon points="6,2 30,2 58,50 30,98 6,98 34,50" fill={blue} />
-      <polygon points="94,2 70,2 42,50 70,98 94,98 66,50" fill={light} />
+      <polygon points={X_LEFT} fill={blue} />
+      <polygon points={X_RIGHT} fill={light} />
     </svg>
   );
 }

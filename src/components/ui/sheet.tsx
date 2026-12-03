@@ -9,16 +9,16 @@ export const SheetClose = DialogPrimitive.Close;
 
 type SheetSide = "right" | "left" | "bottom";
 
-// "right" turns into a bottom sheet below 640px. Each side slides in from its edge via @starting-style.
+// "right" turns into a bottom sheet below 640px. Each side slides from its edge: krx-sheet reads --krx-sheet-from.
 const sides: Record<SheetSide, string> = {
   right:
     "max-sm:inset-x-0 max-sm:bottom-0 max-sm:max-h-[85dvh] max-sm:rounded-t-sheet max-sm:border-t " +
     "sm:inset-y-0 sm:right-0 sm:w-full sm:max-w-sm sm:border-l " +
-    "max-sm:starting:data-[state=open]:translate-y-full sm:starting:data-[state=open]:translate-x-full",
+    "max-sm:[--krx-sheet-from:translateY(100%)] sm:[--krx-sheet-from:translateX(100%)]",
   left:
-    "inset-y-0 left-0 w-full max-w-xs border-r starting:data-[state=open]:-translate-x-full",
+    "inset-y-0 left-0 w-full max-w-xs border-r [--krx-sheet-from:translateX(-100%)]",
   bottom:
-    "inset-x-0 bottom-0 max-h-[85dvh] rounded-t-sheet border-t starting:data-[state=open]:translate-y-full",
+    "inset-x-0 bottom-0 max-h-[85dvh] rounded-t-sheet border-t [--krx-sheet-from:translateY(100%)]",
 };
 
 type SheetContentProps = Omit<ComponentProps<typeof DialogPrimitive.Content>, "title"> & {
@@ -35,7 +35,7 @@ export function SheetContent({ title, description, side = "right", children, cla
         {...(description ? {} : { "aria-describedby": undefined })}
         className={cn(
           "fixed z-50 flex flex-col gap-4 overflow-y-auto border-border bg-surface p-6 shadow-overlay",
-          "transition-transform duration-[var(--duration-base)] ease-out",
+          "krx-sheet",
           sides[side],
           className,
         )}

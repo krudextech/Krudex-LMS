@@ -27,6 +27,13 @@ export function createRandom(seed: number): Random {
   };
 }
 
+/** Stable unsigned 32-bit string hash (multiplier 31). */
+export function hashString(s: string): number {
+  let hash = 0;
+  for (const ch of s) hash = (Math.imul(hash, 31) + ch.codePointAt(0)!) >>> 0;
+  return hash;
+}
+
 /** Rounds for compact, stable SVG numbers (avoids 0.30000000000000004 in markup). */
 export function roundTo(value: number, digits = 1): number {
   const factor = 10 ** digits;

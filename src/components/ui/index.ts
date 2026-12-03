@@ -3,6 +3,7 @@ export { Badge, type BadgeVariant } from "./badge";
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "./button";
 export { Card } from "./card";
 export { Checkbox } from "./checkbox";
+export { CountUp } from "./count-up";
 export { Dialog, DialogClose, DialogContent, DialogTrigger } from "./dialog";
 export {
   DropdownMenu,

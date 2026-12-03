@@ -5,6 +5,7 @@ import { EmptyEnrollments } from "@/components/art";
 import { Button, EmptyState } from "@/components/ui";
 import { Badges, RecentCertificates } from "@/features/dashboard/components/achievements";
 import { AllDoneCard, ContinueCard, WeeklyGoal } from "@/features/dashboard/components/continue-and-goal";
+import { RingsSeen } from "@/features/dashboard/components/first-view";
 import { MyCourses, Recommended } from "@/features/dashboard/components/courses-sections";
 import { getDashboardData } from "@/features/dashboard/queries";
 import { requireUser } from "@/lib/auth";
@@ -20,6 +21,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="flex min-w-0 flex-col gap-10">
+      {data.continueCourse && <RingsSeen />}
       <div className="flex flex-col gap-1">
         <h1 className="break-words text-3xl">Welcome back, {firstName}</h1>
         <p className="text-muted">Pick up where you left off, or find something new to learn.</p>

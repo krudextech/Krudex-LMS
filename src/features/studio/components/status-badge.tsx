@@ -11,5 +11,5 @@ export const STATUS_LABEL = (status: string) => STATUS[status]?.label ?? status;
 
 export function StatusBadge({ status }: { status: string }) {
   const s = STATUS[status] ?? { label: status, variant: "neutral" as const };
-  return <Badge variant={s.variant}>{s.label}</Badge>;
+  return <Badge dot variant={s.variant}>{s.label}</Badge>;
 }

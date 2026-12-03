@@ -1,0 +1,323 @@
+/* Landing hero motion. Markup is the final state; keyframes only describe where things start,
+   and fill-mode both keeps them hidden during their delay. Transform and opacity only. */
+
+.krx-chevron-left,
+.krx-chevron-right {
+  transform-box: fill-box;
+  animation: 900ms var(--ease-out) both;
+}
+.krx-chevron-left {
+  animation-name: krx-from-left;
+}
+.krx-chevron-right {
+  animation-name: krx-from-right;
+  animation-delay: 80ms;
+}
+
+/* The glow is a radial gradient; only its opacity animates, after the chevrons meet. */
+.krx-hero-glow {
+  animation: krx-fade 1200ms var(--ease-out) 700ms both;
+}
+
+.krx-hero-tagline {
+  animation: krx-up 600ms var(--ease-out) 900ms both;
+}
+
+.krx-hero-lines {
+  animation: krx-drift 18s linear infinite alternate;
+  /* Lines span y -20..130 (150 units), the viewBox shows -10..110: (-10+20)/150 = 6.7%, (110+20)/150 = 86.7%. */
+  mask-image: linear-gradient(to bottom, transparent 6.7%, #000 30%, #000 70%, transparent 86.7%);
+}
+
+.krx-fade-up {
+  animation: krx-up var(--duration-reveal) var(--ease-out) var(--krx-delay, 0ms) both;
+}
+
+/* Scroll reveal: only where the browser can drive an animation from scroll position.
+   Elsewhere there is no rule at all, so content is simply visible. */
+@supports (animation-timeline: view()) {
+  .krx-reveal {
+    animation: krx-reveal auto var(--ease-out) backwards;
+    animation-timeline: view();
+    /* Time delays do not apply to view() timelines, so --i staggers by shifting the scroll range. */
+    animation-range: entry calc(var(--i, 0) * 5%) entry calc(40% + var(--i, 0) * 5%);
+  }
+  /* Same block as .krx-reveal, so browsers without view() timelines simply show it flat. */
+  .krx-tilt-in {
+    animation: krx-tilt-in auto var(--ease-out) backwards;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+}
+
+/* Hover lift and press. The lift is pointer-only; the press shows on touch too. */
+.krx-lift {
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    border-color var(--duration-fast) ease,
+    background-color var(--duration-fast) ease;
+}
+.krx-lift:active {
+  transform: scale(0.98);
+  /* Press feedback is quicker than the hover lift. */
+  transition-duration: var(--duration-fast);
+}
+.krx-cover > * {
+  transition: transform var(--duration-base) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .krx-lift:hover {
+    transform: translateY(-3px);
+  }
+  .krx-lift:hover:active {
+    transform: translateY(-3px) scale(0.98);
+  }
+  .krx-lift:hover .krx-cover > * {
+    transform: scale(1.03);
+  }
+}
+
+/* Card tilt toward a mouse: TiltCard sets --rx/--ry on this wrapper; the card inside keeps its own lift. Pointer-only, no rule otherwise. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .krx-tilt {
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+  /* Only while hovered, so resting cards hold no 3D layer; leaving eases back to none. */
+  .krx-tilt:hover {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  }
+}
+
+/* Count-up: a registered integer custom property animates, and a counter turns it into text. No script. */
+@property --krx-n {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+.krx-count {
+  --krx-n: var(--krx-to);
+  counter-reset: krx-n var(--krx-n);
+  animation: krx-count var(--duration-reveal) var(--ease-out);
+}
+.krx-count::after {
+  content: counter(krx-n);
+}
+
+/* Skeleton shimmer: an ambient loading indicator, so it is exempt from the 300ms cap. */
+.krx-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text) 6%, transparent), transparent);
+  animation: krx-shimmer 1.6s linear infinite;
+}
+
+/* First-paint list stagger. Fill mode backwards only: nothing is held afterwards, so hover transforms (krx-lift) still work. */
+.krx-stagger {
+  animation: krx-rise var(--duration-base) var(--ease-out) calc(var(--i, 0) * var(--stagger-list)) backwards;
+}
+
+/* SVG draw-in: opt in per element with pathLength="1". */
+.krx-draw [pathLength] {
+  stroke-dasharray: 1;
+  animation: krx-dash var(--krx-draw-duration, 300ms) var(--ease-in-out) var(--krx-delay, 0ms) both;
+}
+
+/* Completion tick in the curriculum: lands once, only when it appears during this view. */
+.krx-tick-pop {
+  animation: krx-tick-pop 250ms var(--ease-out) both;
+}
+
+/* Verified stamp: lands after the frame has drawn (the delay is set per breakpoint on the element). */
+.krx-stamp {
+  transform: rotate(-8deg);
+  animation: krx-stamp 300ms var(--ease-out) var(--krx-stamp-delay, 0ms) both;
+}
+
+/* Overlays. Radix keeps a closed element mounted until its animation ends, so the exit plays for real.
+   Enter 200ms, exit 120ms. Transform and opacity only. */
+.krx-pop[data-state="open"],
+.krx-pop[data-state="delayed-open"] {
+  animation: krx-pop-in var(--duration-base) var(--ease-out);
+}
+.krx-pop[data-state="closed"] {
+  animation: krx-pop-out var(--duration-fast) var(--ease-out) forwards;
+}
+.krx-overlay[data-state="open"] {
+  animation: krx-fade var(--duration-base) var(--ease-out);
+}
+.krx-overlay[data-state="closed"] {
+  animation: krx-fade-out var(--duration-fast) var(--ease-out) forwards;
+}
+.krx-sheet[data-state="open"] {
+  animation: krx-sheet-in var(--duration-base) var(--ease-drawer);
+}
+.krx-sheet[data-state="closed"] {
+  animation: krx-sheet-out var(--duration-fast) var(--ease-drawer) forwards;
+}
+.krx-toast[data-state="open"] {
+  animation: krx-toast-in var(--duration-base) var(--ease-out);
+}
+.krx-toast[data-state="closed"] {
+  animation: krx-toast-out var(--duration-fast) var(--ease-out) forwards;
+}
+/* Swipe rules come after the state rules so a swipe-dismiss wins over the plain exit. */
+.krx-toast[data-swipe="move"] {
+  transform: translateX(var(--radix-toast-swipe-move-x));
+}
+.krx-toast[data-swipe="cancel"] {
+  transform: translateX(0);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+.krx-toast[data-swipe="end"] {
+  animation: krx-toast-swipe-out var(--duration-fast) var(--ease-out) forwards;
+}
+
+/* Progress ring: fills from empty on the first dashboard view per device. RingsSeen sets data-rings-seen on <html>
+   (the pre-paint script restores it on later visits), which turns the fill off. */
+:root:not([data-rings-seen]) .krx-ring {
+  animation: krx-ring-fill calc(var(--duration-base) * 1.5) var(--ease-out) both;
+}
+
+/* Weekly goal passed: one shimmer sweep, added by GoalShimmer the first time per week per device. */
+.krx-goal-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent-fg) 35%, transparent), transparent);
+  animation: krx-goal-shimmer 600ms var(--ease-in-out) 1;
+}
+
+@keyframes krx-from-left {
+  from { opacity: 0; transform: translateX(-28%); }
+}
+@keyframes krx-from-right {
+  from { opacity: 0; transform: translateX(28%); }
+}
+@keyframes krx-up {
+  from { opacity: 0; transform: translateY(12px); }
+}
+@keyframes krx-reveal {
+  from { opacity: 0; transform: translateY(16px); }
+}
+@keyframes krx-tilt-in {
+  from { opacity: 0; transform: perspective(1200px) rotateX(14deg) translateY(24px); }
+}
+@keyframes krx-fade {
+  from { opacity: 0; }
+}
+@keyframes krx-fade-out {
+  to { opacity: 0; }
+}
+@keyframes krx-pop-in {
+  from { opacity: 0; transform: scale(0.96); }
+}
+@keyframes krx-pop-out {
+  to { opacity: 0; transform: scale(0.96); }
+}
+@keyframes krx-sheet-in {
+  from { transform: var(--krx-sheet-from); }
+}
+@keyframes krx-sheet-out {
+  to { transform: var(--krx-sheet-from); }
+}
+@keyframes krx-toast-in {
+  from { opacity: 0; transform: translateY(100%); }
+}
+@keyframes krx-toast-out {
+  to { opacity: 0; transform: translateY(100%); }
+}
+@keyframes krx-toast-swipe-out {
+  from { transform: translateX(var(--radix-toast-swipe-end-x)); }
+  to { opacity: 0; transform: translateX(100%); }
+}
+@keyframes krx-shimmer {
+  to { transform: translateX(100%); }
+}
+@keyframes krx-rise {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@keyframes krx-dash {
+  from { stroke-dashoffset: 1; }
+}
+@keyframes krx-tick-pop {
+  from { opacity: 0; transform: scale(0.6); }
+}
+@keyframes krx-stamp {
+  from { opacity: 0; transform: rotate(-8deg) scale(1.25); }
+}
+@keyframes krx-count {
+  from { --krx-n: 0; }
+}
+@keyframes krx-ring-fill {
+  from { stroke-dashoffset: var(--krx-ring-from); }
+}
+@keyframes krx-goal-shimmer {
+  to { transform: translateX(100%); }
+}
+@keyframes krx-drift {
+  to { transform: translateX(-40px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .krx-chevron-left,
+  .krx-chevron-right,
+  .krx-hero-glow,
+  .krx-hero-tagline {
+    animation: krx-fade 200ms var(--ease-out) both;
+  }
+  /* The headline column is the content: shown at once, since the first frame can land well after load. */
+  .krx-fade-up,
+  .krx-hero-lines {
+    animation: none;
+  }
+  @supports (animation-timeline: view()) {
+    .krx-reveal {
+      animation-name: krx-fade;
+    }
+    /* The tilt is static under reduced motion. */
+    .krx-tilt-in {
+      animation: none;
+    }
+  }
+  /* Overlays: a short fade in, no exit (Presence unmounts at once). Same specificity as the state rules above, so it wins by order. */
+  .krx-pop[data-state="open"],
+  .krx-pop[data-state="delayed-open"],
+  .krx-overlay[data-state="open"],
+  .krx-sheet[data-state="open"],
+  .krx-toast[data-state="open"] {
+    animation: krx-fade 150ms var(--ease-out);
+  }
+  .krx-pop[data-state="closed"],
+  .krx-overlay[data-state="closed"],
+  .krx-sheet[data-state="closed"],
+  .krx-toast[data-state="closed"],
+  .krx-toast[data-swipe="end"] {
+    animation: none;
+  }
+  .krx-shimmer::after,
+  .krx-goal-shimmer::after {
+    display: none;
+  }
+  :root:not([data-rings-seen]) .krx-ring {
+    animation: none;
+  }
+  /* The stamp is the one draw-in piece that still fades, like the hero. */
+  .krx-stamp {
+    animation: krx-fade 200ms both;
+  }
+  .krx-stagger,
+  .krx-tick-pop,
+  .krx-count,
+  .krx-draw [pathLength] {
+    animation: none;
+  }
+  .krx-lift:hover,
+  .krx-lift:active,
+  .krx-lift:hover:active,
+  .krx-lift:hover .krx-cover > * {
+    transform: none;
+  }
+}

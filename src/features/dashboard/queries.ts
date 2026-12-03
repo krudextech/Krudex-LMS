@@ -33,7 +33,7 @@ export type DashboardData = {
   courses: CourseProgress[];
   /** Most recently touched course that is not finished. */
   continueCourse: CourseProgress | null;
-  weekly: { minutes: number; goalMin: number | null };
+  weekly: { minutes: number; goalMin: number | null; /** ISO start of the week the minutes count from. */ weekStart: string };
   recommended: { courses: CourseCardData[]; byInterest: boolean };
   badges: BadgeStatus[];
   certificates: { total: number; recent: { id: string; code: string; issuedAt: string; courseTitle: string }[] };
@@ -142,7 +142,7 @@ export async function getDashboardData(user: CurrentUser): Promise<DashboardData
   return {
     courses,
     continueCourse,
-    weekly: { minutes: Math.round(secondsThisWeek / 60), goalMin: user.weeklyGoalMin },
+    weekly: { minutes: Math.round(secondsThisWeek / 60), goalMin: user.weeklyGoalMin, weekStart },
     recommended: await getRecommended(
       user,
       courses.map((c) => c.courseId),

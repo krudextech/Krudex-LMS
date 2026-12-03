@@ -75,7 +75,7 @@ export async function ApplicationsView() {
               <li key={a.id} className="flex flex-col gap-1 p-4">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <h3 className="break-words font-medium text-text">{a.name}</h3>
-                  <Badge variant={a.outcome === "approved" ? "success" : "danger"}>{a.outcome === "approved" ? "Approved" : "Declined"}</Badge>
+                  <Badge dot variant={a.outcome === "approved" ? "success" : "danger"}>{a.outcome === "approved" ? "Approved" : "Declined"}</Badge>
                   <span className="text-sm text-muted">
                     <time dateTime={a.decidedAt}>{formatDate(a.decidedAt)}</time>
                     {a.decidedBy && <> by {a.decidedBy}</>}

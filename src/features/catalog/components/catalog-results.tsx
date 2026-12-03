@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { EmptySearch } from "@/components/art";
 import { Button, EmptyState, Pagination, Skeleton } from "@/components/ui";
 import { getCategories, searchCourses } from "../queries";
+import { staggerProps } from "@/lib/motion";
 import { catalogHref, parseFilters } from "../schemas";
 import { ActiveFilters, CatalogFilterForm } from "./catalog-filters";
 import { CourseCard, CourseGrid, CourseGridSkeleton } from "./course-card";
@@ -18,7 +19,7 @@ export async function CatalogResults({ searchParams }: { searchParams: Promise<R
     <>
       <CatalogFilterForm filters={filters} categories={categories} />
       <div className="flex flex-col gap-3">
-        <p aria-live="polite" className="text-sm text-muted">
+        <p aria-live="polite" className="text-sm tabular-nums text-muted">
           {result.total.toLocaleString("en")} {result.total === 1 ? "course" : "courses"}
         </p>
         <ActiveFilters filters={filters} categories={categories} />
@@ -44,8 +45,10 @@ export async function CatalogResults({ searchParams }: { searchParams: Promise<R
       ) : (
         <>
           <CourseGrid>
-            {result.courses.map((course) => (
-              <CourseCard key={course.id} course={course} />
+            {result.courses.map((course, i) => (
+              <div key={course.id} {...staggerProps(i)}>
+                <CourseCard course={course} tilt />
+              </div>
             ))}
           </CourseGrid>
           <Pagination page={filters.page} pageCount={result.pageCount} hrefFor={(page) => catalogHref({ ...filters, page })} />

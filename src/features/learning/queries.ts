@@ -14,7 +14,7 @@ export type PlayerLesson = {
 };
 
 export type PlayerData = {
-  course: { id: string; slug: string; title: string; instructorName: string; status: Database["public"]["Enums"]["course_status"] };
+  course: { id: string; slug: string; title: string; coverSeed: number; instructorName: string; status: Database["public"]["Enums"]["course_status"] };
   modules: { id: string; title: string; lessons: PlayerLesson[] }[];
   /** Lessons in curriculum order, for prev/next. */
   order: PlayerLesson[];
@@ -49,7 +49,7 @@ export async function getPlayerData(slug: string, lessonId: string): Promise<Pla
 
   const { data: course } = await supabase
     .from("courses")
-    .select("id, slug, title, status, instructor_id, profiles!courses_instructor_id_fkey(full_name), modules(id, title, position, lessons(id, title, kind, position, duration_sec, is_preview, pass_score, max_attempts))")
+    .select("id, slug, title, cover_seed, status, instructor_id, profiles!courses_instructor_id_fkey(full_name), modules(id, title, position, lessons(id, title, kind, position, duration_sec, is_preview, pass_score, max_attempts))")
     .eq("slug", slug)
     .maybeSingle();
   if (!course) return null;
@@ -103,7 +103,7 @@ export async function getPlayerData(slug: string, lessonId: string): Promise<Pla
   const access: PlayerData["access"] = content ? (enrolled || isOwner ? "full" : "preview") : "locked";
 
   return {
-    course: { id: course.id, slug: course.slug, title: course.title, status: course.status, instructorName: course.profiles?.full_name ?? "" },
+    course: { id: course.id, slug: course.slug, title: course.title, coverSeed: course.cover_seed, status: course.status, instructorName: course.profiles?.full_name ?? "" },
     modules: modules.map((m) => ({
       ...m,
       lessons: m.lessons.map((l) => ({ id: l.id, title: l.title, kind: l.kind, durationSec: l.durationSec, isPreview: l.isPreview, completed: l.completed })),

@@ -17,7 +17,7 @@ export function DropdownMenuContent({
         sideOffset={sideOffset}
         align={align}
         className={cn(
-          "z-50 min-w-48 max-w-xs rounded-card border border-border bg-surface p-1 shadow-raised",
+          "z-50 min-w-48 max-w-xs krx-pop origin-(--radix-dropdown-menu-content-transform-origin) rounded-card border border-border bg-surface p-1 shadow-raised",
           className,
         )}
         {...props}

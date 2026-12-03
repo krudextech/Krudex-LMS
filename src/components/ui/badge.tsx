@@ -14,8 +14,10 @@ const variants: Record<BadgeVariant, string> = {
 export function Badge({
   variant = "neutral",
   className,
+  dot,
+  children,
   ...props
-}: ComponentProps<"span"> & { variant?: BadgeVariant }) {
+}: ComponentProps<"span"> & { variant?: BadgeVariant; dot?: boolean }) {
   return (
     <span
       className={cn(
@@ -24,6 +26,9 @@ export function Badge({
         className,
       )}
       {...props}
-    />
+    >
+      {dot && <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />}
+      {children}
+    </span>
   );
 }

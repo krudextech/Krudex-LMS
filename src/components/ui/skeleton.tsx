@@ -6,8 +6,7 @@ export function Skeleton({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       aria-hidden="true"
-      // The duration tokens have no pulse value, so reduced motion is handled with the media variant.
-      className={cn("animate-pulse rounded-control bg-surface-2 motion-reduce:animate-none", className)}
+      className={cn("krx-shimmer relative overflow-hidden rounded-control bg-surface-2", className)}
       {...props}
     />
   );

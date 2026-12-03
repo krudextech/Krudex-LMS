@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { cn } from "@/lib/cn";
 
 type RingSize = "sm" | "md" | "lg";
@@ -47,7 +48,9 @@ export function ProgressRing({ value, max = 100, label, size = "md", className }
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={circumference * (1 - fraction)}
-          className="stroke-accent transition-[stroke-dashoffset] duration-[var(--duration-slow)] ease-out"
+          // The first-view fill (motion.css) starts from an empty ring.
+          style={{ "--krx-ring-from": circumference } as CSSProperties}
+          className="krx-ring stroke-accent transition-[stroke-dashoffset] duration-[var(--duration-slow)] ease-out"
         />
       </svg>
       <span className={cn("absolute inset-0 flex items-center justify-center font-medium text-text", text)}>

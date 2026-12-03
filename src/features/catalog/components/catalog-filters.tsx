@@ -43,7 +43,7 @@ export function CatalogFilterForm({
       {/* Closed on phones behind a native disclosure; from 640px the panel is always shown (summary hidden where
           ::details-content is supported, otherwise it stays as a working toggle). Works without JavaScript. */}
       <details className="group [&::details-content]:sm:[content-visibility:visible]">
-        <summary className="inline-flex h-10 cursor-pointer list-none items-center gap-2 rounded-control border border-border-strong bg-surface px-4 text-sm font-medium text-text hover:bg-surface-2 supports-[selector(::details-content)]:sm:hidden [&::-webkit-details-marker]:hidden">
+        <summary className="inline-flex h-10 cursor-pointer list-none items-center gap-2 rounded-pill border border-border-strong bg-surface px-4 text-sm font-medium text-text hover:bg-surface-2 supports-[selector(::details-content)]:sm:hidden [&::-webkit-details-marker]:hidden">
           <SlidersHorizontal
             strokeWidth={1.5}
             aria-hidden="true"
@@ -59,10 +59,10 @@ export function CatalogFilterForm({
           <ChevronDown
             strokeWidth={1.5}
             aria-hidden="true"
-            className="size-4 text-muted transition-transform group-open:rotate-180"
+            className="size-4 text-muted transition-transform duration-[var(--duration-fast)] ease-out group-open:rotate-180"
           />
         </summary>
-        <div className="grid gap-3 pt-3 sm:grid-cols-2 sm:pt-0 lg:grid-cols-4">
+        <div className="grid gap-3 pt-3 sm:grid-cols-2 sm:rounded-card sm:border sm:border-border sm:bg-surface sm:p-4 lg:grid-cols-4">
           <Field label="Category">
             <Select name="category" defaultValue={filters.category ?? ""}>
               <option value="">All categories</option>
@@ -144,7 +144,7 @@ export function ActiveFilters({
         <li key={chip.label} className="min-w-0">
           <Link
             href={chip.href}
-            className="inline-flex max-w-full items-center gap-1 rounded-full border border-border-strong bg-surface py-1 pl-3 pr-2 text-sm text-text hover:bg-surface-2"
+            className="inline-flex max-w-full items-center gap-1 rounded-full border border-border-strong bg-surface py-1 pl-3 pr-2 text-sm text-text transition-colors duration-[var(--duration-fast)] hover:bg-surface-2"
           >
             <span className="truncate">{chip.label}</span>
             <X

@@ -10,7 +10,8 @@ import type { PlayerData } from "../queries";
 import { CompletionDialog } from "./completion-dialog";
 import { Curriculum } from "./curriculum";
 import { EnrollButton } from "./enroll-button";
-import { useMediaQuery, usePref } from "./hooks";
+import { useMediaQuery } from "@/lib/use-media-query";
+import { usePref } from "./hooks";
 import { LESSON_KIND } from "./lesson-kind";
 import { LessonBody } from "./lesson-body";
 import { ShortcutsDialog } from "./shortcuts-dialog";
@@ -24,6 +25,7 @@ type CoursePlayerProps = {
   /** Server-rendered Markdown of the lesson body (video summary, article, assignment brief), or null. */
   body: ReactNode;
   suspended: boolean;
+  learnerName: string;
 };
 
 // Stable column templates so toggling a pane animates the grid instead of shifting the content.
@@ -34,7 +36,7 @@ const COLUMNS = {
   none: "lg:grid-cols-[0rem_minmax(0,1fr)_0rem]",
 } as const;
 
-export function CoursePlayer({ data, body, suspended }: CoursePlayerProps) {
+export function CoursePlayer({ data, body, suspended, learnerName }: CoursePlayerProps) {
   const { course, lesson, order, modules, access } = data;
   const router = useRouter();
   const { toast } = useToast();
@@ -311,7 +313,7 @@ export function CoursePlayer({ data, body, suspended }: CoursePlayerProps) {
       )}
 
       <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
-      <CompletionDialog open={celebrate} onOpenChange={setCelebrate} courseTitle={course.title} />
+      <CompletionDialog open={celebrate} onOpenChange={setCelebrate} courseTitle={course.title} learnerName={learnerName} coverSeed={course.coverSeed} />
     </div>
   );
 }

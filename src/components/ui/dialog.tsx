@@ -9,8 +9,7 @@ export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogClose = DialogPrimitive.Close;
 
 export const overlayClasses =
-  "fixed inset-0 z-50 bg-overlay transition-opacity duration-[var(--duration-base)] ease-out " +
-  "starting:data-[state=open]:opacity-0";
+  "fixed inset-0 z-50 bg-overlay krx-overlay";
 
 /** Top-right close control shared by Dialog and Sheet. A plain button: a tooltip here would pop open when focus lands on it. */
 export function DialogCloseButton() {
@@ -40,7 +39,7 @@ export function DialogContent({ title, description, footer, children, className,
         className={cn(
           "fixed left-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col gap-4",
           "overflow-y-auto rounded-sheet border border-border bg-surface p-6 shadow-overlay",
-          "transition-opacity duration-[var(--duration-base)] ease-out starting:data-[state=open]:opacity-0",
+          "krx-pop",
           className,
         )}
         {...props}

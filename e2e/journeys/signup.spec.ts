@@ -32,6 +32,11 @@ test("a visitor signs up, confirms by email, onboards and reaches an empty dashb
   await expect(page.getByRole("heading", { name: "Welcome back, Eve" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "You haven't started a course yet" })).toBeVisible();
   await expect(page.getByRole("main").getByRole("link", { name: "Browse courses" }).first()).toHaveAttribute("href", "/courses");
+
+  // No ring exists yet, so the rings-seen flag must stay unset (it would suppress their first fill). Wait past RingsSeen's 400 ms timer.
+  await page.waitForTimeout(700);
+  expect(await page.evaluate(() => localStorage.getItem("krudex-rings-seen"))).toBeNull();
+  await expect(page.locator("html")).not.toHaveAttribute("data-rings-seen", "");
 });
 
 test("logging in with a wrong password shows the error", async ({ page }) => {

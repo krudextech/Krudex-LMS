@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRandom, roundTo } from "./random";
+import { createRandom, hashString, roundTo } from "./random";
 
 const take = (seed: number, n: number) => {
   const r = createRandom(seed);
@@ -84,5 +84,20 @@ describe("roundTo", () => {
     expect(roundTo(0.1 + 0.2)).toBe(0.3);
     expect(roundTo(1.2345, 2)).toBe(1.23);
     expect(roundTo(2.5, 0)).toBe(3);
+  });
+});
+
+describe("hashString", () => {
+  it("is stable and distinguishes inputs", () => {
+    expect(hashString("data")).toBe(hashString("data"));
+    expect(hashString("a")).not.toBe(hashString("b"));
+  });
+
+  it("returns a non-negative integer", () => {
+    for (const s of ["", "data", "日本語のタイトル", "x".repeat(500)]) {
+      const h = hashString(s);
+      expect(Number.isInteger(h)).toBe(true);
+      expect(h).toBeGreaterThanOrEqual(0);
+    }
   });
 });

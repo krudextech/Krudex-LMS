@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Outfit, Plus_Jakarta_Sans } from "next/font/google";
 import { Toaster } from "@/components/ui/toast";
+import { RINGS_SEEN_KEY } from "@/lib/first-view";
 import { THEME_COOKIE } from "@/lib/theme";
 import "./globals.css";
 
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
 
 // Applies an explicit theme choice before first paint. Done client-side so the root layout stays static
 // (reading cookies here would make every route dynamic under cacheComponents). No cookie = follow the OS.
-const themeScript = `(function(){try{var m=document.cookie.match(/(?:^|; )${THEME_COOKIE}=(light|dark)/);if(m)document.documentElement.dataset.theme=m[1]}catch(e){}})()`;
+const themeScript = `(function(){try{var m=document.cookie.match(/(?:^|; )${THEME_COOKIE}=(light|dark)/);if(m)document.documentElement.dataset.theme=m[1]}catch(e){}try{if(localStorage.getItem("${RINGS_SEEN_KEY}"))document.documentElement.dataset.ringsSeen=""}catch(e){}})()`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

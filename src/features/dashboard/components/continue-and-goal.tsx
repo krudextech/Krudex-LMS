@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { CourseThumb } from "@/components/course-thumb";
-import { Button, Card, ProgressBar, ProgressRing } from "@/components/ui";
+import { Button, Card, ProgressRing } from "@/components/ui";
 import type { CourseProgress, DashboardData } from "../queries";
+import { weeklyGoalView } from "../weekly-goal";
+import { GoalShimmer } from "./first-view";
 
 export function lessonsLabel(done: number, total: number) {
   return `${done} of ${total} ${total === 1 ? "lesson" : "lessons"}`;
@@ -12,27 +14,42 @@ export function ContinueCard({ course }: { course: CourseProgress }) {
   const { resumeLesson } = course;
   const percent = course.lessonCount > 0 ? (course.doneCount / course.lessonCount) * 100 : 0;
   return (
-    <Card as="section" aria-labelledby="continue-heading" className="flex min-w-0 flex-col gap-6 sm:flex-row sm:items-center">
-      <div className="w-full shrink-0 sm:w-56">
-        <CourseThumb title={course.title} coverPath={course.coverPath} coverSeed={course.coverSeed} categoryName={course.categoryName} />
+    <Card
+      as="section"
+      aria-labelledby="continue-heading"
+      className="grid min-w-0 overflow-hidden p-0 sm:p-0 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
+    >
+      {/* Stacked, the spacer makes the cover 16:9. Side by side (xl, where the card is wide enough) the row height sets it; the cover is the wider track so the crop keeps the whole title. */}
+      <div className="relative min-w-0">
+        <div aria-hidden="true" className="aspect-video" />
+        <CourseThumb
+          fill
+          title={course.title}
+          coverPath={course.coverPath}
+          coverSeed={course.coverSeed}
+          categoryName={course.categoryName}
+          className="absolute inset-0"
+        />
       </div>
-      <div className="flex min-w-0 flex-1 flex-col items-start gap-4">
-        <div className="flex w-full min-w-0 items-start justify-between gap-4">
-          <div className="flex min-w-0 flex-col gap-1">
-            <h2 id="continue-heading" className="text-sm font-medium text-muted">
-              Continue where you left off
-            </h2>
-            <p className="line-clamp-2 break-words text-xl font-semibold text-text">{course.title}</p>
-            {resumeLesson && <p className="line-clamp-2 break-words text-sm text-muted">Next up: {resumeLesson.title}</p>}
+      <div className="flex min-w-0 flex-col items-start justify-center gap-4 p-4 sm:p-6">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h2 id="continue-heading" className="text-sm font-medium text-muted">
+            Continue where you left off
+          </h2>
+          <p className="line-clamp-2 break-words text-xl font-semibold text-text">{course.title}</p>
+          {resumeLesson && <p className="line-clamp-2 break-words text-sm text-muted">Next up: {resumeLesson.title}</p>}
+        </div>
+        <div className="flex w-full min-w-0 items-center justify-between gap-4">
+          <div className="flex min-w-0 flex-col items-start gap-3">
+            <p className="text-sm text-muted">{lessonsLabel(course.doneCount, course.lessonCount)} complete</p>
+            {resumeLesson && (
+              <Button asChild>
+                <Link href={`/learn/${course.slug}/${resumeLesson.id}`}>Resume lesson</Link>
+              </Button>
+            )}
           </div>
           <ProgressRing value={percent} label={`${course.title} progress`} size="md" />
         </div>
-        <p className="text-sm text-muted">{lessonsLabel(course.doneCount, course.lessonCount)} complete</p>
-        {resumeLesson && (
-          <Button asChild>
-            <Link href={`/learn/${course.slug}/${resumeLesson.id}`}>Resume lesson</Link>
-          </Button>
-        )}
       </div>
     </Card>
   );
@@ -53,8 +70,28 @@ export function AllDoneCard() {
   );
 }
 
+/** One lap fills to the goal; minutes beyond it start a second lap in the success colour. */
+function GoalBar({ minutes, goalMin, weekStart }: { minutes: number; goalMin: number; weekStart: string }) {
+  const { firstLap, secondLap, passed } = weeklyGoalView(minutes, goalMin);
+  return (
+    <div
+      role="progressbar"
+      aria-label="Weekly goal progress"
+      aria-valuemin={0}
+      aria-valuemax={goalMin}
+      aria-valuenow={Math.min(minutes, goalMin)}
+      aria-valuetext={`${minutes} of ${goalMin} minutes`}
+      className="relative h-2 overflow-hidden rounded-full bg-surface-2"
+    >
+      <div className="h-full rounded-full bg-accent" style={{ width: `${firstLap * 100}%` }} />
+      <div className="absolute inset-y-0 left-0 rounded-full bg-success" style={{ width: `${secondLap * 100}%` }} />
+      <GoalShimmer weekStart={weekStart} passed={passed} />
+    </div>
+  );
+}
+
 export function WeeklyGoal({ weekly }: { weekly: DashboardData["weekly"] }) {
-  const { minutes, goalMin } = weekly;
+  const { minutes, goalMin, weekStart } = weekly;
   return (
     <Card as="section" aria-labelledby="weekly-heading" className="flex min-w-0 flex-col gap-4">
       <h2 id="weekly-heading" className="text-xl">
@@ -62,10 +99,8 @@ export function WeeklyGoal({ weekly }: { weekly: DashboardData["weekly"] }) {
       </h2>
       {goalMin ? (
         <>
-          <ProgressBar value={Math.min(minutes, goalMin)} max={goalMin} label="Weekly goal progress" />
-          <p className="text-sm text-text">
-            {minutes} of {goalMin} minutes this week
-          </p>
+          <GoalBar minutes={minutes} goalMin={goalMin} weekStart={weekStart} />
+          <p className="text-sm text-text">{minutes} / {goalMin} min</p>
           <p className="text-sm text-muted">
             {minutes >= goalMin
               ? "Goal reached. Nice work."

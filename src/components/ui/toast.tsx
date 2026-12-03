@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 export type ToastVariant = "neutral" | "success" | "danger";
 
 type ToastInput = { title: string; description?: string; variant?: ToastVariant };
-type ToastItem = ToastInput & { id: number; variant: ToastVariant };
+type ToastItem = ToastInput & { id: number; variant: ToastVariant; open: boolean };
 
 // A module-level store lets any client code call toast() without a provider around it.
 // The server snapshot is always empty, so nothing is shared between requests.
@@ -23,11 +23,12 @@ function setItems(next: ToastItem[]) {
 }
 
 function toast(input: ToastInput) {
-  setItems([...items, { variant: "neutral", ...input, id: nextId++ }]);
+  // Closed items stay in the list until their exit animation finishes; the next toast sweeps them out.
+  setItems([...items.filter((item) => item.open), { variant: "neutral", ...input, id: nextId++, open: true }]);
 }
 
 function dismiss(id: number) {
-  setItems(items.filter((item) => item.id !== id));
+  setItems(items.map((item) => (item.id === id ? { ...item, open: false } : item)));
 }
 
 function subscribe(listener: () => void) {
@@ -52,20 +53,19 @@ export function Toaster() {
 
   return (
     <ToastPrimitive.Provider swipeDirection="right" duration={6000} label="Notifications">
-      {current.map(({ id, title, description, variant }) => {
+      {current.map(({ id, title, description, variant, open }) => {
         const Icon = icons[variant];
         return (
           <ToastPrimitive.Root
             key={id}
             type="background"
-            onOpenChange={(open) => {
-              if (!open) dismiss(id);
+            open={open}
+            onOpenChange={(next) => {
+              if (!next) dismiss(id);
             }}
             className={cn(
               "flex items-start gap-3 rounded-card border border-border bg-surface p-4 shadow-raised",
-              "transition-transform duration-[var(--duration-base)] ease-out starting:data-[state=open]:translate-y-4",
-              "data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)]",
-              "data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)]",
+              "krx-toast",
             )}
           >
             <Icon strokeWidth={1.5} aria-hidden="true" className={cn("size-5 shrink-0", iconColors[variant])} />

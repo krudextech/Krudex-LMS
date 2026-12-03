@@ -2,17 +2,23 @@ import Link from "next/link";
 import { CourseThumb } from "@/components/course-thumb";
 import { Badge, ProgressBar } from "@/components/ui";
 import { CourseCard, CourseGrid } from "@/features/catalog/components/course-card";
+import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format";
+import { staggerProps } from "@/lib/motion";
 import type { CourseProgress, DashboardData } from "../queries";
 import { lessonsLabel } from "./continue-and-goal";
 
 const linkClass = "text-sm font-medium text-accent underline-offset-4 hover:underline";
 
-function CourseRow({ course }: { course: CourseProgress }) {
+function CourseRow({ course, index }: { course: CourseProgress; index: number }) {
+  const stagger = staggerProps(index);
   const completed = Boolean(course.completedAt);
   const href = course.resumeLesson ? `/learn/${course.slug}/${course.resumeLesson.id}` : `/courses/${course.slug}`;
   return (
-    <li className="flex min-w-0 flex-col gap-4 rounded-card border border-border bg-surface p-4 sm:flex-row sm:items-center">
+    <li
+      style={stagger.style}
+      className={cn("flex min-w-0 flex-col gap-4 rounded-card border border-border bg-surface p-4 sm:flex-row sm:items-center", stagger.className)}
+    >
       <div className="w-full shrink-0 sm:w-40">
         <CourseThumb title={course.title} coverPath={course.coverPath} coverSeed={course.coverSeed} categoryName={course.categoryName} />
       </div>
@@ -55,8 +61,8 @@ export function MyCourses({ courses }: { courses: CourseProgress[] }) {
         My courses
       </h2>
       <ul className="flex flex-col gap-4">
-        {courses.map((c) => (
-          <CourseRow key={c.courseId} course={c} />
+        {courses.map((c, i) => (
+          <CourseRow key={c.courseId} course={c} index={i} />
         ))}
       </ul>
     </section>

@@ -205,7 +205,12 @@ test("a learner previews, enrolls, finishes the course and the certificate verif
   await main.getByRole("checkbox", { name: "Prefer everyday words" }).check();
   await main.getByRole("button", { name: "Submit answers" }).click();
   // The completion dialog is modal, so it hides the quiz result behind it from the accessibility tree.
-  await expect(page.getByRole("dialog").getByRole("heading", { name: `You completed ${TITLE}` })).toBeVisible();
+  const completion = page.getByRole("dialog");
+  await expect(completion.getByRole("heading", { name: `You completed ${TITLE}` })).toBeVisible();
+  const certificatePreview = completion.locator("[data-certificate-preview]");
+  await expect(certificatePreview).toBeVisible();
+  await expect(certificatePreview.locator("[data-split-x]")).toBeVisible();
+  await expect(completion.getByRole("link", { name: "View your certificate" })).toBeVisible();
 
   // The certificate is listed, opens, and verifies for a logged-out visitor.
   await page.getByRole("link", { name: "View your certificate" }).click();

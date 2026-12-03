@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button, useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
+import { staggerProps } from "@/lib/motion";
 import { markAllRead, markRead } from "../actions";
 
 type RowProps = {
@@ -17,9 +18,12 @@ type RowProps = {
   /** Formatted on the server so it can't differ between the server and browser render. */
   timeLabel: string;
   createdAt: string;
+  /** Position in the list, for the first-paint stagger. */
+  index: number;
 };
 
-export function NotificationRow({ id, title, body, href, unread, timeLabel, createdAt }: RowProps) {
+export function NotificationRow({ id, title, body, href, unread, timeLabel, createdAt, index }: RowProps) {
+  const stagger = staggerProps(index);
   const router = useRouter();
   const { toast } = useToast();
   const [pending, startTransition] = useTransition();
@@ -47,7 +51,7 @@ export function NotificationRow({ id, title, body, href, unread, timeLabel, crea
   }
 
   return (
-    <li className="flex min-w-0 items-start gap-3 px-4 py-4 sm:px-6">
+    <li style={stagger.style} className={cn("flex min-w-0 items-start gap-3 px-4 py-4 sm:px-6", stagger.className)}>
       <span aria-hidden="true" className={cn("mt-2 size-2 shrink-0 rounded-full", unread ? "bg-accent" : "bg-transparent")} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className={cn("break-words text-text", unread ? "font-semibold" : "font-medium")}>

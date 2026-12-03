@@ -4,6 +4,7 @@ import { useId, useRef, useState } from "react";
 import Link from "next/link";
 import {
   closestCenter,
+  defaultDropAnimation,
   DndContext,
   DragOverlay,
   KeyboardSensor,
@@ -24,6 +25,8 @@ import { EmptyStudio } from "@/components/art";
 import { Button, EmptyState, Field, IconButton, Input, Select, Switch } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { formatDuration } from "@/lib/format";
+import { EASE_DRAWER } from "@/lib/motion";
+import { useMediaQuery } from "@/lib/use-media-query";
 import { deleteLesson, deleteModule, reorderCurriculum, saveLesson, saveModule } from "../actions";
 import { LESSON_KINDS } from "../schemas";
 import type { CurriculumLesson, CurriculumModule } from "../queries";
@@ -48,10 +51,12 @@ type Ops = {
 
 const orderOf = (mods: Mods) => mods.map((m) => ({ id: m.id, lessonIds: m.lessons.map((l) => l.id) }));
 const moduleOfLesson = (mods: Mods, lessonId: string) => mods.find((m) => m.lessons.some((l) => l.id === lessonId));
+const REDUCE = "(prefers-reduced-motion: reduce)";
 const dropId = (moduleId: string) => `drop:${moduleId}`;
 
 export function CurriculumBuilder({ courseId, initial }: { courseId: string; initial: Mods }) {
   const dndId = useId();
+  const reduce = useMediaQuery(REDUCE);
   const [modules, setModules] = useState(initial);
   const [seen, setSeen] = useState(initial);
   // The server copy replaces the local one whenever it is refreshed (after every successful save).
@@ -259,7 +264,7 @@ export function CurriculumBuilder({ courseId, initial }: { courseId: string; ini
             ))}
           </ol>
         </SortableContext>
-        <DragOverlay>
+        <DragOverlay dropAnimation={{ ...defaultDropAnimation, duration: reduce ? 0 : 250, easing: EASE_DRAWER }}>
           {activeTitle ? (
             <div className="rounded-control border border-border-strong bg-surface px-4 py-3 font-medium text-text shadow-overlay">{activeTitle}</div>
           ) : null}
@@ -299,7 +304,12 @@ function MoveButtons({ onUp, onDown, noun, upDisabled, downDisabled }: { onUp: (
 }
 
 function ModuleSection({ module: m, index, last, ops }: { module: CurriculumModule; index: number; last: boolean; ops: Ops }) {
-  const { setNodeRef, setActivatorNodeRef, attributes, listeners, transform, transition, isDragging } = useSortable({ id: m.id, data: { type: "module" } });
+  const reduce = useMediaQuery(REDUCE);
+  const { setNodeRef, setActivatorNodeRef, attributes, listeners, transform, transition, isDragging } = useSortable({
+    id: m.id,
+    data: { type: "module" },
+    transition: reduce ? null : { duration: 200, easing: EASE_DRAWER },
+  });
   const lessonCount = m.lessons.length;
 
   return (
@@ -366,7 +376,12 @@ function EmptyModule({ moduleId }: { moduleId: string }) {
 }
 
 function LessonRow({ module: m, lesson: l, first, last, ops }: { module: CurriculumModule; lesson: CurriculumLesson; first: boolean; last: boolean; ops: Ops }) {
-  const { setNodeRef, setActivatorNodeRef, attributes, listeners, transform, transition, isDragging } = useSortable({ id: l.id, data: { type: "lesson" } });
+  const reduce = useMediaQuery(REDUCE);
+  const { setNodeRef, setActivatorNodeRef, attributes, listeners, transform, transition, isDragging } = useSortable({
+    id: l.id,
+    data: { type: "lesson" },
+    transition: reduce ? null : { duration: 200, easing: EASE_DRAWER },
+  });
   return (
     <li
       ref={setNodeRef}

@@ -30,7 +30,7 @@ export function MarketingShell({ children, account }: { children: ReactNode; acc
   return (
     <>
       <SkipLink />
-      <header className="border-b border-border bg-bg">
+      <header data-public-dark="" className="border-b border-border bg-bg">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
           <Wordmark className="text-3xl" />
           <nav aria-label="Main" className="hidden items-center gap-1 sm:flex">

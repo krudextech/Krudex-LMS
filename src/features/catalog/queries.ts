@@ -29,14 +29,25 @@ export async function getFeaturedCategories(limit = 6) {
   const supabase = await createClient();
   const [categories, cards] = await Promise.all([
     getCategories(),
-    supabase.from("course_cards").select("category_slug").eq("status", "published"),
+    supabase
+      .from("course_cards")
+      .select("category_slug, title, cover_path, cover_seed")
+      .eq("status", "published")
+      .order("enrollment_count", { ascending: false })
+      .order("title"),
   ]);
   if (cards.error) throw new Error(`Could not count courses: ${cards.error.message}`);
   const counts = new Map<string, number>();
-  for (const { category_slug } of cards.data) if (category_slug) counts.set(category_slug, (counts.get(category_slug) ?? 0) + 1);
+  // Rows come most-enrolled first, so the first row per category is its preview.
+  const previews = new Map<string, { title: string; coverPath: string | null; coverSeed: number }>();
+  for (const { category_slug, title, cover_path, cover_seed } of cards.data) {
+    if (!category_slug) continue;
+    counts.set(category_slug, (counts.get(category_slug) ?? 0) + 1);
+    if (!previews.has(category_slug)) previews.set(category_slug, { title, coverPath: cover_path, coverSeed: cover_seed });
+  }
   return categories
-    .map((c) => ({ ...c, courseCount: counts.get(c.slug) ?? 0 }))
-    .filter((c) => c.courseCount > 0)
+    .filter((c) => previews.has(c.slug))
+    .map((c) => ({ ...c, courseCount: counts.get(c.slug)!, preview: previews.get(c.slug)! }))
     .slice(0, limit);
 }
 

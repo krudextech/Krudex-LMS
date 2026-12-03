@@ -3,6 +3,7 @@ import { Badge, Skeleton } from "@/components/ui";
 import { CourseThumb } from "@/components/course-thumb";
 import { formatDuration, LEVEL_LABEL } from "@/lib/format";
 import type { CourseCardData } from "../queries";
+import { TiltCard } from "./tilt-card";
 
 const learnersFmt = new Intl.NumberFormat("en");
 
@@ -11,16 +12,18 @@ export function learnersLabel(count: number) {
 }
 
 /** One link per card: the title link's ::after covers the whole card, so the card is a single tab stop. */
-export function CourseCard({ course }: { course: CourseCardData }) {
+export function CourseCard({ course, tilt = false }: { course: CourseCardData; tilt?: boolean }) {
   const lessons = course.lesson_count ?? 0;
-  return (
-    <article className="relative flex min-w-0 flex-col gap-4 rounded-card border border-border bg-surface p-3 transition-colors duration-[var(--duration-fast)] hover:border-border-strong has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-(--focus)">
-      <CourseThumb
-        title={course.title}
-        coverPath={course.cover_path}
-        coverSeed={course.cover_seed}
-        categoryName={course.category_name}
-      />
+  const card = (
+    <article className="krx-lift relative flex h-full min-w-0 flex-col gap-4 rounded-card border border-border bg-surface p-3 hover:border-border-strong has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-(--focus)">
+      <div className="krx-cover overflow-hidden rounded-card">
+        <CourseThumb
+          title={course.title}
+          coverPath={course.cover_path}
+          coverSeed={course.cover_seed}
+          categoryName={course.category_name}
+        />
+      </div>
       <div className="flex min-w-0 flex-1 flex-col gap-2 px-1 pb-1">
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
           {course.category_name && <Badge variant="accent">{course.category_name}</Badge>}
@@ -43,6 +46,7 @@ export function CourseCard({ course }: { course: CourseCardData }) {
       </div>
     </article>
   );
+  return tilt ? <TiltCard>{card}</TiltCard> : card;
 }
 
 export function CourseCardSkeleton() {

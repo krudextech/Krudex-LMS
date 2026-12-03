@@ -77,6 +77,7 @@ export function CertificateBorder({ seed, className }: CertificateBorderProps) {
           d={sinePath(length, amplitude * wave.amplitude, cycles, wave.phase + phaseShift)}
           stroke={wave.stroke}
           strokeWidth={wave.width}
+          pathLength={1}
         />
       ))}
     </g>
@@ -93,17 +94,17 @@ export function CertificateBorder({ seed, className }: CertificateBorderProps) {
     <ArtSvg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className={className} nonScaling={false}>
       <defs>
         <g id={rosetteId}>
-          <circle r={22} stroke={BORDER_STRONG} strokeWidth={0.75} />
-          <path d={rosettePath(14, 7, petals, 0)} stroke={ACCENT} strokeWidth={1} />
-          <path d={rosettePath(14, 7, petals, Math.PI)} stroke={BORDER_STRONG} strokeWidth={1} />
-          <circle r={3} stroke={ACCENT} strokeWidth={1} />
+          <circle r={22} stroke={BORDER_STRONG} strokeWidth={0.75} pathLength={1} />
+          <path d={rosettePath(14, 7, petals, 0)} stroke={ACCENT} strokeWidth={1} pathLength={1} />
+          <path d={rosettePath(14, 7, petals, Math.PI)} stroke={BORDER_STRONG} strokeWidth={1} pathLength={1} />
+          <circle r={3} stroke={ACCENT} strokeWidth={1} pathLength={1} />
         </g>
       </defs>
 
-      <rect x={MARGIN} y={MARGIN} width={WIDTH - 2 * MARGIN} height={HEIGHT - 2 * MARGIN} stroke={BORDER_STRONG} strokeWidth={1.25} />
-      <rect x={MARGIN + 6} y={MARGIN + 6} width={WIDTH - 2 * (MARGIN + 6)} height={HEIGHT - 2 * (MARGIN + 6)} stroke={ACCENT} strokeWidth={0.75} />
-      <rect x={MARGIN + BAND - 6} y={MARGIN + BAND - 6} width={innerWidth + 12} height={innerHeight + 12} stroke={ACCENT} strokeWidth={0.75} />
-      <rect x={MARGIN + BAND} y={MARGIN + BAND} width={innerWidth} height={innerHeight} stroke={BORDER_STRONG} strokeWidth={1.25} />
+      <rect x={MARGIN} y={MARGIN} width={WIDTH - 2 * MARGIN} height={HEIGHT - 2 * MARGIN} stroke={BORDER_STRONG} strokeWidth={1.25} pathLength={1} />
+      <rect x={MARGIN + 6} y={MARGIN + 6} width={WIDTH - 2 * (MARGIN + 6)} height={HEIGHT - 2 * (MARGIN + 6)} stroke={ACCENT} strokeWidth={0.75} pathLength={1} />
+      <rect x={MARGIN + BAND - 6} y={MARGIN + BAND - 6} width={innerWidth + 12} height={innerHeight + 12} stroke={ACCENT} strokeWidth={0.75} pathLength={1} />
+      <rect x={MARGIN + BAND} y={MARGIN + BAND} width={innerWidth} height={innerHeight} stroke={BORDER_STRONG} strokeWidth={1.25} pathLength={1} />
 
       {band(innerWidth, horizontalCycles, `translate(${MARGIN + BAND} ${CENTER})`)}
       {band(innerWidth, horizontalCycles, `translate(${MARGIN + BAND} ${HEIGHT - CENTER})`)}

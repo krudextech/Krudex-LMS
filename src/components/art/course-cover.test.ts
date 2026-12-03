@@ -1,7 +1,9 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { CourseCover, wrapTitle } from "./course-cover";
+import { contrast } from "@/lib/contrast";
+import { CATEGORY_PALETTE, COVER_PALETTE, CourseCover, coverPaletteIndex, wrapTitle } from "./course-cover";
+import { hashString } from "./random";
 
 describe("wrapTitle", () => {
   it("keeps a short title on one line", () => {
@@ -94,5 +96,74 @@ describe("CourseCover", () => {
 
   it("does not throw for negative seeds and an empty title", () => {
     expect(() => render({ seed: -5, title: "" })).not.toThrow();
+  });
+
+  it("every palette background passes AA with white text", () => {
+    for (const { bg } of COVER_PALETTE) expect(contrast(bg, "#ffffff")).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("courses in the same category share a hue", () => {
+    expect(coverPaletteIndex("Data", 1)).toBe(coverPaletteIndex(" data ", 999));
+  });
+
+  it("the six seeded categories get six different hues", () => {
+    const names = ["Data", "Design", "Web Development", "Product", "Writing", "Business"];
+    expect(new Set(names.map((n) => coverPaletteIndex(n, 1))).size).toBe(6);
+  });
+
+  it("the hue map ignores case and spaces", () => {
+    expect(coverPaletteIndex(" Web Development ", 1)).toBe(CATEGORY_PALETTE["web development"]);
+  });
+
+  it("other categories fall back to the hash", () => {
+    expect(coverPaletteIndex("Cooking", 3)).toBe(hashString("cooking") % COVER_PALETTE.length);
+  });
+
+  it("category names that match Object.prototype keys still get a valid hue", () => {
+    for (const name of ["Constructor", "toString", "__proto__", "hasOwnProperty"]) {
+      const index = coverPaletteIndex(name, 1);
+      expect(Number.isInteger(index), name).toBe(true);
+      expect(index, name).toBeGreaterThanOrEqual(0);
+      expect(index, name).toBeLessThan(COVER_PALETTE.length);
+      expect(() => render({ seed: 1, title: "t", categoryName: name }), name).not.toThrow();
+    }
+  });
+
+  it("falls back to the seed without a category", () => {
+    expect(coverPaletteIndex(undefined, 7)).toBe(7 % COVER_PALETTE.length);
+    const index = coverPaletteIndex(undefined, -5);
+    expect(index).toBeGreaterThanOrEqual(0);
+    expect(index).toBeLessThan(COVER_PALETTE.length);
+  });
+
+  it("long and non-Latin titles stay within three lines", () => {
+    for (const title of ["word ".repeat(24).trim(), "日本語のとても長いタイトルがここに入ります".repeat(6)]) {
+      expect(render({ seed: 3, title }).match(/<tspan/g)?.length ?? 0).toBeLessThanOrEqual(3);
+    }
+  });
+
+  it("keeps the big chevron clear of the title block for every seed", () => {
+    // The title is at x=32 and up to ~430 wide; the chevron's leftmost edge (polygon x=6) must start right of it.
+    for (let seed = 0; seed < 200; seed++) {
+      const html = render({ seed, title: "Supercalifragilistic expialidocious course" });
+      const m = html.match(/translate\((-?\d+) -?\d+\) scale\(([\d.]+)\)" stroke="none"/);
+      expect(m, `seed ${seed}`).not.toBeNull();
+      expect(Number(m![1]) + 6 * Number(m![2]), `seed ${seed}`).toBeGreaterThanOrEqual(450 - 1e-6);
+    }
+  });
+
+  it("sets the category label at a size readable on a card", () => {
+    const html = render({ seed: 9, title: "Intro to SQL", categoryName: "Data" });
+    expect(html).toMatch(/font-size="18"[^>]*>DATA</);
+  });
+
+  it("passes preserveAspectRatio through to the svg only when given", () => {
+    const withCrop = renderToStaticMarkup(createElement(CourseCover, { seed: 1, title: "t", preserveAspectRatio: "xMinYMid slice" }));
+    expect(withCrop).toContain('preserveAspectRatio="xMinYMid slice"');
+    expect(render({ seed: 1, title: "t" })).not.toContain("preserveAspectRatio");
+  });
+
+  it("does not render a glyph slot", () => {
+    expect(render({ seed: 3, title: "Intro to SQL", categoryName: "Data" })).not.toContain("<circle");
   });
 });

@@ -26,7 +26,7 @@ function RoleBadge({ role }: { role: UserRow["role"] }) {
 }
 
 function StatusBadge({ suspended }: { suspended: boolean }) {
-  return <Badge variant={suspended ? "danger" : "success"}>{suspended ? "Suspended" : "Active"}</Badge>;
+  return <Badge dot variant={suspended ? "danger" : "success"}>{suspended ? "Suspended" : "Active"}</Badge>;
 }
 
 const lastSignIn = (u: UserRow) => (u.last_sign_in_at ? formatRelative(u.last_sign_in_at) : "Never");
@@ -49,7 +49,7 @@ function Actions({ user, selfId }: { user: UserRow; selfId: string }) {
   );
 }
 
-const th = "px-4 py-3 font-medium";
+const th = "px-4 py-2 text-xs font-medium uppercase tracking-wider";
 
 /** Filter form, count, table (wide screens) or cards (narrow) and pagination. Reads searchParams and the session, so render inside <Suspense>. */
 export async function UsersView({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -122,27 +122,27 @@ export async function UsersView({ searchParams }: { searchParams: Promise<Record
                   <th scope="col" className={th}>Joined</th>
                   <th scope="col" className={th}>Last sign-in</th>
                   <th scope="col" className={`${th} text-right`}>Enrollments</th>
-                  <th scope="col" className="w-12 px-4 py-3">
+                  <th scope="col" className="w-12 px-4 py-2">
                     <span className="sr-only">Actions</span>
                   </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {result.users.map((u) => (
-                  <tr key={u.id}>
-                    <td className="max-w-72 px-4 py-3">
+                  <tr key={u.id} className="hover:bg-surface-2">
+                    <td className="max-w-72 px-4 py-2.5">
                       <UserIdentity user={u} />
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-2.5">
                       <RoleBadge role={u.role} />
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-2.5">
                       <StatusBadge suspended={u.suspended} />
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-muted">{formatDate(u.created_at)}</td>
-                    <td className="whitespace-nowrap px-4 py-3 text-muted">{lastSignIn(u)}</td>
-                    <td className="px-4 py-3 text-right tabular-nums">{u.enrollments}</td>
-                    <td className="px-4 py-3">
+                    <td className="whitespace-nowrap px-4 py-2.5 text-muted">{formatDate(u.created_at)}</td>
+                    <td className="whitespace-nowrap px-4 py-2.5 text-muted">{lastSignIn(u)}</td>
+                    <td className="px-4 py-2.5 text-right tabular-nums">{u.enrollments}</td>
+                    <td className="px-4 py-2.5">
                       <Actions user={u} selfId={selfId} />
                     </td>
                   </tr>

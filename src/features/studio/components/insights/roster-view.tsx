@@ -8,8 +8,8 @@ import { getRoster, type RosterLearner, type RosterParams } from "../../insights
 const SORT_LABEL = { active: "Last active", progress: "Progress", name: "Name" } as const;
 
 function Status({ learner }: { learner: RosterLearner }) {
-  if (learner.completedAt) return <Badge variant="success">Completed {formatDate(learner.completedAt)}</Badge>;
-  return learner.hasStarted ? <Badge variant="accent">In progress</Badge> : <Badge>Not started</Badge>;
+  if (learner.completedAt) return <Badge dot variant="success">Completed {formatDate(learner.completedAt)}</Badge>;
+  return learner.hasStarted ? <Badge dot variant="accent">In progress</Badge> : <Badge dot>Not started</Badge>;
 }
 
 function Progress({ learner }: { learner: RosterLearner }) {
@@ -129,7 +129,7 @@ export async function RosterView({ courseId, params }: { courseId: string; param
               <thead className="bg-surface-2 text-xs uppercase tracking-wider text-muted">
                 <tr>
                   {["Learner", "Enrolled", "Progress", "Last active", "Quiz average", "Status"].map((h) => (
-                    <th key={h} scope="col" className="px-4 py-3 font-medium">
+                    <th key={h} scope="col" className="px-4 py-2 text-xs font-medium uppercase tracking-wider">
                       {h}
                     </th>
                   ))}
@@ -137,17 +137,17 @@ export async function RosterView({ courseId, params }: { courseId: string; param
               </thead>
               <tbody className="divide-y divide-border">
                 {learners.map((l) => (
-                  <tr key={l.userId}>
-                    <th scope="row" className="max-w-56 px-4 py-3 font-normal">
+                  <tr key={l.userId} className="hover:bg-surface-2">
+                    <th scope="row" className="max-w-56 px-4 py-2.5 font-normal">
                       <Person learner={l} />
                     </th>
-                    <td className="whitespace-nowrap px-4 py-3 text-muted">{formatDate(l.enrolledAt)}</td>
-                    <td className="px-4 py-3">
+                    <td className="whitespace-nowrap px-4 py-2.5 text-muted">{formatDate(l.enrolledAt)}</td>
+                    <td className="px-4 py-2.5">
                       <Progress learner={l} />
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-muted">{lastActive(l)}</td>
-                    <td className="px-4 py-3 tabular-nums text-text">{quizAverage(l)}</td>
-                    <td className="px-4 py-3">
+                    <td className="whitespace-nowrap px-4 py-2.5 text-muted">{lastActive(l)}</td>
+                    <td className="px-4 py-2.5 tabular-nums text-text">{quizAverage(l)}</td>
+                    <td className="px-4 py-2.5">
                       <Status learner={l} />
                     </td>
                   </tr>

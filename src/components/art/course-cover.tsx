@@ -1,23 +1,54 @@
-import type { ReactNode } from "react";
-import { ACCENT, ACCENT_SOFT, ArtSvg, BORDER_STRONG, INK, MUTED, PAPER, SURFACE_2 } from "./illustrations";
-import { createRandom, type Random } from "./random";
+import { ArtSvg } from "./illustrations";
+import { createRandom, hashString } from "./random";
 
 /*
- * Deterministic cover art for a course without an uploaded thumbnail.
+ * Deterministic cover art for a course without an uploaded thumbnail: the Krudex split-X, enlarged and cropped.
  * Everything is drawn in a 640-unit-wide space and scaled, so the card (16:9) and share (1200x630)
- * variants show the same pattern for the same seed.
+ * variants show the same art for the same seed. Colours are fixed hex so covers look the same in both themes.
  */
 
 const SPACE_WIDTH = 640;
 const SIZES = { card: { width: 640, height: 360 }, share: { width: 1200, height: 630 } } as const;
-const FAMILIES = ["grid", "waves", "rings", "stripes", "dots"] as const;
 
-const PANEL = { x: 24, width: 420, padX: 20, margin: 24 } as const;
-const TITLE = { size: 24, lineHeight: 28, maxChars: 24, maxLines: 3 } as const;
+/** Same polygons as `KrudexX` in shell/wordmark.tsx, in a 100-unit box. */
+const X_LEFT = "6,2 30,2 58,50 30,98 6,98 34,50";
+const X_RIGHT = "94,2 70,2 42,50 70,98 94,98 66,50";
+
+export const COVER_PALETTE = [
+  { bg: "#0b2a45", chevron: "#4a9ede" },
+  { bg: "#123d5e", chevron: "#6fb3e6" },
+  { bg: "#0f3d3a", chevron: "#3fb8a9" },
+  { bg: "#1f2430", chevron: "#4a9ede" },
+  { bg: "#3a2414", chevron: "#e8a25b" },
+  { bg: "#14301d", chevron: "#5bc783" },
+] as const;
+
+const WHITE = "#ffffff";
+const MARGIN = 32;
+const TITLE = { size: 40, lineHeight: 44, maxChars: 18, maxLines: 3 } as const;
 const CATEGORY_MAX_CHARS = 34;
-const GLYPH_SLOT = 44;
+const CATEGORY_SIZE = 18;
+/** 18 title characters at 40 units reach about x=430. */
+const TITLE_CLEAR_X = 450;
 
-type PatternArgs = { rnd: Random; id: string; primary: string; secondary: string; height: number };
+/** Hues for the six seeded categories (lower-cased names), so they never collide by hash luck. */
+export const CATEGORY_PALETTE: Readonly<Record<string, number>> = {
+  data: 0,
+  writing: 1,
+  "web development": 2,
+  business: 3,
+  design: 4,
+  product: 5,
+};
+
+/** Every course in a category shares a hue; without a category the seed picks one. */
+export function coverPaletteIndex(categoryName: string | undefined, seed: number): number {
+  const n = COVER_PALETTE.length;
+  const key = categoryName?.trim().toLowerCase();
+  if (!key) return ((seed % n) + n) % n;
+  // Own keys only: a category named "constructor" must not resolve to Object.prototype.
+  return Object.hasOwn(CATEGORY_PALETTE, key) ? CATEGORY_PALETTE[key] : hashString(key) % n;
+}
 
 /** Greedy word wrap on character count. Overlong words are split; text past `maxLines` is cut with an ellipsis. */
 export function wrapTitle(title: string, maxChars: number, maxLines: number): string[] {
@@ -47,221 +78,69 @@ export function wrapTitle(title: string, maxChars: number, maxLines: number): st
   return lines;
 }
 
-function tiledPattern({ id, size, rotation, offsetX, offsetY, children }: {
-  id: string;
-  size: number;
-  rotation: number;
-  offsetX: number;
-  offsetY: number;
-  children: ReactNode;
-}) {
-  return (
-    <pattern
-      id={id}
-      width={size}
-      height={size}
-      patternUnits="userSpaceOnUse"
-      patternTransform={`rotate(${rotation}) translate(${offsetX} ${offsetY})`}
-    >
-      {children}
-    </pattern>
-  );
-}
-
-function fillWith(id: string, height: number) {
-  return <rect width={SPACE_WIDTH} height={height} fill={`url(#${id})`} stroke="none" />;
-}
-
-function gridPattern({ rnd, id, primary, secondary, height }: PatternArgs) {
-  const d = rnd.int(3, 7) * 8;
-  const rotation = rnd.pick([0, 15, 30, 45]);
-  const half = d / 2;
-  return (
-    <>
-      <defs>
-        {tiledPattern({
-          id,
-          size: d,
-          rotation,
-          offsetX: rnd.int(0, d - 1),
-          offsetY: rnd.int(0, d - 1),
-          children: (
-            <>
-              <path d={`M${d} 0H0V${d}`} stroke={primary} strokeWidth={1} />
-              <path d={`M${half - 3} ${half}h6M${half} ${half - 3}v6`} stroke={secondary} strokeWidth={1} />
-            </>
-          ),
-        })}
-      </defs>
-      {fillWith(id, height)}
-    </>
-  );
-}
-
-function stripesPattern({ rnd, id, primary, secondary, height }: PatternArgs) {
-  const stripe = rnd.int(3, 8);
-  const d = stripe * rnd.pick([2, 3, 4]);
-  const rotation = rnd.pick([-60, -45, -30, 30, 45, 60]);
-  return (
-    <>
-      <defs>
-        {tiledPattern({
-          id,
-          size: d,
-          rotation,
-          offsetX: rnd.int(0, d - 1),
-          offsetY: 0,
-          children: (
-            <>
-              <rect width={stripe} height={d} fill={primary} fillOpacity={0.5} stroke="none" />
-              <path d={`M${d - 0.5} 0V${d}`} stroke={secondary} strokeWidth={1} />
-            </>
-          ),
-        })}
-      </defs>
-      {fillWith(id, height)}
-    </>
-  );
-}
-
-function dotsPattern({ rnd, id, primary, secondary, height }: PatternArgs) {
-  const d = rnd.int(4, 8) * 4;
-  const r = rnd.int(2, 4);
-  const rotation = rnd.pick([0, 0, 30, 45]);
-  return (
-    <>
-      <defs>
-        {tiledPattern({
-          id,
-          size: d,
-          rotation,
-          offsetX: rnd.int(0, d - 1),
-          offsetY: rnd.int(0, d - 1),
-          children: (
-            <>
-              <circle cx={d / 4} cy={d / 4} r={r} fill={primary} stroke="none" />
-              <circle cx={(d * 3) / 4} cy={(d * 3) / 4} r={r - 1} fill={secondary} stroke="none" />
-            </>
-          ),
-        })}
-      </defs>
-      {fillWith(id, height)}
-    </>
-  );
-}
-
-function wavesPattern({ rnd, primary, secondary, height }: PatternArgs) {
-  const spacing = rnd.int(5, 9) * 4;
-  const wavelength = rnd.int(18, 36) * 4;
-  const amplitude = rnd.int(6, 16);
-  const startX = -wavelength + rnd.int(0, wavelength - 1);
-  const tilt = rnd.int(-12, 12);
-  const half = wavelength / 2;
-  const segments = Math.ceil((SPACE_WIDTH + 60 - startX) / half) - 1;
-  const rows = Math.ceil((height + 120) / spacing);
-  return (
-    <g transform={`rotate(${tilt} ${SPACE_WIDTH / 2} ${height / 2})`} strokeWidth={1.5}>
-      {Array.from({ length: rows }, (_, i) => {
-        const y = -60 + i * spacing;
-        return (
-          <path
-            key={y}
-            d={`M${startX} ${y}q${wavelength / 4} ${-amplitude} ${half} 0${`t${half} 0`.repeat(segments)}`}
-            stroke={i % 3 === 0 ? secondary : primary}
-          />
-        );
-      })}
-    </g>
-  );
-}
-
-function ringsPattern({ rnd, primary, secondary }: PatternArgs) {
-  const cx = rnd.int(0, SPACE_WIDTH);
-  const cy = rnd.int(40, 320);
-  const step = rnd.int(5, 8) * 4;
-  const accentEvery = rnd.int(3, 5);
-  const count = Math.floor(760 / step);
-  return (
-    <g strokeWidth={1.25}>
-      {Array.from({ length: count }, (_, i) => (
-        <circle key={i} cx={cx} cy={cy} r={(i + 1) * step} stroke={(i + 1) % accentEvery === 0 ? secondary : primary} />
-      ))}
-    </g>
-  );
-}
-
-const PATTERNS = { grid: gridPattern, waves: wavesPattern, rings: ringsPattern, stripes: stripesPattern, dots: dotsPattern } as const;
-
 export type CourseCoverProps = {
   /** Any integer, typically a hash of the course id. Same seed and title always render identical markup. */
   seed: number;
   title: string;
   categoryName?: string;
-  /** Small mark for a top-right corner badge. Must be an SVG element (for example a 24px Lucide icon): it is placed inside the SVG. */
-  glyph?: ReactNode;
   variant?: "card" | "share";
   className?: string;
+  preserveAspectRatio?: string;
 };
 
-export function CourseCover({ seed, title, categoryName, glyph, variant = "card", className }: CourseCoverProps) {
+export function CourseCover({ seed, title, categoryName, variant = "card", className, preserveAspectRatio }: CourseCoverProps) {
   const { width, height } = SIZES[variant];
   const scale = width / SPACE_WIDTH;
   const spaceHeight = height / scale;
+  const { bg, chevron } = COVER_PALETTE[coverPaletteIndex(categoryName, seed)];
 
   const rnd = createRandom(seed);
-  const family = rnd.pick(FAMILIES);
-  const background = rnd.pick([SURFACE_2, ACCENT_SOFT]);
-  const [primary, secondary] = rnd.pick([
-    [ACCENT, BORDER_STRONG],
-    [BORDER_STRONG, ACCENT],
-  ]);
-  const pattern = PATTERNS[family]({ rnd, id: `cover-${seed >>> 0}`, primary, secondary, height: spaceHeight });
+  const big = rnd.int(32, 44) / 10;
+  // The chevron's leftmost edge (polygon x=6) stays right of the widest title line.
+  const bigX = Math.max(SPACE_WIDTH - Math.round(big * rnd.int(55, 80)), Math.ceil(TITLE_CLEAR_X - 6 * big));
+  const bigY = Math.round(spaceHeight / 2 - big * 50) + rnd.int(-60, 60);
+  const small = rnd.int(12, 20) / 10;
+  const smallX = rnd.int(260, 480);
+  const smallY = rnd.int(8, 110);
 
   const lines = wrapTitle(title, TITLE.maxChars, TITLE.maxLines);
   const category = categoryName?.trim().slice(0, CATEGORY_MAX_CHARS).toUpperCase();
-  const categoryHeight = category ? 24 : 0;
-  const panelHeight = 18 + categoryHeight + 20 + Math.max(lines.length - 1, 0) * TITLE.lineHeight + 6 + 18;
-  const panelY = spaceHeight - PANEL.margin - panelHeight;
-  const textX = PANEL.x + PANEL.padX;
-  const firstBaseline = panelY + 18 + categoryHeight + 20;
-  const glyphX = SPACE_WIDTH - PANEL.margin - GLYPH_SLOT;
+  const firstBaseline = spaceHeight - MARGIN - (lines.length - 1) * TITLE.lineHeight;
 
   return (
-    <ArtSvg viewBox={`0 0 ${width} ${height}`} className={className} nonScaling={false}>
+    <ArtSvg viewBox={`0 0 ${width} ${height}`} className={className} nonScaling={false} preserveAspectRatio={preserveAspectRatio}>
       <g transform={scale === 1 ? undefined : `scale(${scale})`}>
-        <rect width={SPACE_WIDTH} height={spaceHeight} fill={background} stroke="none" />
-        {pattern}
+        <rect width={SPACE_WIDTH} height={spaceHeight} fill={bg} stroke="none" />
 
-        <rect x={PANEL.x} y={panelY} width={PANEL.width} height={panelHeight} rx={6} fill={PAPER} stroke={BORDER_STRONG} strokeWidth={1} />
+        <g transform={`translate(${smallX} ${smallY}) scale(${small})`} stroke={chevron} strokeOpacity={0.35} strokeWidth={2 / small}>
+          <polygon points={X_LEFT} />
+          <polygon points={X_RIGHT} />
+        </g>
+        <g transform={`translate(${bigX} ${bigY}) scale(${big})`} stroke="none">
+          <polygon points={X_LEFT} fill={chevron} />
+          <polygon points={X_RIGHT} fill={WHITE} fillOpacity={0.14} />
+        </g>
+
         {category ? (
-          <text x={textX} y={panelY + 18 + 9} fill={MUTED} stroke="none" fontSize={11} fontWeight={600} letterSpacing={1.2}>
+          <text x={MARGIN} y={MARGIN + CATEGORY_SIZE} fill={WHITE} stroke="none" fontSize={CATEGORY_SIZE} fontWeight={600} letterSpacing={2.8}>
             {category}
           </text>
         ) : null}
         <text
-          x={textX}
+          x={MARGIN}
           y={firstBaseline}
-          fill={INK}
+          fill={WHITE}
           stroke="none"
           fontSize={TITLE.size}
           fontWeight={600}
           style={{ fontFamily: "var(--font-display)" }}
         >
           {lines.map((line, i) => (
-            <tspan key={i} x={textX} dy={i === 0 ? 0 : TITLE.lineHeight}>
+            <tspan key={i} x={MARGIN} dy={i === 0 ? 0 : TITLE.lineHeight}>
               {line}
             </tspan>
           ))}
         </text>
-
-        {glyph ? (
-          <g transform={`translate(${glyphX} ${PANEL.margin})`}>
-            <circle cx={GLYPH_SLOT / 2} cy={GLYPH_SLOT / 2} r={GLYPH_SLOT / 2} fill={PAPER} stroke={BORDER_STRONG} strokeWidth={1} />
-            <g transform={`translate(${(GLYPH_SLOT - 24) / 2} ${(GLYPH_SLOT - 24) / 2})`} color={INK}>
-              {glyph}
-            </g>
-          </g>
-        ) : null}
       </g>
     </ArtSvg>
   );

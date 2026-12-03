@@ -14,5 +14,5 @@ export default async function LessonPage(props: PageProps<"/learn/[slug]/[lesson
 
   const bodyMd = data.content?.bodyMd?.trim();
   // Keyed by lesson so notes, quiz and form state never carry over from the previous lesson.
-  return <CoursePlayer key={lessonId} data={data} suspended={user.suspended} body={bodyMd ? <Markdown>{bodyMd}</Markdown> : null} />;
+  return <CoursePlayer key={lessonId} data={data} suspended={user.suspended} learnerName={user.fullName} body={bodyMd ? <Markdown>{bodyMd}</Markdown> : null} />;
 }

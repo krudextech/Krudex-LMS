@@ -17,7 +17,7 @@ export function Tooltip({ content, children, side = "bottom" }: TooltipProps) {
           <TooltipPrimitive.Content
             side={side}
             sideOffset={8}
-            className="z-50 max-w-xs rounded-control bg-text px-3 py-1 text-xs font-medium text-bg shadow-raised"
+            className="z-50 max-w-xs krx-pop origin-(--radix-tooltip-content-transform-origin) rounded-control bg-text px-3 py-1 text-xs font-medium text-bg shadow-raised"
           >
             {content}
           </TooltipPrimitive.Content>

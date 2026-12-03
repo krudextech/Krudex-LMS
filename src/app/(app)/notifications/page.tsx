@@ -35,7 +35,7 @@ export default async function NotificationsPage() {
       ) : (
         <Card className="p-0 sm:p-0">
           <ul className="divide-y divide-border">
-            {notifications.map((n) => (
+            {notifications.map((n, i) => (
               <NotificationRow
                 key={n.id}
                 id={n.id}
@@ -46,6 +46,7 @@ export default async function NotificationsPage() {
                 unread={!n.read_at}
                 timeLabel={formatRelative(n.created_at)}
                 createdAt={n.created_at}
+                index={i}
               />
             ))}
           </ul>

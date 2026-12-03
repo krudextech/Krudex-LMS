@@ -4,7 +4,7 @@ import { Slot } from "radix-ui";
 import { cn } from "@/lib/cn";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
-export type ButtonSize = "sm" | "md";
+export type ButtonSize = "sm" | "md" | "lg";
 
 const variants: Record<ButtonVariant, string> = {
   primary: "bg-accent text-accent-fg hover:bg-accent-hover",
@@ -14,8 +14,9 @@ const variants: Record<ButtonVariant, string> = {
 };
 
 const sizes: Record<ButtonSize, string> = {
-  sm: "h-8 px-3 text-sm",
-  md: "h-10 px-4 text-sm",
+  sm: "h-9 px-4 text-sm",
+  md: "h-10 px-5 text-sm",
+  lg: "h-12 px-6 text-base",
 };
 
 type ButtonOwnProps = {
@@ -42,8 +43,8 @@ export function Button({
 }: ButtonProps) {
   const classes = cn(
     // max-w-full lets a long label truncate instead of widening its container.
-    "relative inline-flex max-w-full shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-control font-medium",
-    "transition-colors duration-[var(--duration-fast)] ease-out",
+    "relative inline-flex max-w-full shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-pill font-medium",
+    "transition-[color,background-color,border-color,transform,scale] duration-[var(--duration-fast)] ease-out active:scale-[0.97] motion-reduce:active:scale-100 aria-disabled:active:scale-100",
     "disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
     variants[variant],
     sizes[size],

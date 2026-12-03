@@ -15,7 +15,7 @@ export function IconButton({ label, size = "md", variant = "ghost", className, .
         variant={variant}
         size={size}
         aria-label={label}
-        className={cn("px-0", size === "sm" ? "w-8" : "w-10", className)}
+        className={cn("px-0", { sm: "w-9", md: "w-10", lg: "w-12" }[size], className)}
       />
     </Tooltip>
   );

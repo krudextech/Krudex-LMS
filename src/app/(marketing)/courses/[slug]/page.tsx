@@ -4,9 +4,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ChevronLeft, CircleCheck, Clock, Eye, Layers, Users } from "lucide-react";
 import { CourseThumb } from "@/components/course-thumb";
-import { Avatar, Badge, Card } from "@/components/ui";
+import { Avatar, Badge, Card, CountUp } from "@/components/ui";
 import { EnrollPanel, EnrollPanelSkeleton } from "@/features/catalog/components/enroll-panel";
-import { learnersLabel } from "@/features/catalog/components/course-card";
 import { Syllabus } from "@/features/catalog/components/syllabus";
 import { getCourseDetail } from "@/features/catalog/queries";
 import { getCurrentUser, isAdmin } from "@/lib/auth";
@@ -66,12 +65,16 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
               </li>
               <li className="flex items-center gap-2">
                 <Clock strokeWidth={1.5} aria-hidden="true" className="size-4 text-muted" />
-                {course.lessonCount} {course.lessonCount === 1 ? "lesson" : "lessons"}
-                {course.durationSec > 0 && <>, {formatDuration(course.durationSec)}</>}
+                <span>
+                  <CountUp value={course.lessonCount} /> {course.lessonCount === 1 ? "lesson" : "lessons"}
+                  {course.durationSec > 0 && <>, {formatDuration(course.durationSec)}</>}
+                </span>
               </li>
               <li className="flex items-center gap-2">
                 <Users strokeWidth={1.5} aria-hidden="true" className="size-4 text-muted" />
-                {learnersLabel(course.enrollment_count)}
+                <span>
+                  <CountUp value={course.enrollment_count} /> {course.enrollment_count === 1 ? "learner" : "learners"}
+                </span>
               </li>
             </ul>
             <p className="text-sm text-muted">

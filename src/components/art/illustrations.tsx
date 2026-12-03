@@ -28,13 +28,16 @@ type ArtSvgProps = ArtProps & {
   viewBox: string;
   /** Keep strokes at 1.5 screen pixels however far the drawing is scaled. Turn off where the stroke should scale with the art. */
   nonScaling?: boolean;
+  /** Passed to the svg as is, e.g. "xMinYMid slice" to crop one side when the box is not the art's shape. */
+  preserveAspectRatio?: string;
   children: ReactNode;
 };
 
-export function ArtSvg({ viewBox, className, title, nonScaling = true, children }: ArtSvgProps) {
+export function ArtSvg({ viewBox, className, title, nonScaling = true, preserveAspectRatio, children }: ArtSvgProps) {
   return (
     <svg
       viewBox={viewBox}
+      preserveAspectRatio={preserveAspectRatio}
       className={clsx(nonScaling && "[&_*]:[vector-effect:non-scaling-stroke]", className)}
       fill="none"
       stroke={INK}

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ExternalLink, FileText, Trash2 } from "lucide-react";
-import { EmptySearch, EmptyEnrollments } from "@/components/art";
+import { EmptySearch } from "@/components/art";
 import {
   Button,
   Dialog,
@@ -86,10 +86,9 @@ function NotesTab({ notes, seekable, onSeek, consumeNoteFocus, focusSignal }: Pi
         {list.length === 0 ? (
           <EmptyState
             titleAs="h3"
-            illustration={<EmptyEnrollments />}
             title="No notes yet"
             description={seekable ? "Write a note while you watch. It's saved with the time, so you can jump back to it." : "Write down what you want to remember. Notes are private to you."}
-            className="sm:flex-col sm:items-start sm:p-4"
+            className="gap-2 p-4 sm:flex-col sm:items-start sm:p-4"
           />
         ) : (
           <ul className="flex flex-col gap-4">

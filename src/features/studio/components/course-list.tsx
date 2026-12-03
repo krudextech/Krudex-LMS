@@ -5,6 +5,7 @@ import { CourseThumb } from "@/components/course-thumb";
 import { Button, EmptyState, Skeleton } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { formatRelative } from "@/lib/format";
+import { staggerProps } from "@/lib/motion";
 import type { StudioCourseRow } from "../queries";
 import { STATUS_LABEL, StatusBadge } from "./status-badge";
 
@@ -40,10 +41,17 @@ export function StudioEmpty() {
   );
 }
 
-function CourseRow({ course }: { course: StudioCourseRow }) {
+function CourseRow({ course, index }: { course: StudioCourseRow; index: number }) {
+  const stagger = staggerProps(index);
   const returned = course.status === "draft" && course.review_note;
   return (
-    <li className="relative flex min-w-0 flex-col gap-4 rounded-card border border-border bg-surface p-3 transition-colors duration-[var(--duration-fast)] hover:border-border-strong has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-(--focus) sm:flex-row sm:p-4">
+    <li
+      style={stagger.style}
+      className={cn(
+        "relative flex min-w-0 flex-col gap-4 rounded-card border border-border bg-surface p-3 transition-colors duration-[var(--duration-fast)] hover:border-border-strong has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-(--focus) sm:flex-row sm:p-4",
+        stagger.className,
+      )}
+    >
       <div className="w-full shrink-0 sm:w-48">
         <CourseThumb title={course.title} coverPath={course.cover_path} coverSeed={course.cover_seed} categoryName={course.category_name} />
       </div>
@@ -117,8 +125,8 @@ export function CourseList({ courses, filter }: { courses: StudioCourseRow[]; fi
                 {STATUS_LABEL(status)} <span className="text-base font-normal text-muted">({rows.length})</span>
               </h2>
               <ul className="flex flex-col gap-4">
-                {rows.map((c) => (
-                  <CourseRow key={c.id} course={c} />
+                {rows.map((c, i) => (
+                  <CourseRow key={c.id} course={c} index={i} />
                 ))}
               </ul>
             </section>
