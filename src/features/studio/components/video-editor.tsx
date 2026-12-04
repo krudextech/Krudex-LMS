@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button, Field, Input } from "@/components/ui";
 import { attachMedia } from "@/features/media/upload";
 import { getMediaUrl } from "@/features/media/actions";
+import { videoFileSeconds } from "@/features/media/video-length";
 import { saveLessonContent } from "../actions";
 import { FileUploader } from "./file-uploader";
 import { SaveMessage } from "./save-message";
@@ -82,7 +83,9 @@ export function VideoEditor({ courseId, lessonId, videoUrl, videoPath }: Props) 
           courseId={courseId}
           lessonId={lessonId}
           buttonLabel="Upload video"
-          attach={({ path }) => attachMedia({ kind: "video", courseId, lessonId, path })}
+          attach={async ({ path, file }) =>
+            attachMedia({ kind: "video", courseId, lessonId, path, durationSec: (await videoFileSeconds(file)) ?? undefined })
+          }
           onDone={() => router.refresh()}
         />
         <p className="text-sm text-muted">Uploading replaces a pasted link.</p>

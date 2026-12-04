@@ -4,6 +4,7 @@
 import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "../src/lib/database.types";
+import { mp4DurationSec } from "./mp4-duration";
 import * as data from "./seed-data";
 
 const env = (name: string): string => {
@@ -11,6 +12,13 @@ const env = (name: string): string => {
   if (!value) throw new Error(`Missing ${name}. Copy .env.example to .env.local and fill it from \`pnpm exec supabase status -o env\`.`);
   return value;
 };
+
+/** Whole seconds of a file in scripts/sample-media/. */
+function videoSeconds(file: string): number {
+  const sec = mp4DurationSec(readFileSync(new URL(`./sample-media/${file}`, import.meta.url)));
+  if (sec === null) throw new Error(`Cannot read the length of sample-media/${file}`);
+  return Math.round(sec);
+}
 
 const url = env("NEXT_PUBLIC_SUPABASE_URL");
 // A hosted project can be seeded only by naming its exact URL in SEED_ALLOW_REMOTE (deliberate, one project at a time).
@@ -152,7 +160,8 @@ async function seed() {
               title: l.title,
               kind: l.kind,
               position: li,
-              duration_sec: l.durationSec,
+              // A lesson with a sample video shows that clip's real length, not the planned one.
+              duration_sec: l.videoFile ? videoSeconds(l.videoFile) : l.durationSec,
               is_preview: l.isPreview ?? false,
               pass_score: l.passScore ?? null,
               max_attempts: l.maxAttempts ?? 0,

@@ -1,5 +1,7 @@
 /** "45 min", "2 h", "2 h 15 min". */
 export function formatDuration(totalSec: number): string {
+  // Under a minute, say so: a 20-second clip labelled "1 min" reads as a mismatch next to its player.
+  if (totalSec > 0 && Math.round(totalSec) < 60) return `${Math.round(totalSec)} sec`;
   const minutes = Math.max(1, Math.round(totalSec / 60));
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;

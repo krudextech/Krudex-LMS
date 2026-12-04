@@ -2,13 +2,23 @@
 
 import { useState } from "react";
 import { Button, Field, Input, Switch } from "@/components/ui";
+import { formatDuration } from "@/lib/format";
 import { saveLesson } from "../actions";
 import { SaveMessage } from "./save-message";
 import { useSave, useUnsavedWarning } from "./use-save";
 
 type Props = {
   courseId: string;
-  lesson: { id: string; moduleId: string; kind: "video" | "article" | "quiz" | "assignment"; title: string; durationMin: number; isPreview: boolean };
+  lesson: {
+    id: string;
+    moduleId: string;
+    kind: "video" | "article" | "quiz" | "assignment";
+    title: string;
+    durationMin: number;
+    durationSec: number;
+    isPreview: boolean;
+    videoPath: string | null;
+  };
 };
 
 export function LessonDetailsForm({ courseId, lesson }: Props) {
@@ -17,8 +27,10 @@ export function LessonDetailsForm({ courseId, lesson }: Props) {
   const [isPreview, setIsPreview] = useState(lesson.isPreview);
   const { pending, status, run, clear } = useSave();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+  // An uploaded video sets the duration from the file itself; typing minutes would make the syllabus disagree with it.
+  const fromVideo = lesson.kind === "video" && lesson.videoPath !== null;
 
-  const dirty = title !== lesson.title || duration !== String(lesson.durationMin) || isPreview !== lesson.isPreview;
+  const dirty = title !== lesson.title || (!fromVideo && duration !== String(lesson.durationMin)) || isPreview !== lesson.isPreview;
   useUnsavedWarning(dirty);
 
   async function submit(e: React.FormEvent) {
@@ -32,7 +44,7 @@ export function LessonDetailsForm({ courseId, lesson }: Props) {
           id: lesson.id,
           title,
           kind: lesson.kind,
-          durationMin: duration.trim() === "" ? 0 : duration,
+          durationMin: fromVideo ? undefined : duration.trim() === "" ? 0 : duration,
           isPreview,
         }),
       { inline: true, success: "Lesson details saved." },
@@ -45,9 +57,16 @@ export function LessonDetailsForm({ courseId, lesson }: Props) {
       <Field label="Lesson title" required error={fieldErrors.title?.[0]}>
         <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} />
       </Field>
-      <Field label="Duration (minutes)" error={fieldErrors.durationMin?.[0]} hint="Shown to learners in the syllabus. Whole minutes, 0 to 600." className="sm:max-w-48">
-        <Input type="number" inputMode="numeric" min={0} max={600} step={1} value={duration} onChange={(e) => setDuration(e.target.value)} />
-      </Field>
+      {fromVideo ? (
+        <p className="text-sm text-text">
+          Duration: <span className="font-medium">{formatDuration(lesson.durationSec)}</span>{" "}
+          <span className="text-muted">(from the uploaded video)</span>
+        </p>
+      ) : (
+        <Field label="Duration (minutes)" error={fieldErrors.durationMin?.[0]} hint="Shown to learners in the syllabus. Whole minutes, 0 to 600." className="sm:max-w-48">
+          <Input type="number" inputMode="numeric" min={0} max={600} step={1} value={duration} onChange={(e) => setDuration(e.target.value)} />
+        </Field>
+      )}
       <Switch label="Free preview: anyone can watch this lesson without enrolling" checked={isPreview} onCheckedChange={setIsPreview} />
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" loading={pending}>

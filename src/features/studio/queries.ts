@@ -154,6 +154,7 @@ export async function getLessonEditor(courseId: string, lessonId: string) {
       title: lesson.title,
       kind: lesson.kind,
       durationMin: Math.round(lesson.duration_sec / 60),
+      durationSec: lesson.duration_sec,
       isPreview: lesson.is_preview,
       passScore: lesson.pass_score ?? 70,
       maxAttempts: lesson.max_attempts,

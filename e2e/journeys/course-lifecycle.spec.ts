@@ -85,6 +85,9 @@ test("the instructor builds the curriculum and submits the course for review", a
   await page.locator("input[type=file]").first().setInputFiles(SAMPLE_VIDEO);
   await expect(toastText(page, "Upload complete")).toBeVisible({ timeout: 60_000 });
   await expect(page.getByText("uploaded file", { exact: true })).toBeVisible();
+  // The lesson's duration comes from the uploaded file (the sample clip is 20 seconds), not a typed estimate.
+  await expect(page.getByText("from the uploaded video")).toBeVisible();
+  await expect(page.getByText(/^\d+ sec$/).first()).toBeVisible();
   await expect(page.locator("video").first()).toBeVisible();
 
   // Quiz: one single-choice and one multiple-choice question.

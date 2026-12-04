@@ -72,7 +72,8 @@ export async function createUploadUrl(
 }
 
 const attachRequest = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("video"), courseId: z.uuid(), lessonId: z.uuid(), path: z.string() }),
+  // durationSec: the file's own length, read in the browser, so the lesson shows the real running time.
+  z.object({ kind: z.literal("video"), courseId: z.uuid(), lessonId: z.uuid(), path: z.string(), durationSec: z.number().int().min(1).max(86_400).optional() }),
   z.object({ kind: z.literal("resource"), courseId: z.uuid(), lessonId: z.uuid(), path: z.string(), name: z.string().trim().min(1).max(200), size: z.number().int().nonnegative() }),
   z.object({ kind: z.literal("cover"), courseId: z.uuid(), path: z.string() }),
   z.object({ kind: z.literal("avatar"), path: z.string() }),
@@ -94,6 +95,9 @@ export async function attachMedia(input: z.input<typeof attachRequest>): Promise
   let error;
   if (req.kind === "video") {
     ({ error } = await supabase.from("lesson_content").upsert({ lesson_id: req.lessonId, video_path: req.path, video_url: null }));
+    if (!error && req.durationSec) {
+      ({ error } = await supabase.from("lessons").update({ duration_sec: req.durationSec }).eq("id", req.lessonId).select("id").single());
+    }
   } else if (req.kind === "resource") {
     ({ error } = await supabase.from("lesson_resources").insert({ lesson_id: req.lessonId, name: req.name, file_path: req.path, size_bytes: req.size }));
   } else if (req.kind === "cover") {

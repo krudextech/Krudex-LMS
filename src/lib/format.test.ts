@@ -4,7 +4,11 @@ import { LENGTH_BUCKETS, formatDate, formatDuration, formatRelative, formatTimes
 describe("formatDuration", () => {
   it.each([
     [0, "1 min"],
-    [29, "1 min"],
+    [1, "1 sec"],
+    [20, "20 sec"],
+    [29, "29 sec"],
+    [59.6, "1 min"],
+    [60, "1 min"],
     [90, "2 min"],
     [45 * 60, "45 min"],
     [3600, "1 h"],
