@@ -1,4 +1,4 @@
-import { X_LEFT, X_MIN_X, X_RIGHT } from "@/components/shell/wordmark";
+import { X_LEFT, X_MAX_X, X_MIN_X, X_RIGHT } from "@/components/shell/wordmark";
 import { ArtSvg } from "./illustrations";
 import { createRandom, hashString } from "./random";
 
@@ -97,7 +97,8 @@ export function CourseCover({ seed, title, categoryName, variant = "card", class
   const bigX = Math.max(SPACE_WIDTH - Math.round(big * rnd.int(55, 80)), Math.ceil(TITLE_CLEAR_X - X_MIN_X * big));
   const bigY = Math.round(spaceHeight / 2 - big * 50) + rnd.int(-60, 60);
   const small = rnd.int(12, 20) / 10;
-  const smallX = rnd.int(260, 480);
+  // Clamped so the faded pair stays inside the art, whatever its size.
+  const smallX = Math.min(rnd.int(260, 480), Math.floor(SPACE_WIDTH - MARGIN - X_MAX_X * small));
   const smallY = rnd.int(8, 110);
 
   const lines = wrapTitle(title, TITLE.maxChars, TITLE.maxLines);

@@ -16,7 +16,7 @@ export default async function StudioPage({ searchParams }: PageProps<"/studio">)
     <div className="flex max-w-5xl flex-col gap-8">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-2">
-          <h1 className="font-display text-3xl font-semibold text-text">My courses</h1>
+          <h1 className="font-display text-3xl text-text">My courses</h1>
           <p className="max-w-prose text-muted">Build, review and publish your courses. Drafts are only visible to you.</p>
         </div>
         {courses.length > 0 && <NewCourseButton />}

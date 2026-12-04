@@ -30,7 +30,7 @@ async function CourseFrame({ params, children }: { params: Promise<{ id: string 
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 flex-col items-start gap-2">
             <StatusBadge status={course.status} />
-            <h1 className="line-clamp-2 font-display text-3xl font-semibold text-text" title={course.title}>
+            <h1 className="line-clamp-2 font-display text-3xl text-text" title={course.title}>
               {course.title}
             </h1>
           </div>

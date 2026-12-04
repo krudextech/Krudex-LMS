@@ -24,8 +24,8 @@ test("a visitor signs up, confirms by email, onboards and reaches an empty dashb
   await tiles.nth(0).click();
   await tiles.nth(1).click();
   await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(2);
-  await page.locator("label").filter({ hasText: "2 hours" }).click();
-  await expect(page.getByRole("radio", { name: /2 hours/ })).toBeChecked();
+  await page.locator("label").filter({ hasText: "2 h" }).click();
+  await expect(page.getByRole("radio", { name: /2 h/ })).toBeChecked();
   await page.getByRole("button", { name: "Start learning" }).click();
 
   await expect(page).toHaveURL(/\/dashboard$/);

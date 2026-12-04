@@ -116,7 +116,7 @@ export async function ReportsView({
         aria-labelledby="signups-heading"
         className="flex flex-col gap-4"
       >
-        <h2 id="signups-heading" className="text-xl font-semibold">
+        <h2 id="signups-heading" className="text-2xl">
           Signups per week
         </h2>
         <Card>
@@ -125,7 +125,7 @@ export async function ReportsView({
       </section>
 
       <section aria-labelledby="top-heading" className="flex flex-col gap-4">
-        <h2 id="top-heading" className="text-xl font-semibold">
+        <h2 id="top-heading" className="text-2xl">
           Top courses
         </h2>
         {report.topCourses.length === 0 ? (
@@ -134,7 +134,7 @@ export async function ReportsView({
           <div className="overflow-x-auto [scrollbar-width:thin] rounded-card border border-border bg-surface">
             <table className="w-full text-left text-sm">
               <caption className="sr-only">
-                Published courses with the most enrollments, all time
+                Published and archived courses with the most enrollments, all time
               </caption>
               <thead className="border-b border-border bg-surface-2 text-muted">
                 <tr>
@@ -156,12 +156,18 @@ export async function ReportsView({
                 {report.topCourses.map((c) => (
                   <tr key={c.id}>
                     <td className="min-w-48 px-4 py-3">
-                      <Link
-                        href={`/courses/${c.slug}`}
-                        className="break-words font-medium text-accent underline-offset-4 hover:underline"
-                      >
-                        {c.title}
-                      </Link>
+                      {c.status === "archived" ? (
+                        <span className="break-words font-medium">
+                          {c.title} <span className="font-normal text-muted">(archived)</span>
+                        </span>
+                      ) : (
+                        <Link
+                          href={`/courses/${c.slug}`}
+                          className="break-words font-medium text-accent underline-offset-4 hover:underline"
+                        >
+                          {c.title}
+                        </Link>
+                      )}
                     </td>
                     <td className="px-4 py-3 text-right tabular-nums">
                       {n(c.enrollments)}
@@ -190,7 +196,7 @@ export async function ReportsView({
         aria-labelledby="activity-heading"
         className="flex flex-col gap-4"
       >
-        <h2 id="activity-heading" className="text-xl font-semibold">
+        <h2 id="activity-heading" className="text-2xl">
           Recent admin activity
         </h2>
         {activity.length === 0 ? (

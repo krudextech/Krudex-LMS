@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Upload } from "lucide-react";
 import { Button, ProgressBar, useToast } from "@/components/ui";
 import type { ActionResult } from "@/lib/action";
-import { formatBytes, UPLOAD_RULES } from "@/lib/storage";
+import { formatBytes, mimeLabels, UPLOAD_RULES } from "@/lib/storage";
 import { uploadFile, type UploadHandle } from "@/features/media/upload";
 
 type Props = {
@@ -31,7 +31,7 @@ export function FileUploader({ kind, courseId, lessonId, buttonLabel, attach, on
 
   useEffect(() => () => handle.current?.cancel(), []);
 
-  const types = rule.mime.map((m) => m.split("/")[1].toUpperCase()).join(", ");
+  const types = mimeLabels(rule.mime);
 
   async function start(file: File) {
     setNotice("");

@@ -6,7 +6,7 @@ import { Badge, Button, Field, ProgressBar, Textarea, useToast } from "@/compone
 import { getMediaUrl } from "@/features/media/actions";
 import { uploadFile, type UploadHandle } from "@/features/media/upload";
 import { formatDate } from "@/lib/format";
-import { formatBytes, UPLOAD_RULES } from "@/lib/storage";
+import { formatBytes, mimeLabels, UPLOAD_RULES } from "@/lib/storage";
 import { submitAssignment } from "../actions";
 import type { PlayerData } from "../queries";
 
@@ -20,7 +20,7 @@ type AssignmentLessonProps = {
 
 const RULE = UPLOAD_RULES.submission;
 const ACCEPT = RULE.mime.join(",");
-const TYPE_LABEL = "PDF, ZIP, PNG, JPEG or WebP";
+const TYPE_LABEL = mimeLabels(RULE.mime);
 
 /** Stored paths look like `course/user/{lessonId}-{uuid}-{name}`; show just the name. */
 function fileNameFromPath(path: string): string {

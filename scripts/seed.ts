@@ -48,7 +48,8 @@ async function wipe() {
   const seedUserIds: string[] = [];
   for (let page = 1; ; page++) {
     const { users } = must(await db.auth.admin.listUsers({ page, perPage: 1000 }), "list users");
-    for (const u of users) if (u.email && emails.has(u.email)) seedUserIds.push(u.id);
+    // Also the throwaway accounts the signup E2E journey creates (e2e+<timestamp>@example.com).
+    for (const u of users) if (u.email && (emails.has(u.email) || /^e2e\+.*@example\.com$/.test(u.email))) seedUserIds.push(u.id);
     if (users.length < 1000) break;
   }
 
@@ -277,6 +278,10 @@ async function seed() {
   for (const u of data.users.filter((x) => x.suspended)) {
     ok(await db.from("profile_private").update({ suspended: true }).eq("user_id", uid(u.key)), `suspend ${u.key}`);
   }
+
+  // The seed's own role changes and suspensions (service role) and rows from deleted demo/test users have no actor; drop
+  // only those, so a deliberate hosted seed never wipes real admin history.
+  ok(await db.from("audit_log").delete().is("actor_id", null), "clear actorless audit rows");
 
   // Summary from the database, not from the input, so it proves the triggers ran.
   const count = async (table: "enrollments" | "certificates" | "notifications" | "lesson_progress" | "quiz_attempts" | "submissions") =>

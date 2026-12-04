@@ -90,7 +90,7 @@ export function QuizLesson({ lessonId, quiz, passScore, maxAttempts, canTrack, c
     const best = Math.max(...attempts.map((a) => a.score));
     return (
       <section data-no-shortcuts aria-labelledby={promptId} className="flex max-w-[var(--measure)] flex-col gap-4">
-        <h2 id={promptId} ref={headingRef} tabIndex={-1} className="text-xl font-semibold text-text">
+        <h2 id={promptId} ref={headingRef} tabIndex={-1} className="text-xl font-semibold text-text focus:outline-none">
           Your attempts
         </h2>
         <p className="text-sm text-muted">
@@ -132,7 +132,7 @@ export function QuizLesson({ lessonId, quiz, passScore, maxAttempts, canTrack, c
     return (
       <section data-no-shortcuts aria-labelledby={promptId} className="flex max-w-[var(--measure)] flex-col gap-6">
         <div className="flex flex-col gap-2">
-          <h2 id={promptId} ref={headingRef} tabIndex={-1} className="text-xl font-semibold text-text">
+          <h2 id={promptId} ref={headingRef} tabIndex={-1} className="text-xl font-semibold text-text focus:outline-none">
             {result.passed ? "You passed" : "Not passed this time"}
           </h2>
           <p role="status" className="text-sm text-muted">
@@ -201,7 +201,7 @@ export function QuizLesson({ lessonId, quiz, passScore, maxAttempts, canTrack, c
       </div>
 
       <div className="flex flex-col gap-4">
-        <h2 id={promptId} ref={headingRef} tabIndex={-1} className="text-xl font-semibold text-text">
+        <h2 id={promptId} ref={headingRef} tabIndex={-1} className="text-xl font-semibold text-text focus:outline-none">
           {question.prompt}
         </h2>
         {question.kind === "multi" ? (

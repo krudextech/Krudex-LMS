@@ -214,7 +214,7 @@ test("weekly goal shows minutes against the goal", async ({ page }) => {
   await login(page, mail("amara.okonkwo"));
   await page.goto("/dashboard");
   const goal = page.getByRole("region", { name: "Weekly goal" });
-  await expect(goal.getByText(/^\d+ \/ \d+ min$/)).toBeVisible();
+  await expect(goal.getByText(/ this week · goal /)).toBeVisible();
 });
 
 // Tendai has no other spec. Each test that completes a lesson gets its own unfinished article (no notes on any of them).

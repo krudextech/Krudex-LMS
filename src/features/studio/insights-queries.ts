@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { publicUrl } from "@/lib/storage";
+import { dateFormatter } from "@/lib/format";
 
 // Reads for the roster (PRD P-20) and analytics pages. They read the session, so render callers inside <Suspense>
 // (or behind a loading.tsx). RLS limits every row to the course owner or an admin.
@@ -121,7 +122,7 @@ const rpcSchema = z.object({
   quiz_scores: z.array(z.object({ bucket: z.number(), count: z.number() })),
 });
 
-const weekLabel = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+const weekLabel = dateFormatter({ day: "numeric", month: "short", timeZone: "UTC" });
 const DAY_MS = 86_400_000;
 
 export type CourseAnalytics = Awaited<ReturnType<typeof getAnalytics>>;

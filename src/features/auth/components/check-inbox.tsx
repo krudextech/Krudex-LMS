@@ -19,7 +19,7 @@ export function CheckInbox({
   return (
     <div className="flex flex-col items-start gap-4">
       <MailCheck strokeWidth={1.5} aria-hidden="true" className="size-8 text-accent" />
-      <h1 ref={heading} tabIndex={-1} className="font-display text-2xl font-semibold text-text focus:outline-none">
+      <h1 ref={heading} tabIndex={-1} className="font-display text-2xl text-text focus:outline-none">
         {title}
       </h1>
       <p className="text-sm text-muted">{children}</p>

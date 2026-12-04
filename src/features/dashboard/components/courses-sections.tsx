@@ -3,10 +3,9 @@ import { CourseThumb } from "@/components/course-thumb";
 import { Badge, ProgressBar } from "@/components/ui";
 import { CourseCard, CourseGrid } from "@/features/catalog/components/course-card";
 import { cn } from "@/lib/cn";
-import { formatDate } from "@/lib/format";
+import { formatDate, lessonsLabel } from "@/lib/format";
 import { staggerProps } from "@/lib/motion";
 import type { CourseProgress, DashboardData } from "../queries";
-import { lessonsLabel } from "./continue-and-goal";
 
 const linkClass = "text-sm font-medium text-accent underline-offset-4 hover:underline";
 
@@ -39,7 +38,7 @@ function CourseRow({ course, index }: { course: CourseProgress; index: number })
           showLabel
         />
       </div>
-      <div className="flex shrink-0 flex-wrap gap-x-4 gap-y-2 sm:flex-col sm:items-end">
+      <div className="flex shrink-0 flex-wrap gap-x-4 gap-y-2 sm:w-40 sm:flex-col sm:items-end">
         {completed && course.certificateId && (
           <Link href={`/certificates/${course.certificateId}`} className={linkClass}>
             View certificate<span className="sr-only"> for {course.title}</span>
@@ -81,7 +80,8 @@ export function Recommended({ recommended }: { recommended: DashboardData["recom
           Browse all courses
         </Link>
       </div>
-      <CourseGrid>
+      {/* Two cards fill the row instead of leaving an empty third column. */}
+      <CourseGrid className={recommended.courses.length === 2 ? "lg:grid-cols-2" : undefined}>
         {recommended.courses.map((c) => (
           <CourseCard key={c.id} course={c} />
         ))}

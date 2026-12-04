@@ -50,7 +50,7 @@ function renderShell(kind: Kind) {
       return (
         <MarketingShell>
           <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-16">
-            <h1 className="max-w-3xl text-4xl sm:text-5xl">Learn data, design and code at your own pace.</h1>
+            <h1 className="max-w-3xl text-4xl leading-tight sm:text-5xl">Learn data, design and code at your own pace.</h1>
             <p className="max-w-prose text-lg text-muted">
               Free courses from working practitioners, with certificates you can share and verify.
             </p>

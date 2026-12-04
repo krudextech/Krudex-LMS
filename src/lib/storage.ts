@@ -32,6 +32,23 @@ export function formatBytes(bytes: number): string {
   const kb = Math.round(bytes / 1024);
   if (kb < 1024) return `${kb} KB`;
   const mb = bytes / (1024 * 1024);
-  // Pick decimals from the rounded value so 10485759 bytes reads "10 MB", not "10.0 MB".
-  return Math.round(mb * 10) / 10 < 10 ? `${mb.toFixed(1)} MB` : `${Math.round(mb)} MB`;
+  // Round first so 10485759 bytes reads "10 MB", and 5 MB reads "5 MB" rather than "5.0 MB".
+  const tenths = Math.round(mb * 10) / 10;
+  return `${tenths < 10 ? tenths : Math.round(mb)} MB`;
+}
+
+const MIME_LABEL: Record<string, string> = {
+  "application/pdf": "PDF",
+  "application/zip": "ZIP",
+  "application/x-zip-compressed": "ZIP",
+  "image/png": "PNG",
+  "image/jpeg": "JPG",
+  "image/webp": "WebP",
+  "video/mp4": "MP4",
+  "video/webm": "WebM",
+};
+
+/** "PDF, ZIP, PNG": human file-type names for a list of MIME types, duplicates (the two zip types) merged. */
+export function mimeLabels(mime: readonly string[]): string {
+  return [...new Set(mime.map((m) => MIME_LABEL[m] ?? m))].join(", ");
 }

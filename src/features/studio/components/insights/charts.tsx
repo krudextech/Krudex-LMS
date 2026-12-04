@@ -52,6 +52,7 @@ function LessonTick({ x = 0, y = 0, payload }: { x?: number; y?: number; payload
   const lines = wrap(payload?.value ?? "", 22);
   return (
     <text x={x - 8} y={y} textAnchor="end" fill="var(--text-muted)" fontSize={12}>
+      <title>{payload?.value}</title>
       {lines.map((line, i) => (
         <tspan key={i} x={x - 8} dy={i === 0 ? `${0.32 - (lines.length - 1) * 0.6}em` : "1.2em"}>
           {line}
@@ -68,7 +69,7 @@ export function LessonFunnel({ data }: { data: LessonPoint[] }) {
       <BarChart data={data} layout="vertical" accessibilityLayer={false} margin={{ top: 0, right: 40, bottom: 0, left: 0 }}>
         <CartesianGrid horizontal={false} stroke="var(--border)" />
         <XAxis type="number" domain={[0, 100]} tickFormatter={(v: number) => `${v}%`} tick={tick} {...axis} />
-        <YAxis type="category" dataKey="title" width={150} tick={<LessonTick />} {...axis} interval={0} />
+        <YAxis type="category" dataKey="title" width={190} tick={<LessonTick />} {...axis} interval={0} />
         <Tooltip {...tooltipProps} formatter={(v) => [`${v}%`, "Completed"]} />
         <Bar dataKey="percent" name="Completed" fill="var(--accent)" radius={[0, 4, 4, 0]} barSize={20} isAnimationActive={false}>
           <LabelList dataKey="percent" position="right" formatter={(v) => `${v}%`} fill="var(--text-muted)" fontSize={12} />

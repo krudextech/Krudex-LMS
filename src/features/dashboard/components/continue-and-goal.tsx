@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { CourseThumb } from "@/components/course-thumb";
 import { Button, Card, ProgressRing } from "@/components/ui";
+import { cn } from "@/lib/cn";
+import { formatDuration, lessonsLabel } from "@/lib/format";
 import type { CourseProgress, DashboardData } from "../queries";
 import { weeklyGoalView } from "../weekly-goal";
 import { GoalShimmer } from "./first-view";
 
-export function lessonsLabel(done: number, total: number) {
-  return `${done} of ${total} ${total === 1 ? "lesson" : "lessons"}`;
-}
+/** formatDuration never says "0 min", which is a real value here. */
+const minutesLabel = (minutes: number) => (minutes === 0 ? "0 min" : formatDuration(minutes * 60));
 
 /** The one primary thing on the dashboard: pick up the most recently touched unfinished course. */
 export function ContinueCard({ course }: { course: CourseProgress }) {
@@ -70,9 +71,9 @@ export function AllDoneCard() {
   );
 }
 
-/** One lap fills to the goal; minutes beyond it start a second lap in the success colour. */
+/** Fills to the goal in the accent colour; once the goal is met the whole bar turns success green. */
 function GoalBar({ minutes, goalMin, weekStart }: { minutes: number; goalMin: number; weekStart: string }) {
-  const { firstLap, secondLap, passed } = weeklyGoalView(minutes, goalMin);
+  const { fill, passed } = weeklyGoalView(minutes, goalMin);
   return (
     <div
       role="progressbar"
@@ -83,8 +84,7 @@ function GoalBar({ minutes, goalMin, weekStart }: { minutes: number; goalMin: nu
       aria-valuetext={`${minutes} of ${goalMin} minutes`}
       className="relative h-2 overflow-hidden rounded-full bg-surface-2"
     >
-      <div className="h-full rounded-full bg-accent" style={{ width: `${firstLap * 100}%` }} />
-      <div className="absolute inset-y-0 left-0 rounded-full bg-success" style={{ width: `${secondLap * 100}%` }} />
+      <div className={cn("h-full rounded-full", passed ? "bg-success" : "bg-accent")} style={{ width: `${fill * 100}%` }} />
       <GoalShimmer weekStart={weekStart} passed={passed} />
     </div>
   );
@@ -100,13 +100,13 @@ export function WeeklyGoal({ weekly }: { weekly: DashboardData["weekly"] }) {
       {goalMin ? (
         <>
           <GoalBar minutes={minutes} goalMin={goalMin} weekStart={weekStart} />
-          <p className="text-sm text-text">{minutes} / {goalMin} min</p>
+          <p className="text-sm text-text">{minutesLabel(minutes)} this week · goal {formatDuration(goalMin * 60)}</p>
           <p className="text-sm text-muted">
             {minutes >= goalMin
               ? "Goal reached. Nice work."
               : minutes === 0
                 ? "Finish a lesson to get this week started."
-                : `${goalMin - minutes} more to reach your goal.`}
+                : `${minutesLabel(goalMin - minutes)} more to reach your goal.`}
           </p>
         </>
       ) : (

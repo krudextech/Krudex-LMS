@@ -256,9 +256,7 @@ Examples use PostgreSQL syntax. The ideas carry over to BigQuery, Snowflake and 
           kind: "article",
           durationSec: 360,
           isPreview: true,
-          bodyMd: `# Rows, keys and the shape of product data
-
-Before you write any SQL, answer one question about the table in front of you: **what does one row represent?** That is the table's *grain*. Nearly every counting mistake in analytics starts with guessing the grain wrong.
+          bodyMd: `Before you write any SQL, answer one question about the table in front of you: **what does one row represent?** That is the table's *grain*. Nearly every counting mistake in analytics starts with guessing the grain wrong.
 
 ## The three tables we will use
 
@@ -406,9 +404,7 @@ Before you run any new query, finish this sentence out loud: "one row of this re
           title: "INNER JOIN vs LEFT JOIN",
           kind: "article",
           durationSec: 420,
-          bodyMd: `# INNER JOIN vs LEFT JOIN
-
-A join combines rows from two tables where a condition matches. The only real decision is what happens to rows that find no match.
+          bodyMd: `A join combines rows from two tables where a condition matches. The only real decision is what happens to rows that find no match.
 
 ## INNER JOIN: only the matches
 
@@ -588,9 +584,7 @@ After any join, compare \`COUNT(*)\` with the row count you expected. The fan-ou
           title: "GROUP BY, HAVING and counting the right thing",
           kind: "article",
           durationSec: 420,
-          bodyMd: `# GROUP BY, HAVING and counting the right thing
-
-Aggregation turns many rows into few. \`GROUP BY\` decides what one output row represents; aggregate functions summarise everything inside each group.
+          bodyMd: `Aggregation turns many rows into few. \`GROUP BY\` decides what one output row represents; aggregate functions summarise everything inside each group.
 
 \`\`\`sql
 SELECT plan, COUNT(*) AS users
@@ -669,9 +663,7 @@ In PostgreSQL, weeks start on Monday. \`GROUP BY 1\` refers to the first selecte
           title: "CTEs: making long queries readable",
           kind: "article",
           durationSec: 360,
-          bodyMd: `# CTEs: making long queries readable
-
-A common table expression (CTE) names a subquery with \`WITH\`, so a long query reads top to bottom like a short story instead of inside out like a nest of brackets.
+          bodyMd: `A common table expression (CTE) names a subquery with \`WITH\`, so a long query reads top to bottom like a short story instead of inside out like a nest of brackets.
 
 \`\`\`sql
 WITH signups AS (
@@ -741,9 +733,7 @@ Rewrite the anti-join from the joins lesson so the list of January signups is a 
           title: "Capstone: did January signups activate?",
           kind: "assignment",
           durationSec: 3000,
-          bodyMd: `## Capstone: did January signups activate?
-
-Your product manager asks: **"Of the people who signed up in January 2026, what share created their first note within seven days of signing up, and does it differ by plan?"**
+          bodyMd: `Your product manager asks: **"Of the people who signed up in January 2026, what share created their first note within seven days of signing up, and does it differ by plan?"**
 
 Use the course schema:
 
@@ -822,9 +812,7 @@ The course finishes with an audit of a real screen using the same checklist the 
           kind: "article",
           durationSec: 360,
           isPreview: true,
-          bodyMd: `# The four WCAG principles and what level AA asks of you
-
-The Web Content Accessibility Guidelines (WCAG) are the shared yardstick for accessible digital design. Version 2.1 was published by the W3C in 2018 and version 2.2 in October 2023. Version 2.2 adds to 2.1 rather than replacing it, so a design that meets 2.2 also meets 2.1.
+          bodyMd: `The Web Content Accessibility Guidelines (WCAG) are the shared yardstick for accessible digital design. Version 2.1 was published by the W3C in 2018 and version 2.2 in October 2023. Version 2.2 adds to 2.1 rather than replacing it, so a design that meets 2.2 also meets 2.1.
 
 ## POUR: the four principles
 
@@ -885,9 +873,7 @@ Each module takes one cluster of criteria and shows you the design decision, the
           title: "Contrast ratios: where the numbers come from",
           kind: "article",
           durationSec: 420,
-          bodyMd: `# Contrast ratios: where the numbers come from
-
-Low contrast is the most common accessibility failure on the web, and the easiest to prevent at design time.
+          bodyMd: `Low contrast is the most common accessibility failure on the web, and the easiest to prevent at design time.
 
 ## The formula
 
@@ -1045,9 +1031,7 @@ In your design tokens, record the *pairs* that are approved ("text-muted on surf
           title: "Focus, order and visible focus",
           kind: "article",
           durationSec: 420,
-          bodyMd: `# Focus, order and visible focus
-
-Keyboard users, switch users and many screen reader users move through an interface by *focus*: the single element that currently receives key presses. Designing focus means deciding where it starts, which way it travels, and how you can see it.
+          bodyMd: `Keyboard users, switch users and many screen reader users move through an interface by *focus*: the single element that currently receives key presses. Designing focus means deciding where it starts, which way it travels, and how you can see it.
 
 ## What must work
 
@@ -1208,9 +1192,7 @@ Put your mouse aside and tab through your own mock-up. Say aloud where focus lan
           title: "Forms that explain themselves",
           kind: "article",
           durationSec: 420,
-          bodyMd: `# Forms that explain themselves
-
-Forms are where accessibility failures cost the most. A person who cannot complete the form cannot sign up, check out or apply.
+          bodyMd: `Forms are where accessibility failures cost the most. A person who cannot complete the form cannot sign up, check out or apply.
 
 ## Every field needs a visible, programmatic label
 
@@ -1277,9 +1259,7 @@ For legal, financial or data-deleting submissions, criterion 3.3.4 asks that the
           title: "Assignment: audit one screen",
           kind: "assignment",
           durationSec: 3600,
-          bodyMd: `## Audit one screen against the course checklist
-
-Choose a signup, checkout or settings screen from a product you use or have designed. A single screen is enough; depth matters more than breadth.
+          bodyMd: `Choose a signup, checkout or settings screen from a product you use or have designed. A single screen is enough; depth matters more than breadth.
 
 ### Checks to run
 
@@ -1360,9 +1340,7 @@ The course finishes with an assignment where you type a small API client under s
           kind: "article",
           durationSec: 420,
           isPreview: true,
-          bodyMd: `# Primitive types, inference and annotations
-
-TypeScript is JavaScript plus a compile-time layer that checks how values are used. The checker reads your code, works out the type of every expression, and reports mismatches before the program runs. Types are erased when the code is compiled to JavaScript, so they cost nothing at runtime, and for the same reason they cannot check anything at runtime.
+          bodyMd: `TypeScript is JavaScript plus a compile-time layer that checks how values are used. The checker reads your code, works out the type of every expression, and reports mismatches before the program runs. Types are erased when the code is compiled to JavaScript, so they cost nothing at runtime, and for the same reason they cannot check anything at runtime.
 
 ## The primitives
 
@@ -1452,9 +1430,7 @@ In a scratch file, declare \`let id = 42\` and try to assign a string to it. The
           title: "Narrowing: how the compiler follows your logic",
           kind: "article",
           durationSec: 480,
-          bodyMd: `# Narrowing: how the compiler follows your logic
-
-A value that can be several types is a *union*, such as \`string | number\`. You cannot use a member that only one of the types has until you prove which one you hold. That proof is called **narrowing**, and the compiler tracks it through \`if\`, \`switch\` and early returns.
+          bodyMd: `A value that can be several types is a *union*, such as \`string | number\`. You cannot use a member that only one of the types has until you prove which one you hold. That proof is called **narrowing**, and the compiler tracks it through \`if\`, \`switch\` and early returns.
 
 ## typeof, truthiness and equality
 
@@ -1634,9 +1610,7 @@ Writing \`value as string\` tells the compiler to believe you. It performs no ch
           title: "Generics: reusable types",
           kind: "article",
           durationSec: 480,
-          bodyMd: `# Generics: reusable types
-
-Suppose you write a function that returns the first element of an array. Typed for numbers it is useless for strings, and typed with \`any\` it loses information. A **generic** introduces a *type parameter*, a placeholder the compiler fills in at each call.
+          bodyMd: `Suppose you write a function that returns the first element of an array. Typed for numbers it is useless for strings, and typed with \`any\` it loses information. A **generic** introduces a *type parameter*, a placeholder the compiler fills in at each call.
 
 \`\`\`ts
 function first<T>(items: T[]): T | undefined {
@@ -1803,9 +1777,7 @@ const lessons = pluck(course, "lessons"); // number
           title: "Data you do not control: unknown and runtime checks",
           kind: "article",
           durationSec: 420,
-          bodyMd: `# Data you do not control: unknown and runtime checks
-
-TypeScript checks the code you wrote against the types you declared. It cannot check data that arrives while the program runs: an API response, a form field, a value read from \`localStorage\`. At that boundary, the type system is only as honest as you make it.
+          bodyMd: `TypeScript checks the code you wrote against the types you declared. It cannot check data that arrives while the program runs: an API response, a form field, a value read from \`localStorage\`. At that boundary, the type system is only as honest as you make it.
 
 ## The any trap
 
@@ -1868,9 +1840,7 @@ For large payloads, hand-written guards become tedious. Libraries such as Zod, V
           title: "Assignment: type a small API client",
           kind: "assignment",
           durationSec: 3300,
-          bodyMd: `## Type a small API client
-
-You are given the JSON shape of a courses endpoint and asked to build a tiny, strictly typed client around it. The endpoint returns:
+          bodyMd: `You are given the JSON shape of a courses endpoint and asked to build a tiny, strictly typed client around it. The endpoint returns:
 
 \`\`\`json
 {
@@ -1965,9 +1935,7 @@ The course is for engineers, support staff and product people who write docs occ
           kind: "article",
           durationSec: 420,
           isPreview: true,
-          bodyMd: `# Four kinds of documentation
-
-A page that tries to teach, instruct, list facts and justify design decisions all at once does none of them well. The documentation framework known as **Diátaxis**, described by Daniele Procida, separates documentation into four kinds according to what the reader needs at that moment.
+          bodyMd: `A page that tries to teach, instruct, list facts and justify design decisions all at once does none of them well. The documentation framework known as **Diátaxis**, described by Daniele Procida, separates documentation into four kinds according to what the reader needs at that moment.
 
 | Kind | Reader's need | Orientation | Example title |
 |---|---|---|---|
@@ -2019,9 +1987,7 @@ Open a doc you use often and label each section tutorial, how-to, reference or e
           title: "Structuring a how-to guide",
           kind: "article",
           durationSec: 480,
-          bodyMd: `# Structuring a how-to guide
-
-A how-to guide helps a reader complete one real task. When it is well structured, someone can follow it at four on a Friday afternoon with half their attention and still succeed.
+          bodyMd: `A how-to guide helps a reader complete one real task. When it is well structured, someone can follow it at four on a Friday afternoon with half their attention and still succeed.
 
 ## The skeleton
 
@@ -2094,9 +2060,7 @@ Link out for theory ("Why keys expire") and for full option lists. If you find y
           title: "Clear sentences: plain-language rules for technical writing",
           kind: "article",
           durationSec: 420,
-          bodyMd: `# Clear sentences: plain-language rules for technical writing
-
-Technical readers are often busy, distracted or reading in their second language. Plain language is not "dumbing down". It is removing every obstacle that is not the idea itself.
+          bodyMd: `Technical readers are often busy, distracted or reading in their second language. Plain language is not "dumbing down". It is removing every obstacle that is not the idea itself.
 
 ## Eight rules that cover most edits
 
@@ -2228,9 +2192,7 @@ Put UI labels in bold, and put commands, file names and values in \`code font\`.
           title: "Code samples that work",
           kind: "article",
           durationSec: 420,
-          bodyMd: `# Code samples that work
-
-Readers copy code first and read prose second. A broken sample costs more trust than a missing paragraph.
+          bodyMd: `Readers copy code first and read prose second. A broken sample costs more trust than a missing paragraph.
 
 ## Make every sample complete
 
@@ -2314,9 +2276,7 @@ Comments should explain *why*, or call out a non-obvious line, not repeat the co
           title: "Assignment: rewrite a weak README as a how-to guide",
           kind: "assignment",
           durationSec: 2700,
-          bodyMd: `## Rewrite a weak README as a how-to guide
-
-You are the new maintainer of **pocket-cli**, a made-up command-line tool for managing API keys. Its README currently says, in summary: "pocket-cli is a very powerful tool. Simply install it and the keys can easily be managed by you. Configuration is done in the config file, which has many options. If something goes wrong, check your setup. Run pocket keys create to make a key, but make sure you have the right permissions first."
+          bodyMd: `You are the new maintainer of **pocket-cli**, a made-up command-line tool for managing API keys. Its README currently says, in summary: "pocket-cli is a very powerful tool. Simply install it and the keys can easily be managed by you. Configuration is done in the config file, which has many options. If something goes wrong, check your setup. Run pocket keys create to make a key, but make sure you have the right permissions first."
 
 ### Your task
 
@@ -2392,9 +2352,7 @@ The course is for product managers, analysts and engineers who already know basi
           kind: "article",
           durationSec: 420,
           isPreview: true,
-          bodyMd: `# From idea to hypothesis to metric
-
-"Let's make onboarding better" is a wish, not an experiment. An experiment starts when you can say what you will change, what you expect to move, and why.
+          bodyMd: `"Let's make onboarding better" is a wish, not an experiment. An experiment starts when you can say what you will change, what you expect to move, and why.
 
 ## A hypothesis has four parts
 
@@ -2450,9 +2408,7 @@ Decide the smallest improvement that would justify shipping and maintaining the 
           title: "Sample size and power",
           kind: "article",
           durationSec: 480,
-          bodyMd: `# Sample size and power
-
-Run a test too small and you will miss real effects. Run it too large and you waste time you could spend on the next idea. Sample size planning makes the trade-off explicit.
+          bodyMd: `Run a test too small and you will miss real effects. Run it too large and you waste time you could spend on the next idea. Sample size planning makes the trade-off explicit.
 
 ## Four quantities, one relationship
 
@@ -2615,9 +2571,7 @@ Before launch, record baseline, MDE, α, power, the sample size per variant and 
           title: "Significance, p-values and confidence intervals",
           kind: "article",
           durationSec: 480,
-          bodyMd: `# Significance, p-values and confidence intervals
-
-When the test ends you have two numbers for each variant and a difference between them. The question is whether that difference is more than noise.
+          bodyMd: `When the test ends you have two numbers for each variant and a difference between them. The question is whether that difference is more than noise.
 
 ## An example result
 
@@ -2664,9 +2618,7 @@ With enough traffic, a +0.05 point lift can be significant and still not worth s
           title: "Pitfalls: SRM, peeking, multiple comparisons and novelty",
           kind: "article",
           durationSec: 480,
-          bodyMd: `# Pitfalls: SRM, peeking, multiple comparisons and novelty
-
-Most invalid experiment results come from the process, not the maths. Five problems account for a large share of them.
+          bodyMd: `Most invalid experiment results come from the process, not the maths. Five problems account for a large share of them.
 
 ## 1. Sample ratio mismatch (SRM)
 
@@ -2735,9 +2687,7 @@ If users in the two variants affect each other, as in a marketplace, a shared wo
           title: "Assignment: write the experiment brief",
           kind: "assignment",
           durationSec: 3300,
-          bodyMd: `## Write the experiment brief
-
-A meal-kit company, **Larder**, has a seven-step checkout. The product team believes that removing the optional "add a recipe card" step will increase completed orders. About 6,000 customers reach checkout each day, and 38% of them currently complete an order.
+          bodyMd: `A meal-kit company, **Larder**, has a seven-step checkout. The product team believes that removing the optional "add a recipe card" step will increase completed orders. About 6,000 customers reach checkout each day, and 38% of them currently complete an order.
 
 ### Write a one-page brief with these sections
 
@@ -2815,9 +2765,7 @@ It assumes you have completed SQL for Product Analysts or have equivalent experi
           title: "Ranking, running totals and comparing rows",
           kind: "article",
           durationSec: 420,
-          bodyMd: `# Ranking, running totals and comparing rows
-
-A window function computes a value for each row using a set of related rows, without collapsing them the way \`GROUP BY\` does. The set is defined by an \`OVER\` clause.
+          bodyMd: `A window function computes a value for each row using a set of related rows, without collapsing them the way \`GROUP BY\` does. The set is defined by an \`OVER\` clause.
 
 \`\`\`sql
 SELECT user_id,
@@ -2904,9 +2852,7 @@ The first row has no predecessor, so \`LAG\` returns NULL there. Pass a default 
           title: "Indexes and when PostgreSQL uses them",
           kind: "article",
           durationSec: 420,
-          bodyMd: `# Indexes and when PostgreSQL uses them
-
-A slow query is almost always doing more work than it needs to. \`EXPLAIN\` shows the plan PostgreSQL chose, and \`EXPLAIN (ANALYZE, BUFFERS)\` actually runs the query and reports real timings and pages read. Because ANALYZE executes the statement, wrap data-changing statements in a transaction that you roll back.
+          bodyMd: `A slow query is almost always doing more work than it needs to. \`EXPLAIN\` shows the plan PostgreSQL chose, and \`EXPLAIN (ANALYZE, BUFFERS)\` actually runs the query and reports real timings and pages read. Because ANALYZE executes the statement, wrap data-changing statements in a transaction that you roll back.
 
 \`\`\`sql
 EXPLAIN (ANALYZE, BUFFERS)
@@ -2963,9 +2909,7 @@ Every index slows \`INSERT\`, \`UPDATE\` and \`DELETE\` and takes disk space. Ad
           title: "Assignment: speed up a slow report",
           kind: "assignment",
           durationSec: 3000,
-          bodyMd: `## Speed up a slow weekly revenue report
-
-A dashboard query takes about 40 seconds on a copy of production with 20 million events and 600,000 invoices. You are given this query:
+          bodyMd: `A dashboard query takes about 40 seconds on a copy of production with 20 million events and 600,000 invoices. You are given this query:
 
 \`\`\`sql
 SELECT date_trunc('week', paid_at) AS week, u.plan, SUM(amount_cents) AS revenue
@@ -3036,9 +2980,7 @@ This course is still being written and will be submitted for review once all mod
           title: "Writing a scope that prevents scope creep",
           kind: "article",
           durationSec: 420,
-          bodyMd: `# Writing a scope that prevents scope creep
-
-Scope creep rarely starts as a dispute. It starts as an unwritten assumption: you imagined three screens and the client imagined a whole app. A written scope turns assumptions into agreements before any design work begins.
+          bodyMd: `Scope creep rarely starts as a dispute. It starts as an unwritten assumption: you imagined three screens and the client imagined a whole app. A written scope turns assumptions into agreements before any design work begins.
 
 ## What a scope document contains
 
@@ -3085,9 +3027,7 @@ Read the scope aloud on a call and ask the client to point to anything they expe
           title: "Hourly, fixed and value-based pricing",
           kind: "article",
           durationSec: 420,
-          bodyMd: `# Hourly, fixed and value-based pricing
-
-Pricing is a decision about risk as much as money. Each model puts the risk of a bad estimate on a different person.
+          bodyMd: `Pricing is a decision about risk as much as money. Each model puts the risk of a bad estimate on a different person.
 
 ## Start with a sustainable rate
 
@@ -3126,9 +3066,7 @@ Use hourly for ambiguous or ongoing work, fixed price for well-defined projects,
           title: "Assignment: draft a one-page proposal",
           kind: "assignment",
           durationSec: 2400,
-          bodyMd: `## Draft a one-page proposal
-
-A local bakery chain wants a redesigned online ordering flow: choose a shop, pick items, schedule a pickup time and pay. They have photography and copy ready, an existing brand, and a launch date in ten weeks. They have not set a budget.
+          bodyMd: `A local bakery chain wants a redesigned online ordering flow: choose a shop, pick items, schedule a pickup time and pay. They have photography and copy ready, an existing brand, and a launch date in ten weeks. They have not set a budget.
 
 ### Write a one-page proposal that includes
 
@@ -3195,9 +3133,7 @@ This course has been archived. It is no longer offered to new learners, but peop
           title: "Values, types and equality",
           kind: "article",
           durationSec: 420,
-          bodyMd: `# Values, types and equality
-
-JavaScript decides how to treat a value at the moment your code runs, so it helps to know exactly what values exist and how they compare.
+          bodyMd: `JavaScript decides how to treat a value at the moment your code runs, so it helps to know exactly what values exist and how they compare.
 
 ## let, const and var
 
@@ -3252,9 +3188,7 @@ Predict the result of \`"5" + 1\`, \`"5" - 1\` and \`[] + {}\` before running th
           title: "Promises and async/await",
           kind: "article",
           durationSec: 480,
-          bodyMd: `# Promises and async/await
-
-Browsers and servers wait for things: the network, the disk, a timer. JavaScript does not block while it waits. It schedules a callback and keeps running, and a **promise** is the object that represents the eventual result.
+          bodyMd: `Browsers and servers wait for things: the network, the disk, a timer. JavaScript does not block while it waits. It schedules a callback and keeps running, and a **promise** is the object that represents the eventual result.
 
 ## Promise states
 

@@ -10,6 +10,8 @@ export const X_LEFT = "21.2,17.6 36.3,17.6 58.1,49 17.5,100 1.5,100 42.8,49";
 export const X_RIGHT = "83.4,0 98.5,0 59,48.7 82.8,82.4 67.7,82.4 43.8,49";
 /** Leftmost x of the mark (the blue tail's bottom-left corner). */
 export const X_MIN_X = 1.5;
+/** Rightmost x of the mark (the light stroke's top-right corner). */
+export const X_MAX_X = 98.5;
 
 /** The Krudex "X" from the logo. Colors come from tokens, so the light stroke follows the theme. */
 export function KrudexX({ className, blue = "var(--brand-blue)", light = "var(--text)" }: { className?: string; blue?: string; light?: string }) {

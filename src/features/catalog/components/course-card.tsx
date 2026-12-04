@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Badge, Skeleton } from "@/components/ui";
 import { CourseThumb } from "@/components/course-thumb";
+import { cn } from "@/lib/cn";
 import { formatDuration, LEVEL_LABEL } from "@/lib/format";
 import type { CourseCardData } from "../queries";
 import { TiltCard } from "./tilt-card";
@@ -65,8 +66,8 @@ export function CourseCardSkeleton() {
   );
 }
 
-export function CourseGrid({ children }: { children: React.ReactNode }) {
-  return <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{children}</div>;
+export function CourseGrid({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <div className={cn("grid gap-6 sm:grid-cols-2 lg:grid-cols-3", className)}>{children}</div>;
 }
 
 export function CourseGridSkeleton({ count = 6 }: { count?: number }) {

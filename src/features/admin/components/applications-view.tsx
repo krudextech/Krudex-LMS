@@ -33,7 +33,7 @@ export async function ApplicationsView() {
   return (
     <>
       <section aria-labelledby="pending-heading" className="flex flex-col gap-4">
-        <h2 id="pending-heading" className="text-xl font-semibold">
+        <h2 id="pending-heading" className="text-2xl">
           Waiting for a decision{pending.length > 0 && <span className="text-muted"> ({pending.length})</span>}
         </h2>
         {pending.length === 0 ? (
@@ -64,7 +64,7 @@ export async function ApplicationsView() {
       </section>
 
       <section aria-labelledby="decided-heading" className="flex flex-col gap-4">
-        <h2 id="decided-heading" className="text-xl font-semibold">
+        <h2 id="decided-heading" className="text-2xl">
           Recently decided
         </h2>
         {decided.length === 0 ? (

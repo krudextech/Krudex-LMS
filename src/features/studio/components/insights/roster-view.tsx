@@ -40,7 +40,7 @@ function Person({ learner }: { learner: RosterLearner }) {
   return (
     <div className="flex min-w-0 items-center gap-3">
       <Avatar name={learner.name} src={learner.avatarUrl} alt="" size="sm" />
-      <span className="min-w-0 truncate font-medium text-text" title={learner.name}>
+      <span className="min-w-0 break-words font-medium text-text md:truncate" title={learner.name}>
         {learner.name}
       </span>
     </div>
@@ -159,9 +159,11 @@ export async function RosterView({ courseId, params }: { courseId: string; param
           <ul aria-label={`Learners enrolled in ${course.title}`} className="flex flex-col gap-3 md:hidden">
             {learners.map((l) => (
               <li key={l.userId} className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center justify-between gap-2">
                   <Person learner={l} />
-                  <Status learner={l} />
+                  <span className="shrink-0">
+                    <Status learner={l} />
+                  </span>
                 </div>
                 <Progress learner={l} />
                 <dl className="grid grid-cols-3 gap-2 text-sm">

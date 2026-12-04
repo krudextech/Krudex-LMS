@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, ChevronLeft, ChevronRight, Focus, Keyboard, Menu, NotebookPen, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { Button, IconButton, ProgressBar } from "@/components/ui";
+import { lessonsLabel } from "@/lib/format";
 
 type TopBarProps = {
   courseSlug: string;
@@ -48,7 +49,7 @@ function NavButton({ href, direction }: { href: string | null; direction: "prev"
 
 export function TopBar(props: TopBarProps) {
   const { progress } = props;
-  const progressLabel = `${progress.done} of ${progress.total} lessons`;
+  const progressLabel = lessonsLabel(progress.done, progress.total);
   const max = Math.max(1, progress.total);
   const RailIcon = props.railVisible ? PanelLeftClose : PanelLeftOpen;
 

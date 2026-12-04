@@ -5,13 +5,13 @@ import { Avatar, Button, Field, Input, ProgressBar, Textarea, useToast } from "@
 import { FormAlert } from "@/features/auth/components/form-alert";
 import { fieldError, formError, type FormState } from "@/features/auth/components/form-state";
 import { attachMedia, uploadFile } from "@/features/media/upload";
-import { formatBytes, UPLOAD_RULES } from "@/lib/storage";
+import { formatBytes, mimeLabels, UPLOAD_RULES } from "@/lib/storage";
 import { updateProfile } from "../actions";
 
 type ProfileFormProps = { fullName: string; bio: string; avatarUrl: string | null; email: string };
 
 const rule = UPLOAD_RULES.avatar;
-const TYPE_LABEL = rule.mime.map((m) => m.split("/")[1].toUpperCase()).join(", ");
+const TYPE_LABEL = mimeLabels(rule.mime);
 
 function AvatarUploader({ fullName, avatarUrl }: { fullName: string; avatarUrl: string | null }) {
   const { toast } = useToast();

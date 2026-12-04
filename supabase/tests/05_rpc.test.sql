@@ -4,7 +4,7 @@ begin;
 set local role postgres;
 set local search_path = public, extensions;
 create extension if not exists pgtap with schema extensions;
-select plan(111);
+select plan(113);
 
 -- Helpers. Impersonation: as_user/as_anon/as_nouid switch the DB role; as_pg returns to postgres.
 grant all on table __tcache__ to authenticated, anon;
@@ -263,6 +263,8 @@ select set_config('pt.r', public.platform_report(now() - interval '1 day', now()
 select is(array(select k from jsonb_object_keys(current_setting('pt.r')::jsonb) k order by k collate "C"),
   array['active_30d', 'active_7d', 'completions', 'enrollments', 'signups_by_week', 'top_courses'], 'platform_report: an admin gets the report');
 select ok((current_setting('pt.r')::jsonb ->> 'enrollments')::int >= 4, 'platform_report: counts enrollments in range');
+select ok(exists (select 1 from jsonb_array_elements(current_setting('pt.r')::jsonb -> 'top_courses') c where c ->> 'slug' = 'pt-arch' and c ->> 'status' = 'archived'), 'platform_report: top courses include archived courses, with their status');
+select ok(not exists (select 1 from jsonb_array_elements(current_setting('pt.r')::jsonb -> 'top_courses') c where c ->> 'slug' in ('pt-draft', 'pt-rev')), 'platform_report: top courses leave out drafts and courses in review');
 select is((public.platform_report(now() + interval '1 day', now() + interval '2 days') ->> 'enrollments')::int, 0, 'platform_report: an empty range has no enrollments');
 
 -- ================================================================ verify_certificate

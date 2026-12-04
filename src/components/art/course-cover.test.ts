@@ -1,5 +1,5 @@
 import { createElement } from "react";
-import { X_MIN_X } from "@/components/shell/wordmark";
+import { X_MAX_X, X_MIN_X } from "@/components/shell/wordmark";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { contrast } from "@/lib/contrast";
@@ -150,6 +150,15 @@ describe("CourseCover", () => {
       const m = html.match(/translate\((-?\d+) -?\d+\) scale\(([\d.]+)\)" stroke="none"/);
       expect(m, `seed ${seed}`).not.toBeNull();
       expect(Number(m![1]) + X_MIN_X * Number(m![2]), `seed ${seed}`).toBeGreaterThanOrEqual(450 - 1e-6);
+    }
+  });
+
+  it("keeps the faded small chevron pair inside the art for every seed", () => {
+    for (let seed = 0; seed < 200; seed++) {
+      const html = render({ seed, title: "Intro to SQL" });
+      const m = html.match(/translate\((-?\d+) -?\d+\) scale\(([\d.]+)\)" stroke="#[0-9a-f]{6}" stroke-opacity/);
+      expect(m, `seed ${seed}`).not.toBeNull();
+      expect(Number(m![1]) + X_MAX_X * Number(m![2]), `seed ${seed}`).toBeLessThanOrEqual(640 - 32);
     }
   });
 

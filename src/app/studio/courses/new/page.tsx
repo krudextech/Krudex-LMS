@@ -18,7 +18,7 @@ export default function NewCoursePage() {
   return (
     <div className="flex max-w-3xl flex-col gap-8">
       <header className="flex flex-col gap-2">
-        <h1 className="font-display text-3xl font-semibold text-text">New course</h1>
+        <h1 className="font-display text-3xl text-text">New course</h1>
         <p className="max-w-prose text-muted">Three quick choices to get started. Next you will add the curriculum; the summary, outcomes and cover live in the course settings.</p>
       </header>
       <Suspense

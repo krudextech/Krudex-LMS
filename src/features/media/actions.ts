@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { fail, fromDbError, ok, parse, type ActionResult } from "@/lib/action";
 import { getCurrentUser } from "@/lib/auth";
-import { formatBytes, UPLOAD_RULES, type UploadKind } from "@/lib/storage";
+import { formatBytes, mimeLabels, UPLOAD_RULES, type UploadKind } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
 
 const uploadRequest = z.object({
@@ -36,8 +36,7 @@ export async function createUploadUrl(
 
   const rule = UPLOAD_RULES[kind];
   if (!(rule.mime as readonly string[]).includes(mime)) {
-    const allowed = [...new Set(rule.mime.map((m) => m.split("/")[1].replace("x-zip-compressed", "zip").toUpperCase()))];
-    return fail("VALIDATION", `That file type isn't supported here. Use ${allowed.join(", ")}.`);
+    return fail("VALIDATION", `That file type isn't supported here. Use ${mimeLabels(rule.mime)}.`);
   }
   if (size > rule.maxBytes) return fail("VALIDATION", `That file is ${formatBytes(size)}. The limit is ${formatBytes(rule.maxBytes)}.`);
 

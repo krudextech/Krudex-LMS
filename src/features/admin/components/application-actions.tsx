@@ -14,7 +14,6 @@ export function ApplicationActions({ id, name }: { id: string; name: string }) {
   return (
     <div className="flex flex-wrap gap-2">
       <Button
-        variant="secondary"
         size="sm"
         loading={pending}
         onClick={() =>

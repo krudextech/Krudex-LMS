@@ -9,6 +9,7 @@ import { FormAlert } from "@/features/auth/components/form-alert";
 import { fieldError, formError, type FormState } from "@/features/auth/components/form-state";
 import { SubmitButton } from "@/features/auth/components/submit-button";
 import { TextLink } from "@/features/auth/components/text-link";
+import { formatDuration } from "@/lib/format";
 
 // Explicit map for the seeded glyphs (kebab-case Lucide names) so the bundle doesn't carry every icon.
 const GLYPHS: Record<string, LucideIcon> = {
@@ -21,10 +22,10 @@ const GLYPHS: Record<string, LucideIcon> = {
 };
 
 const GOALS = [
-  { minutes: 30, label: "30 minutes", hint: "Casual" },
-  { minutes: 60, label: "1 hour", hint: "Steady" },
-  { minutes: 120, label: "2 hours", hint: "Focused" },
-  { minutes: 180, label: "3 hours", hint: "All in" },
+  { minutes: 30, hint: "Casual" },
+  { minutes: 60, hint: "Steady" },
+  { minutes: 120, hint: "Focused" },
+  { minutes: 180, hint: "All in" },
 ] as const;
 
 const DEFAULT_GOAL = 60;
@@ -49,10 +50,12 @@ export function OnboardingForm({
 
   return (
     <form action={action} noValidate className="flex flex-col gap-10">
-      <fieldset className="relative flex min-w-0 flex-col gap-4">
-        <legend className="mb-1 text-lg font-semibold text-text sm:pr-36">What do you want to learn?</legend>
-        <p className="text-sm text-muted sm:pr-36">Pick one or more topics.</p>
-        <OnboardingInterests className="pointer-events-none absolute right-0 top-0 hidden h-auto w-28 text-text sm:block" />
+      <fieldset className="flex min-w-0 flex-col gap-4">
+        <legend className="mb-1 text-lg font-semibold text-text">What do you want to learn?</legend>
+        <div className="flex items-end justify-between gap-4">
+          <p className="text-sm text-muted">Pick one or more topics.</p>
+          <OnboardingInterests className="pointer-events-none hidden h-auto w-24 shrink-0 text-text sm:-mt-14 sm:block" />
+        </div>
         <div className="grid grid-cols-1 gap-3 min-[30rem]:grid-cols-2 md:grid-cols-3">
           {categories.map((c) => {
             const Icon = GLYPHS[c.glyph] ?? BookOpen;
@@ -78,10 +81,12 @@ export function OnboardingForm({
         )}
       </fieldset>
 
-      <fieldset className="relative flex min-w-0 flex-col gap-4">
-        <legend className="mb-1 text-lg font-semibold text-text sm:pr-36">How much time can you set aside each week?</legend>
-        <p className="text-sm text-muted sm:pr-36">A goal, not a rule. Adjust it whenever you like.</p>
-        <OnboardingGoal className="pointer-events-none absolute right-0 top-0 hidden h-auto w-28 text-text sm:block" />
+      <fieldset className="flex min-w-0 flex-col gap-4">
+        <legend className="mb-1 text-lg font-semibold text-text">How much time can you set aside each week?</legend>
+        <div className="flex items-end justify-between gap-4">
+          <p className="text-sm text-muted">A goal, not a rule. Adjust it whenever you like.</p>
+          <OnboardingGoal className="pointer-events-none hidden h-auto w-24 shrink-0 text-text sm:-mt-14 sm:block" />
+        </div>
         <div className="grid grid-cols-1 gap-3 min-[30rem]:grid-cols-2 md:grid-cols-4">
           {GOALS.map((g) => (
             <ChoiceTile
@@ -93,7 +98,7 @@ export function OnboardingForm({
               onChange={() => setGoal(g.minutes)}
               hint={g.hint}
             >
-              {g.label}
+              {formatDuration(g.minutes * 60)}
             </ChoiceTile>
           ))}
         </div>

@@ -16,13 +16,22 @@ describe("formatBytes", () => {
     [1024, "1 KB"],
     [1536, "2 KB"],
     [500 * 1024, "500 KB"],
-    [1024 * 1024, "1.0 MB"],
-    [5 * 1024 * 1024, "5.0 MB"],
+    [1024 * 1024, "1 MB"],
+    [1.5 * 1024 * 1024, "1.5 MB"],
+    [5 * 1024 * 1024, "5 MB"],
+    [5.3 * 1024 * 1024, "5.3 MB"],
     [10 * 1024 * 1024, "10 MB"],
     [25 * 1024 * 1024, "25 MB"],
     [500 * 1024 * 1024, "500 MB"],
   ])("%i -> %s", (bytes, expected) => {
     expect(storage.formatBytes(bytes)).toBe(expected);
+  });
+});
+
+describe("mimeLabels", () => {
+  it("names file types plainly and merges the two zip types", () => {
+    expect(storage.mimeLabels(storage.UPLOAD_RULES.resource.mime)).toBe("PDF, ZIP, PNG, JPG, WebP");
+    expect(storage.mimeLabels(storage.UPLOAD_RULES.avatar.mime)).toBe("PNG, JPG, WebP");
   });
 });
 

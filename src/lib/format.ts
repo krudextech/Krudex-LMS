@@ -9,6 +9,24 @@ export function formatDuration(totalSec: number): string {
   return m === 0 ? `${h} h` : `${h} h ${m} min`;
 }
 
+/**
+ * Rounds each part to whole minutes so the rounded parts add up to the rounded total (largest-remainder), returning
+ * seconds for `formatDuration`. Parts under a minute are left as they are (they display in seconds).
+ */
+export function roundPartsToMinutes(partsSec: number[]): number[] {
+  const mins = partsSec.map((s) => (s >= 60 ? s / 60 : 0));
+  const floors = mins.map(Math.floor);
+  let extra = Math.round(mins.reduce((a, b) => a + b, 0)) - floors.reduce((a, b) => a + b, 0);
+  const byRemainder = mins.map((m, i) => i).filter((i) => mins[i] > 0).sort((a, b) => mins[b] - floors[b] - (mins[a] - floors[a]));
+  for (const i of byRemainder) if (extra-- > 0) floors[i] += 1;
+  return partsSec.map((s, i) => (s >= 60 ? floors[i] * 60 : s));
+}
+
+/** "3 of 12 lessons", "0 of 1 lesson". */
+export function lessonsLabel(done: number, total: number) {
+  return `${done} of ${total} ${total === 1 ? "lesson" : "lessons"}`;
+}
+
 /** "4:05" or "1:02:09" for video positions. */
 export function formatTimestamp(sec: number): string {
   const s = Math.max(0, Math.floor(sec));
@@ -18,7 +36,19 @@ export function formatTimestamp(sec: number): string {
   return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${r}` : `${m}:${r}`;
 }
 
-const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
+/** en-GB date formatter whose short month is always 3 letters ("Sep", not en-GB's "Sept"); long months are untouched. */
+export function dateFormatter(options: Intl.DateTimeFormatOptions) {
+  const fmt = new Intl.DateTimeFormat("en-GB", options);
+  return {
+    format: (date: Date) =>
+      fmt
+        .formatToParts(date)
+        .map((p) => (p.type === "month" && options.month === "short" ? p.value.slice(0, 3) : p.value))
+        .join(""),
+  };
+}
+
+const dateFmt = dateFormatter({ day: "numeric", month: "short", year: "numeric" });
 
 /** "27 Nov 2026". */
 export function formatDate(iso: string): string {

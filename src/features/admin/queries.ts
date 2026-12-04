@@ -183,7 +183,7 @@ const report = z.object({
   completions: z.number(),
   active_7d: z.number(),
   active_30d: z.number(),
-  top_courses: z.array(z.object({ id: z.string(), title: z.string(), slug: z.string(), enrollments: z.number(), completions: z.number() })),
+  top_courses: z.array(z.object({ id: z.string(), title: z.string(), slug: z.string(), status: z.string(), enrollments: z.number(), completions: z.number() })),
 });
 
 const isoDay = (d: Date) => d.toISOString().slice(0, 10);

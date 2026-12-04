@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Badge, Sheet, SheetContent, useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
-import { formatDuration } from "@/lib/format";
+import { formatDuration, lessonsLabel } from "@/lib/format";
 import { markComplete, saveProgress } from "../actions";
 import type { PlayerData } from "../queries";
 import { CompletionDialog } from "./completion-dialog";
@@ -273,7 +273,12 @@ export function CoursePlayer({ data, body, suspended, learnerName }: CoursePlaye
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
                 <KindIcon strokeWidth={1.5} aria-hidden="true" className="size-4" />
                 <span>{kindLabel}</span>
-                {lesson.durationSec > 0 && <span>· {formatDuration(lesson.durationSec)}</span>}
+                {lesson.durationSec > 0 && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span>{formatDuration(lesson.durationSec)}</span>
+                  </>
+                )}
                 {done && <Badge variant="success">Completed</Badge>}
               </p>
             </header>
@@ -300,7 +305,7 @@ export function CoursePlayer({ data, body, suspended, learnerName }: CoursePlaye
       </div>
 
       <Sheet open={curriculumSheet && !isDesktop} onOpenChange={setCurriculumSheet}>
-        <SheetContent side="left" title="Curriculum" description={`${progress.done} of ${progress.total} lessons complete`}>
+        <SheetContent side="left" title="Curriculum" description={`${lessonsLabel(progress.done, progress.total)} complete`}>
           {curriculum(() => setCurriculumSheet(false))}
         </SheetContent>
       </Sheet>

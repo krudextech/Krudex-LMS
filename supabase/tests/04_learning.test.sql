@@ -360,7 +360,7 @@ select is(pg_temp.affected($$update public.submissions set grade = 80, feedback 
 select pg_temp.as_pg();
 select ok((select status = 'graded' and grade = 80 and graded_by = 'bbbbbbbb-0000-0000-0000-000000000001' and graded_at is not null from public.submissions where id = 'a7000000-0000-0000-0000-000000000001'), 'submissions: grading sets status, graded_by and graded_at');
 select is((select count(*)::int from public.notifications where user_id = 'cccccccc-0000-0000-0000-000000000001' and kind = 'submission_graded' and title = 'Your assignment was graded'
-           and body = 'p5: 80/100' and link = '/learn/pt-pub/10000000-0000-0000-0000-000000000005'), 1, 'submissions: grading notifies the learner');
+           and body = 'p5 — 80/100' and link = '/learn/pt-pub/10000000-0000-0000-0000-000000000005'), 1, 'submissions: grading notifies the learner');
 select pg_temp.as_user('cccccccc-0000-0000-0000-000000000001');
 select throws_ok($$update public.submissions set body_text = 'too late' where id = 'a7000000-0000-0000-0000-000000000001'$$, 'P0001', 'This submission has been graded and can no longer be edited', 'submissions: a graded submission is locked for the learner');
 select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000001');

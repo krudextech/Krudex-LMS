@@ -6,6 +6,7 @@ import { PasswordForm } from "@/features/profile/components/password-form";
 import { ProfileForm } from "@/features/profile/components/profile-form";
 import { getInterestNames } from "@/features/profile/queries";
 import { requireUser } from "@/lib/auth";
+import { formatDuration } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -53,7 +54,7 @@ export default async function SettingsPage() {
           </div>
           <p className="text-sm text-text">
             <span className="font-medium">Weekly goal: </span>
-            {user.weeklyGoalMin ? `${user.weeklyGoalMin} minutes` : "not set"}
+            {user.weeklyGoalMin ? formatDuration(user.weeklyGoalMin * 60) : "not set"}
           </p>
         </div>
         <Button asChild variant="secondary" className="self-start">

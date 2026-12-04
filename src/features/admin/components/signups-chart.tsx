@@ -3,12 +3,13 @@
 import { useId, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Button } from "@/components/ui";
+import { dateFormatter } from "@/lib/format";
 
 type Point = { week: string; count: number };
 
 // Weeks are plain dates (Monday). Format them in UTC so the server and the browser print the same text.
-const dayFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
-const fullFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const dayFmt = dateFormatter({ day: "numeric", month: "short", timeZone: "UTC" });
+const fullFmt = dateFormatter({ day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const asDate = (week: string) => new Date(`${week}T00:00:00Z`);
 
 const axisText = { fill: "var(--text-muted)", fontSize: 12 };

@@ -400,8 +400,8 @@ function LessonRow({ module: m, lesson: l, first, last, ops }: { module: Curricu
         </Button>
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pl-11 text-sm">
-        <span className="text-muted">{l.durationSec > 0 ? formatDuration(l.durationSec) : "No duration"}</span>
-        <span className="inline-flex items-center gap-2 text-text">
+        <span className="w-24 text-muted">{l.durationSec > 0 ? formatDuration(l.durationSec) : "No duration"}</span>
+        <span className="inline-flex w-36 items-center gap-2 text-text">
           <span aria-hidden="true" className={cn("size-2 rounded-full", l.hasContent ? "bg-success" : "bg-warning")} />
           {l.hasContent ? "Content added" : "Needs content"}
         </span>

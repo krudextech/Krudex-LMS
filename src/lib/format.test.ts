@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LENGTH_BUCKETS, formatDate, formatDuration, formatRelative, formatTimestamp } from "./format";
+import { LENGTH_BUCKETS, dateFormatter, formatDate, formatDuration, formatRelative, formatTimestamp, roundPartsToMinutes } from "./format";
 
 describe("formatDuration", () => {
   it.each([
@@ -21,6 +21,27 @@ describe("formatDuration", () => {
 
   it("never shows less than a minute for negative input", () => {
     expect(formatDuration(-500)).toBe("1 min");
+  });
+});
+
+describe("roundPartsToMinutes", () => {
+  it("makes the rounded parts add up to the rounded total", () => {
+    const parts = [13.4, 15.6, 13.6, 50.5].map((m) => m * 60); // total 93.1 min, naive rounding gives 13+16+14+51 = 94
+    const rounded = roundPartsToMinutes(parts).map((s) => s / 60);
+    expect(rounded.reduce((a, b) => a + b, 0)).toBe(93);
+    expect(rounded.every((m, i) => Math.abs(m - parts[i] / 60) < 1)).toBe(true);
+  });
+
+  it("leaves parts under a minute alone", () => {
+    expect(roundPartsToMinutes([20, 90, 100])).toEqual([20, 60, 120]);
+  });
+});
+
+describe("dateFormatter", () => {
+  it("always uses a three-letter month", () => {
+    const fmt = dateFormatter({ day: "numeric", month: "short", timeZone: "UTC" });
+    expect(fmt.format(new Date("2026-09-14T12:00:00Z"))).toBe("14 Sep");
+    expect(fmt.format(new Date("2026-10-12T12:00:00Z"))).toBe("12 Oct");
   });
 });
 

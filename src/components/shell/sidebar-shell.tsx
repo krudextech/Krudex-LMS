@@ -86,7 +86,7 @@ export function SidebarShell({ area, items, user, signOutAction, children }: Sid
           <main id="main" tabIndex={-1} className="min-w-0 flex-1 p-4 focus:outline-none sm:p-6 lg:p-8">
             {children}
           </main>
-          <SiteFooter />
+          <SiteFooter sidebar />
         </div>
       </div>
     </>

@@ -57,11 +57,11 @@ function SubmissionPanel({ detail, nextHref, backHref }: { detail: Detail; nextH
       <header className="flex min-w-0 items-start gap-3">
         <Avatar name={detail.learner.name} src={detail.learner.avatarUrl} alt="" />
         <div className="flex min-w-0 flex-col gap-1">
-          <h2 id="submission-heading" className="break-words text-xl font-semibold text-text">
+          <h2 id="submission-heading" className="break-words text-2xl text-text">
             {detail.learner.name}
           </h2>
           <p className="break-words text-sm text-muted">
-            {detail.lessonTitle} in {detail.courseTitle}
+            {detail.lessonTitle} · {detail.courseTitle}
           </p>
           <p className="text-sm text-muted">
             Submitted <time dateTime={detail.submittedAt} title={formatDate(detail.submittedAt)}>{formatRelative(detail.submittedAt)}</time>
@@ -77,7 +77,7 @@ function SubmissionPanel({ detail, nextHref, backHref }: { detail: Detail; nextH
       {detail.brief && (
         <details className="rounded-control border border-border px-4 py-3">
           <summary className="cursor-pointer text-sm font-medium text-text">Assignment brief</summary>
-          <Markdown className="mt-3 text-sm">{detail.brief}</Markdown>
+          <Markdown className="mt-3 text-sm [&_h2]:text-lg [&_h3]:text-base">{detail.brief}</Markdown>
         </details>
       )}
 

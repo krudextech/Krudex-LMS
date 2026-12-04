@@ -37,7 +37,7 @@ export default function TeachPage() {
   return (
     <>
       <section className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-4 py-12 lg:py-20">
-        <h1 className="max-w-3xl font-display text-4xl sm:text-5xl">Teach what you know to people who want to finish.</h1>
+        <h1 className="max-w-3xl font-display text-4xl leading-tight sm:text-5xl">Teach what you know to people who want to finish.</h1>
         <p className="max-w-prose text-lg text-muted">
           Krudex is free to learn on, which means learners arrive curious rather than committed to a purchase. Your job is to
           give them a clear path. Ours is to handle hosting, progress tracking, certificates and the rest.
