@@ -80,7 +80,7 @@ export async function getCurriculum(courseId: string): Promise<CurriculumModule[
   const { data, error } = await supabase
     .from("modules")
     .select(
-      "id, title, position, lessons(id, title, kind, duration_sec, is_preview, position, lesson_content(body_md, video_url, video_path), quiz_questions(id))",
+      "id, title, position, lessons(id, title, kind, duration_sec, is_preview, position, lesson_content(body_md, video_url, video_path), quiz_questions(id), code_exercises!code_exercises_lesson_id_fkey(lesson_id))",
     )
     .eq("course_id", courseId);
   if (error) throw new Error(`Could not load the curriculum: ${error.message}`);
@@ -99,6 +99,7 @@ export async function getCurriculum(courseId: string): Promise<CurriculumModule[
         hasContent:
           l.kind === "video" ? Boolean(c?.video_url || c?.video_path)
           : l.kind === "quiz" ? l.quiz_questions.length > 0
+          : l.kind === "code" ? Boolean(c?.body_md?.trim() && l.code_exercises)
           : Boolean(c?.body_md?.trim()),
       };
     }),
@@ -122,12 +123,12 @@ export async function getLessonEditor(courseId: string, lessonId: string) {
     supabase
       .from("lessons")
       .select(
-        "id, module_id, title, kind, duration_sec, is_preview, pass_score, max_attempts, lesson_content(body_md, video_url, video_path), lesson_resources(id, name, size_bytes, created_at), quiz_questions(id, prompt, kind, options, explanation, position, quiz_keys(correct_ids))",
+        "id, module_id, title, kind, duration_sec, is_preview, pass_score, max_attempts, due_after_days, lesson_content(body_md, video_url, video_path), lesson_resources(id, name, size_bytes, created_at), quiz_questions(id, prompt, kind, options, explanation, position, quiz_keys(correct_ids)), code_exercises!code_exercises_lesson_id_fkey(*)",
       )
       .eq("id", lessonId)
       .eq("course_id", courseId)
       .maybeSingle(),
-    supabase.from("modules").select("position, lessons(id, title, position)").eq("course_id", courseId),
+    supabase.from("modules").select("position, lessons(id, title, kind, position)").eq("course_id", courseId),
   ]);
   const lesson = lessonRes.data;
   if (!lesson) return null;
@@ -135,7 +136,7 @@ export async function getLessonEditor(courseId: string, lessonId: string) {
 
   const outline = outlineRes.data
     .sort(byPosition)
-    .flatMap((m) => m.lessons.sort(byPosition).map((l) => ({ id: l.id, title: l.title })));
+    .flatMap((m) => m.lessons.sort(byPosition).map((l) => ({ id: l.id, title: l.title, kind: l.kind })));
   const index = outline.findIndex((l) => l.id === lesson.id);
 
   const questions: QuizQuestionData[] = lesson.quiz_questions.sort(byPosition).map((q) => ({
@@ -158,6 +159,7 @@ export async function getLessonEditor(courseId: string, lessonId: string) {
       isPreview: lesson.is_preview,
       passScore: lesson.pass_score ?? 70,
       maxAttempts: lesson.max_attempts,
+      dueAfterDays: lesson.due_after_days,
       bodyMd: lesson.lesson_content?.body_md ?? "",
       videoUrl: lesson.lesson_content?.video_url ?? null,
       videoPath: lesson.lesson_content?.video_path ?? null,
@@ -166,6 +168,8 @@ export async function getLessonEditor(courseId: string, lessonId: string) {
       .sort((a, b) => a.created_at.localeCompare(b.created_at))
       .map((r) => ({ id: r.id, name: r.name, sizeBytes: r.size_bytes })),
     questions,
+    exercise: lesson.code_exercises,
+    videoLessons: outline.filter((l) => l.kind === "video"),
     prev: index > 0 ? outline[index - 1] : null,
     next: index >= 0 && index < outline.length - 1 ? outline[index + 1] : null,
   };

@@ -8,6 +8,7 @@ import { Tagline } from "@/components/shell/wordmark";
 import { Button, Field, Input } from "@/components/ui";
 import {
   CategoriesSkeleton,
+  CodingShowcase,
   FeaturedCategories,
   PopularCourses,
   PopularSkeleton,
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
 
 const steps = [
   { Art: OnboardingInterests, title: "Pick a course", body: "Browse by topic, level and length. Every syllabus is open before you sign up, and some lessons are free to watch." },
-  { Art: HeroStudy, title: "Learn at your pace", body: "Video, short readings, quizzes and assignments. Krudex remembers where you stopped, on any device." },
+  { Art: HeroStudy, title: "Learn at your pace", body: "Video, short readings, quizzes, coding exercises and assignments. Krudex remembers where you stopped, on any device." },
   { Art: EmptyCertificates, title: "Earn a certificate", body: "Finish every lesson and you get a certificate with a code that anyone can check on Krudex." },
 ];
 
@@ -44,11 +45,11 @@ export default function HomePage() {
         <div className="flex min-w-0 flex-col items-start gap-6">
           <h1 className="krx-fade-up font-display text-display leading-tight">Learn something useful, for free.</h1>
           <p className="krx-fade-up max-w-prose text-lg text-muted" style={stagger(1)}>
-            Courses in data, design, code, product and writing, taught by people who do the work. No fees, and a certificate anyone can verify.
+            Courses in code, data, design, product and writing, taught by people who do the work. No fees, and a certificate anyone can verify.
           </p>
           <form action="/courses" method="get" role="search" style={stagger(2)} className="krx-fade-up flex w-full max-w-md items-end gap-2">
             <Field label="Search courses" className="min-w-0 flex-1">
-              <Input type="search" name="q" maxLength={100} placeholder="SQL, accessibility, TypeScript" />
+              <Input type="search" name="q" maxLength={100} placeholder="Algorithms, SQL, accessibility" />
             </Field>
             <Button type="submit" variant="secondary">
               <Search strokeWidth={1.5} aria-hidden="true" className="size-5" />
@@ -90,6 +91,11 @@ export default function HomePage() {
           <PopularCourses />
         </Suspense>
       </section>
+
+      {/* No fallback: the section is optional, and below the fold. */}
+      <Suspense>
+        <CodingShowcase />
+      </Suspense>
 
       <section aria-labelledby="how-heading" className="border-y border-border bg-surface-2">
         <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-12">

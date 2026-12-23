@@ -396,4 +396,24 @@ Performance (production build, local machine, installed Chrome, median of 3 cold
 - Replacing an uploaded video or cover, or deleting a draft course, leaves the old files in Storage.
 - Roster and CSV load up to 1,000 learners per course (PostgREST row cap); notifications page shows the newest 50.
 - Weekly goal weeks are Monday–Sunday in UTC. Certificates show the learner's current profile name (no snapshot at issue time).
-- Not built (by design, PRD §3): payments, reviews, forums, email notifications, deployment config.
+- Not built (by design, PRD §3): payments, general forums, email notifications, deployment config.
+
+## G. Student experience and DSA course (2026-12-23)
+
+Built on `feat/student-experience`. Requirements: `docs/PRD.md` P-27 to P-32; design: `docs/TRD.md` §6.5 and §6.6.
+
+| ID | Verified by |
+|---|---|
+| P-27 Coding exercises (JavaScript, Python) | E2E student (failure, syntax error, endless loop, solve, reload, Python, hints, solution), `pnpm check:exercises` (47 of 47 in both languages), DB, Audit |
+| P-28 Questions | E2E student, DB, Audit |
+| P-29 Announcements | E2E student, DB, Audit |
+| P-30 My learning, grades, notes, saved, leave | E2E student, DB, Audit |
+| P-31 Calendar and dates | E2E student, Unit (`schedule.test.ts`), DB, Audit |
+| P-32 Reviews | E2E student, DB, Audit |
+
+DSA from Scratch to Guardian: 15 modules, 93 lessons, 47 exercises, 15 animations. Other emerging-tech courses follow once the user has reviewed this one.
+
+**Limits**
+- A solved exercise is self-reported by the browser (PRD D7), so a certificate from a coding course is as strong as "Mark complete".
+- E2E edits an existing exercise in Studio; creating one from an empty lesson is not automated.
+- Animations have no narration; captions and a transcript carry the content.

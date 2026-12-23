@@ -10,7 +10,7 @@ export type VideoSource = { mode: "file" | "embed" | "link"; url: string };
 export type PreviewLesson = {
   id: string;
   title: string;
-  kind: "video" | "article" | "quiz" | "assignment";
+  kind: "video" | "article" | "quiz" | "assignment" | "code";
   video: VideoSource | null;
   bodyMd: string | null;
 };

@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Award } from "lucide-react";
+import { SaveCourseButton } from "@/features/my-learning/components/toggle-buttons";
+import { isSaved } from "@/features/my-learning/queries";
 import { Button, ProgressBar, Skeleton } from "@/components/ui";
 import { getCurrentUser } from "@/lib/auth";
 import { formatDuration } from "@/lib/format";
@@ -21,6 +23,9 @@ export async function EnrollPanel({ course }: { course: CourseDetail }) {
         <Button asChild className="w-full">
           <Link href={`/learn/${course.slug}`}>Continue learning</Link>
         </Button>
+        <Button asChild variant="secondary" className="w-full max-lg:hidden">
+          <Link href={`/my-learning/${course.slug}`}>Dates and announcements</Link>
+        </Button>
       </>
     );
   } else if (course.status !== "published") {
@@ -37,7 +42,16 @@ export async function EnrollPanel({ course }: { course: CourseDetail }) {
     action = <Button disabled className="w-full">Enroll — it&rsquo;s free</Button>;
     note = "Your account is suspended, so you can't enroll in new courses. Contact the Krudex team if you think this is a mistake.";
   } else {
-    action = <EnrollButton courseId={course.id} slug={course.slug} />;
+    action = (
+      <div className="flex gap-2 lg:flex-col">
+        <div className="flex-1">
+          <EnrollButton courseId={course.id} slug={course.slug} />
+        </div>
+        <div className="flex-1">
+          <SaveCourseButton courseId={course.id} saved={await isSaved(user, course.id)} />
+        </div>
+      </div>
+    );
   }
 
   return (

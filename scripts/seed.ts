@@ -3,7 +3,7 @@
 // Uses the service-role key, so RLS is bypassed but every trigger (completion, certificates, notifications) still runs.
 import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
-import type { Database } from "../src/lib/database.types";
+import type { Database, Json } from "../src/lib/database.types";
 import { mp4DurationSec } from "./mp4-duration";
 import * as data from "./seed-data";
 
@@ -166,6 +166,7 @@ async function seed() {
               is_preview: l.isPreview ?? false,
               pass_score: l.passScore ?? null,
               max_attempts: l.maxAttempts ?? 0,
+              due_after_days: l.dueAfterDays ?? null,
             })
             .select("id")
             .single(),
@@ -187,6 +188,26 @@ async function seed() {
           await db.from("lesson_content").insert({ lesson_id: lesson.id, body_md: l.bodyMd ?? null, video_url: l.videoUrl ?? null, video_path: videoPath }),
           `content ${l.key}`,
         );
+        if (l.code) {
+          const { code } = l;
+          ok(
+            await db.from("code_exercises").insert({
+              lesson_id: lesson.id,
+              entry: code.entry,
+              arg_types: code.argTypes,
+              return_type: code.returnType,
+              compare: code.compare,
+              starter: code.starter,
+              solution: code.solution,
+              tests: code.tests as Json[],
+              hints: code.hints,
+              leetcode: code.leetcode ?? null,
+              // A module's animation comes before its exercises, so its lesson already exists.
+              video_lesson_id: code.videoLesson ? (lessonId.get(code.videoLesson) ?? fail(`unknown animation ${code.videoLesson}`)) : null,
+            }),
+            `exercise ${l.key}`,
+          );
+        }
         for (const [qi, q] of (l.questions ?? []).entries()) {
           const question = must(
             await db
@@ -202,6 +223,7 @@ async function seed() {
     }
     curriculum.set(c.key, order);
   }
+  const exercise = new Map(data.courses.flatMap((c) => c.modules.flatMap((m) => m.lessons.flatMap((l) => (l.code ? [[l.key, l.code.solution.javascript] as const] : [])))));
   const lid = (key: string) => lessonId.get(key) ?? fail(`unknown lesson ${key}`);
 
   // Enrollments and progress, walking each curriculum in order so the completion trigger fires naturally.
@@ -225,6 +247,14 @@ async function seed() {
         const s = submissionFor.get(`${e.user}|${key}`) ?? fail(`enrollment ${e.user}/${e.course} covers assignment ${key} but has no submission in seed-data`);
         ok(await db.from("submissions").insert({ user_id: user, lesson_id: lid(key), course_id: course, body_text: s.bodyText }), `submit ${e.user}/${key}`);
         continue; // the submission trigger completes the lesson
+      }
+      const solution = exercise.get(key);
+      if (solution) {
+        ok(
+          await db.from("code_drafts").insert({ user_id: user, lesson_id: lid(key), course_id: course, language: "javascript", code: solution, solved_at: new Date().toISOString() }),
+          `solve ${e.user}/${key}`,
+        );
+        continue; // the solved trigger completes the lesson
       }
       ok(
         await db.from("lesson_progress").upsert({ user_id: user, lesson_id: lid(key), course_id: course, status: "completed" }),
@@ -268,6 +298,21 @@ async function seed() {
 
   for (const n of data.notes) {
     ok(await db.from("notes").insert({ user_id: uid(n.user), lesson_id: lid(n.lesson), body: n.body, position_sec: n.positionSec ?? null }), `note ${n.user}`);
+  }
+  for (const r of data.reviews) {
+    ok(await db.from("reviews").insert({ user_id: uid(r.user), course_id: courseId.get(r.course) ?? fail(`unknown course ${r.course}`), rating: r.rating, body: r.body }), `review ${r.user}`);
+  }
+  for (const q of data.questions) {
+    const course = data.courses.find((c) => c.modules.some((m) => m.lessons.some((l) => l.key === q.lesson))) ?? fail(`unknown lesson ${q.lesson}`);
+    const question = must(
+      await db.from("questions").insert({ user_id: uid(q.user), lesson_id: lid(q.lesson), course_id: courseId.get(course.key)!, title: q.title, body: q.body }).select("id").single(),
+      `question ${q.title}`,
+    );
+    for (const r of q.replies) ok(await db.from("replies").insert({ question_id: question.id, user_id: uid(r.user), body: r.body }), `reply ${r.user}`);
+    if (q.resolved) ok(await db.from("questions").update({ resolved: true }).eq("id", question.id), `resolve ${q.title}`);
+  }
+  for (const a of data.announcements) {
+    ok(await db.from("announcements").insert({ course_id: courseId.get(a.course) ?? fail(`unknown course ${a.course}`), title: a.title, body: a.body }), `announcement ${a.title}`);
   }
   for (const a of data.applications) {
     ok(

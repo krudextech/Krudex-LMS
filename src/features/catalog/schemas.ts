@@ -11,7 +11,7 @@ export const catalogFilters = z.object({
   category: slug.optional().catch(undefined),
   level: z.enum(["beginner", "intermediate", "advanced"]).optional().catch(undefined),
   length: z.enum(Object.keys(LENGTH_BUCKETS) as [keyof typeof LENGTH_BUCKETS, ...(keyof typeof LENGTH_BUCKETS)[]]).optional().catch(undefined),
-  sort: z.enum(["newest", "popular"]).catch("newest"),
+  sort: z.enum(["newest", "popular", "rating"]).catch("newest"),
   page: z.coerce.number().int().min(1).max(1000).catch(1),
 });
 

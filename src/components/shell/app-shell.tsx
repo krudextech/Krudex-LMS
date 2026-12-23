@@ -1,17 +1,21 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Bell } from "lucide-react";
+import { Award, Bell, BookOpen, CalendarDays, House, Search } from "lucide-react";
 import { IconButton } from "@/components/ui";
+import { iconProps } from "./icon-props";
 import { NavLink } from "./nav-link";
 import { SiteFooter } from "./site-footer";
 import { SkipLink } from "./skip-link";
 import { UserMenu, type ShellUser } from "./user-menu";
 import { Wordmark } from "./wordmark";
 
+// `short` is the label under the icon in the phone tab bar.
 const links = [
-  { href: "/dashboard", label: "Dashboard" },
-  { href: "/courses", label: "Courses" },
-  { href: "/certificates", label: "Certificates" },
+  { href: "/dashboard", label: "Dashboard", short: "Home", Icon: House },
+  { href: "/my-learning", label: "My learning", short: "Learning", Icon: BookOpen, also: ["/grades", "/notes", "/saved"] },
+  { href: "/calendar", label: "Calendar", short: "Calendar", Icon: CalendarDays },
+  { href: "/courses", label: "Courses", short: "Courses", Icon: Search },
+  { href: "/certificates", label: "Certificates", short: "Awards", Icon: Award },
 ];
 
 type AppShellProps = {
@@ -22,28 +26,23 @@ type AppShellProps = {
   children: ReactNode;
 };
 
+/** Links sit in the header from 768px up; phones get a tab bar at the bottom, within reach of the thumb. */
 export function AppShell({ user, unreadCount, signOutAction, children }: AppShellProps) {
   return (
     <>
       <SkipLink />
       <header className="border-b border-border bg-bg">
-        {/* On phones the nav wraps onto its own row under the wordmark and actions. */}
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center px-4">
-          <div className="flex h-16 items-center">
-            <Wordmark href="/dashboard" />
-          </div>
-          <nav aria-label="Main" className="order-last flex w-full items-center gap-1 pb-2 sm:order-none sm:ml-8 sm:w-auto sm:pb-0">
+        <div className="mx-auto flex h-16 max-w-6xl items-center px-4">
+          <Wordmark href="/dashboard" />
+          <nav aria-label="Main" className="ml-6 hidden items-center gap-1 md:flex lg:ml-8">
             {links.map((link) => (
-              <NavLink key={link.href} href={link.href} variant="top">
+              <NavLink key={link.href} href={link.href} also={link.also} variant="top" className="max-lg:px-2">
                 {link.label}
               </NavLink>
             ))}
           </nav>
-          <div className="ml-auto flex h-16 items-center gap-2">
-            <IconButton
-              asChild
-              label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
-            >
+          <div className="ml-auto flex items-center gap-2">
+            <IconButton asChild label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}>
               <Link href="/notifications">
                 <Bell strokeWidth={1.5} className="size-5" />
                 {unreadCount > 0 && (
@@ -64,6 +63,20 @@ export function AppShell({ user, unreadCount, signOutAction, children }: AppShel
         {children}
       </main>
       <SiteFooter />
+      {/* Holds the tab bar's height so the footer can scroll clear of it. */}
+      <div aria-hidden="true" className="h-16 md:hidden" />
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg pb-[env(safe-area-inset-bottom)] md:hidden">
+        <ul className="grid grid-cols-5">
+          {links.map(({ href, short, Icon, also }) => (
+            <li key={href}>
+              <NavLink href={href} also={also} variant="tab">
+                <Icon {...iconProps} />
+                {short}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </>
   );
 }

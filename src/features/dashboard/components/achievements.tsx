@@ -19,12 +19,12 @@ export function Badges({ badges }: { badges: BadgeStatus[] }) {
       <h2 id="badges-heading" className="text-2xl">
         Badges
       </h2>
-      <ul className="grid grid-cols-1 gap-4 min-[28rem]:grid-cols-2 lg:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         {badges.map((b) => {
           const Art = ART[b.id];
           return (
-            <li key={b.id} className="flex min-w-0 items-start gap-4 rounded-card border border-border bg-surface p-4">
-              <Art earned={b.earned} className="size-16 shrink-0" />
+            <li key={b.id} className="flex min-w-0 flex-col items-start gap-3 rounded-card border border-border bg-surface p-3 sm:flex-row sm:gap-4 sm:p-4">
+              <Art earned={b.earned} className="size-12 shrink-0 sm:size-16" />
               <div className="flex min-w-0 flex-col gap-1">
                 <h3 className="text-base">{b.title}</h3>
                 <p className={b.earned ? "text-sm font-medium text-success" : "text-sm text-muted"}>

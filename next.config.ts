@@ -28,9 +28,19 @@ const securityHeaders = [
   ...(process.env.NODE_ENV === "production" ? [{ key: "Content-Security-Policy", value: csp }] : []),
 ];
 
+// Learner code runs in workers under /runner. A worker takes its policy from its own response, so these scripts get the
+// eval they need while pages keep the strict policy. No outside connections: code cannot send anything off the site.
+const runnerCsp = "default-src 'none'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; connect-src 'self'";
+const jsRunnerCsp = "default-src 'none'; script-src 'self' 'unsafe-eval'; connect-src 'none'";
+
 const nextConfig: NextConfig = {
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Later entries win for the same header.
+      { source: "/runner/:path*", headers: [{ key: "Content-Security-Policy", value: runnerCsp }] },
+      { source: "/runner/js-worker.js", headers: [{ key: "Content-Security-Policy", value: jsRunnerCsp }] },
+    ];
   },
   cacheComponents: true,
   // Real HTTP redirects for index routes (a redirect() inside a streamed layout becomes a meta refresh).

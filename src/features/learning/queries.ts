@@ -1,5 +1,6 @@
 import type { Database } from "@/lib/database.types";
 import { getCurrentUser } from "@/lib/auth";
+import { dueDay } from "@/features/planner/schedule";
 import { createClient } from "@/lib/supabase/server";
 
 type LessonKind = Database["public"]["Enums"]["lesson_kind"];
@@ -33,9 +34,27 @@ export type PlayerData = {
   } | null;
   submission: {
     bodyText: string | null; filePath: string | null; status: "submitted" | "graded";
-    grade: number | null; feedback: string | null; gradedAt: string | null; updatedAt: string;
+    grade: number | null; feedback: string | null; gradedAt: string | null; submittedAt: string; updatedAt: string;
   } | null;
+  code: CodeExerciseData | null;
+  bookmarked: boolean;
+  dueDay: string | null;
   progress: { done: number; total: number };
+};
+
+export type CodeLanguage = "javascript" | "python";
+export type CodeTest = { args: unknown[]; expected: unknown };
+export type CodeExerciseData = {
+  exercise: { entry: string; argTypes: string[]; returnType: string; compare: string };
+  starter: Record<CodeLanguage, string>;
+  drafts: Partial<Record<CodeLanguage, string>>;
+  /** Most recently edited language, so the editor opens where the learner left off. */
+  lastLanguage: CodeLanguage | null;
+  tests: CodeTest[];
+  hints: string[];
+  leetcode: { number: number; title: string; slug: string; difficulty: string } | null;
+  /** Lesson whose animation explains the idea. */
+  videoLessonId: string | null;
 };
 
 /**
@@ -49,13 +68,13 @@ export async function getPlayerData(slug: string, lessonId: string): Promise<Pla
 
   const { data: course } = await supabase
     .from("courses")
-    .select("id, slug, title, cover_seed, status, instructor_id, profiles!courses_instructor_id_fkey(full_name), modules(id, title, position, lessons(id, title, kind, position, duration_sec, is_preview, pass_score, max_attempts))")
+    .select("id, slug, title, cover_seed, status, instructor_id, profiles!courses_instructor_id_fkey(full_name), modules(id, title, position, lessons(id, title, kind, position, duration_sec, is_preview, pass_score, max_attempts, due_after_days))")
     .eq("slug", slug)
     .maybeSingle();
   if (!course) return null;
 
   const [{ data: enrollment }, { data: progressRows }] = await Promise.all([
-    supabase.from("enrollments").select("completed_at").eq("user_id", user.id).eq("course_id", course.id).maybeSingle(),
+    supabase.from("enrollments").select("completed_at, created_at").eq("user_id", user.id).eq("course_id", course.id).maybeSingle(),
     supabase.from("lesson_progress").select("lesson_id, status, position_sec").eq("user_id", user.id).eq("course_id", course.id),
   ]);
   const progress = new Map((progressRows ?? []).map((p) => [p.lesson_id, p]));
@@ -76,6 +95,7 @@ export async function getPlayerData(slug: string, lessonId: string): Promise<Pla
           completed: progress.get(l.id)?.status === "completed",
           passScore: l.pass_score,
           maxAttempts: l.max_attempts,
+          dueAfterDays: l.due_after_days,
         })),
     }));
   const order = modules.flatMap((m) => m.lessons);
@@ -85,7 +105,7 @@ export async function getPlayerData(slug: string, lessonId: string): Promise<Pla
   const isOwner = course.instructor_id === user.id || user.role === "admin";
   const enrolled = Boolean(enrollment);
 
-  const [{ data: content }, { data: resources }, { data: notes }, quizQ, attempts, submission] = await Promise.all([
+  const [{ data: content }, { data: resources }, { data: notes }, quizQ, attempts, submission, exercise, drafts, { data: bookmark }] = await Promise.all([
     supabase.from("lesson_content").select("body_md, video_url, video_path").eq("lesson_id", lessonId).maybeSingle(),
     supabase.from("lesson_resources").select("id, name, size_bytes").eq("lesson_id", lessonId).order("created_at"),
     supabase.from("notes").select("id, body, position_sec, created_at").eq("lesson_id", lessonId).eq("user_id", user.id).order("created_at"),
@@ -96,8 +116,15 @@ export async function getPlayerData(slug: string, lessonId: string): Promise<Pla
       ? supabase.from("quiz_attempts").select("id, score, passed, created_at").eq("lesson_id", lessonId).eq("user_id", user.id).order("created_at", { ascending: false })
       : Promise.resolve({ data: null }),
     lesson.kind === "assignment"
-      ? supabase.from("submissions").select("body_text, file_path, status, grade, feedback, graded_at, updated_at").eq("lesson_id", lessonId).eq("user_id", user.id).maybeSingle()
+      ? supabase.from("submissions").select("body_text, file_path, status, grade, feedback, graded_at, created_at, updated_at").eq("lesson_id", lessonId).eq("user_id", user.id).maybeSingle()
       : Promise.resolve({ data: null }),
+    lesson.kind === "code"
+      ? supabase.from("code_exercises").select("entry, arg_types, return_type, compare, starter, tests, hints, leetcode, video_lesson_id").eq("lesson_id", lessonId).maybeSingle()
+      : Promise.resolve({ data: null }),
+    lesson.kind === "code"
+      ? supabase.from("code_drafts").select("language, code").eq("lesson_id", lessonId).eq("user_id", user.id).order("updated_at", { ascending: false })
+      : Promise.resolve({ data: null }),
+    supabase.from("bookmarks").select("lesson_id").eq("lesson_id", lessonId).eq("user_id", user.id).maybeSingle(),
   ]);
 
   const access: PlayerData["access"] = content ? (enrolled || isOwner ? "full" : "preview") : "locked";
@@ -137,9 +164,24 @@ export async function getPlayerData(slug: string, lessonId: string): Promise<Pla
           grade: submission.data.grade,
           feedback: submission.data.feedback,
           gradedAt: submission.data.graded_at,
+          submittedAt: submission.data.created_at,
           updatedAt: submission.data.updated_at,
         }
       : null,
+    code: exercise.data
+      ? {
+          exercise: { entry: exercise.data.entry, argTypes: exercise.data.arg_types, returnType: exercise.data.return_type, compare: exercise.data.compare },
+          starter: exercise.data.starter as Record<CodeLanguage, string>,
+          drafts: Object.fromEntries((drafts.data ?? []).map((d) => [d.language, d.code])),
+          lastLanguage: (drafts.data?.[0]?.language as CodeLanguage | undefined) ?? null,
+          tests: exercise.data.tests as CodeTest[],
+          hints: exercise.data.hints,
+          leetcode: exercise.data.leetcode as CodeExerciseData["leetcode"],
+          videoLessonId: exercise.data.video_lesson_id,
+        }
+      : null,
+    bookmarked: Boolean(bookmark),
+    dueDay: enrollment && lesson.dueAfterDays ? dueDay(enrollment.created_at, lesson.dueAfterDays) : null,
     progress: { done: order.filter((l) => l.completed).length, total: order.length },
   };
 }

@@ -1,4 +1,4 @@
-import type { CourseCardData } from "@/features/catalog/queries";
+import { CARD_COLUMNS, type CourseCardData } from "@/features/catalog/queries";
 import type { CurrentUser } from "@/lib/auth";
 import type { Database } from "@/lib/database.types";
 import { createClient } from "@/lib/supabase/server";
@@ -8,8 +8,6 @@ import { computeBadges, type BadgeStatus } from "./badges";
 
 const RECOMMENDED_COUNT = 3;
 const RECENT_CERTIFICATES = 3;
-const CARD_COLUMNS =
-  "id, slug, title, subtitle, level, cover_path, cover_seed, category_slug, category_name, instructor_name, lesson_count, duration_sec, enrollment_count";
 
 export type CourseProgress = {
   courseId: string;

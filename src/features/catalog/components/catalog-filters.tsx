@@ -97,6 +97,7 @@ export function CatalogFilterForm({
             <Select name="sort" defaultValue={filters.sort}>
               <option value="newest">Newest</option>
               <option value="popular">Most popular</option>
+              <option value="rating">Highest rated</option>
             </Select>
           </Field>
         </div>

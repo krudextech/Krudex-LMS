@@ -2,6 +2,11 @@
 export const PROTECTED_PREFIXES = [
   "/onboarding",
   "/dashboard",
+  "/my-learning",
+  "/grades",
+  "/notes",
+  "/saved",
+  "/calendar",
   "/learn",
   "/certificates",
   "/notifications",

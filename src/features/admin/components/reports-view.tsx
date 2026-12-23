@@ -89,7 +89,7 @@ export async function ReportsView({
         <h2 id="summary-heading" className="sr-only">
           Summary
         </h2>
-        <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <Stat label="New learners">{n(report.newLearners)}</Stat>
           <Stat label="Enrollments">{n(report.enrollments)}</Stat>
           <Stat label="Completions">{n(report.completions)}</Stat>
@@ -246,7 +246,7 @@ export function ReportsViewSkeleton() {
       className="flex flex-col gap-8"
     >
       <Skeleton className="h-10 w-96 max-w-full" />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => (
           <Skeleton key={i} className="h-24 w-full" />
         ))}

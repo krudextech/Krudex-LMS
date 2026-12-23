@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, CircleCheck } from "lucide-react";
 import { CourseThumb } from "@/components/course-thumb";
 import { Button, Skeleton } from "@/components/ui";
-import { getFeaturedCategories, getPopularCourses } from "../queries";
+import { getCodingCourse, getFeaturedCategories, getPopularCourses } from "../queries";
 import { CategoryIcon } from "./category-icon";
 import { CourseCard, CourseGrid, CourseGridSkeleton } from "./course-card";
 
@@ -39,7 +39,7 @@ export async function FeaturedCategories() {
             <span className="flex items-center gap-3 p-3">
               <CategoryIcon glyph={c.glyph} />
               <span className="flex min-w-0 flex-col">
-                <span className="truncate font-semibold text-text">{c.name}</span>
+                <span className="break-words font-semibold leading-snug text-text">{c.name}</span>
                 <span className="text-sm text-muted">
                   {c.courseCount} {c.courseCount === 1 ? "course" : "courses"}
                 </span>
@@ -93,5 +93,56 @@ export function SeeAllLink() {
         <ArrowRight strokeWidth={1.5} aria-hidden="true" className="size-5" />
       </Link>
     </Button>
+  );
+}
+
+const K = ({ children }: { children: string }) => <span className="font-semibold text-accent">{children}</span>;
+
+/** Shows what a coding lesson is like. Renders nothing until a published course has exercises. */
+export async function CodingShowcase() {
+  const course = await getCodingCourse();
+  if (!course) return null;
+  return (
+    <section aria-labelledby="coding-heading" className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 lg:grid-cols-2">
+      <div className="krx-reveal flex min-w-0 flex-col items-start gap-4">
+        <h2 id="coding-heading" className="text-2xl">
+          Watch it move, then write it yourself
+        </h2>
+        <p className="max-w-prose text-muted">
+          In {course.title}, short animations show each algorithm step by step. Then you solve {course.exercises} exercises in JavaScript or Python, right in the
+          lesson, and see which tests pass. There is nothing to install.
+        </p>
+        <Button asChild variant="secondary">
+          <Link href={`/courses/${course.slug}`}>See the course</Link>
+        </Button>
+      </div>
+      <figure className="krx-reveal flex min-w-0 flex-col gap-3">
+        {/* Decorative sample of the exercise screen; the text beside it says the same. */}
+        <div aria-hidden="true" className="overflow-hidden rounded-card border border-border bg-surface">
+          <div className="flex items-center gap-2 border-b border-border p-2 text-sm">
+            <span className="rounded-control bg-accent-soft px-3 py-1 text-accent">JavaScript</span>
+            <span className="px-3 py-1 text-muted">Python</span>
+          </div>
+          <pre className="overflow-x-auto p-4 font-mono text-sm leading-relaxed text-text">
+            <K>function</K> twoSum(nums, target) {"{"}
+            {"\n  "}
+            <K>const</K> seen = <K>new</K> Map();
+            {"\n  "}
+            <K>for</K> (<K>let</K> i = 0; i &lt; nums.length; i++) {"{"}
+            {"\n    "}
+            <K>const</K> need = target - nums[i];
+            {"\n    "}
+            <K>if</K> (seen.has(need)) <K>return</K> [seen.get(need), i];
+            {"\n    "}seen.set(nums[i], i);
+            {"\n  }\n}"}
+          </pre>
+          <p className="flex items-center gap-2 border-t border-border p-4 text-sm text-success">
+            <CircleCheck strokeWidth={1.5} className="size-5" />
+            All 5 tests passed
+          </p>
+        </div>
+        <figcaption className="text-sm text-muted">A solved exercise: find two numbers that add up to a target.</figcaption>
+      </figure>
+    </section>
   );
 }

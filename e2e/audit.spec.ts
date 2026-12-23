@@ -15,6 +15,7 @@ import { login } from "./helpers/login";
 const WIDTHS = [375, 768, 1440] as const;
 const SCHEMES = ["light", "dark"] as const;
 const SQL = "sql-for-product-analysts";
+const DSA = "dsa-from-scratch-to-guardian";
 
 type Problem = {
   route: string;
@@ -36,6 +37,8 @@ type Data = {
   certId: string;
   courseId: string;
   lesson: Record<"video" | "article" | "quiz" | "assignment", string>;
+  dsaId: string;
+  exercise: string;
 };
 const d = { lesson: {} } as Data;
 
@@ -45,6 +48,8 @@ test.beforeAll(() => {
     "select c.id from certificates c join auth.users u on u.id=c.user_id where u.email='amara.okonkwo@example.com' limit 1",
   );
   d.courseId = psql(`select id from courses where slug='${SQL}'`);
+  d.dsaId = psql(`select id from courses where slug='${DSA}'`);
+  d.exercise = psql("select lesson_id from code_exercises where entry='runningSum'");
   for (const kind of ["video", "article", "quiz", "assignment"] as const) {
     d.lesson[kind] = psql(
       `select l.id from lessons l join courses c on c.id=l.course_id where c.slug='${SQL}' and l.kind='${kind}' order by l.position limit 1`,
@@ -59,6 +64,7 @@ const visitor: Route[] = [
   ["/courses", () => "/courses"],
   ["/courses?q=sql", () => "/courses?q=sql"],
   ["/courses/[slug]", () => `/courses/${SQL}`],
+  ["/courses/[slug] coding", () => `/courses/${DSA}`],
   ["/teach", () => "/teach"],
   ["/verify", () => "/verify"],
   ["/verify/[code]", (x) => `/verify/${x.code}`],
@@ -69,6 +75,14 @@ const visitor: Route[] = [
 ];
 const learner: Route[] = [
   ["/dashboard", () => "/dashboard"],
+  ["/my-learning", () => "/my-learning"],
+  ["/my-learning/[slug]", () => `/my-learning/${DSA}`],
+  ["/grades", () => "/grades"],
+  ["/notes", () => "/notes"],
+  ["/saved", () => "/saved"],
+  ["/calendar", () => "/calendar"],
+  ["/learn code", (x) => `/learn/${DSA}/${x.exercise}`],
+  ["/learn questions", (x) => `/learn/${DSA}/${x.exercise}?panel=questions`],
   ["/certificates", () => "/certificates"],
   ["/certificates/[id]", (x) => `/certificates/${x.certId}`],
   ["/notifications", () => "/notifications"],
@@ -113,7 +127,8 @@ const admin: Route[] = [
 ];
 
 async function settle(page: Page) {
-  await page.waitForLoadState("networkidle").catch(() => {});
+  // Capped: Chrome never reports a web worker's script as finished, so a coding lesson never counts as idle.
+  await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => {});
   await page.waitForFunction(
     () => !document.querySelector('[aria-busy="true"]'),
     null,
@@ -249,6 +264,11 @@ function suite(name: string, email: string | null, routes: Route[]) {
 suite("visitor", null, visitor);
 suite("learner amara", "amara.okonkwo@example.com", learner);
 suite("instructor priya", "priya.raman@example.com", instructor);
+suite("instructor elena", "elena.markovic@example.com", [
+  ["/studio/questions", () => "/studio/questions"],
+  ["/studio announcements", (x) => `/studio/courses/${x.dsaId}/announcements`],
+  ["/studio lesson code", (x) => `/studio/courses/${x.dsaId}/lessons/${x.exercise}`],
+]);
 suite("admin ngozi", "ngozi.adebayo@example.com", admin);
 suite("new learner daniel", "daniel.osei@example.com", [
   ["/dashboard (empty)", () => "/dashboard"],

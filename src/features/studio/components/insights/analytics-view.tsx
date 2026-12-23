@@ -14,7 +14,7 @@ export async function AnalyticsView({ courseId }: { courseId: string }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard label="Learners enrolled" value={a.enrolled.toLocaleString("en")} />
         <StatCard
           label="Completion rate"
@@ -73,7 +73,7 @@ export async function AnalyticsView({ courseId }: { courseId: string }) {
 export function AnalyticsSkeleton() {
   return (
     <div aria-busy="true" aria-label="Loading analytics" className="flex flex-col gap-6">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => (
           <Skeleton key={i} className="h-28 w-full" />
         ))}

@@ -5,8 +5,11 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { fail, fromDbError, formToObject, ok, parse, type ActionResult } from "@/lib/action";
 import { getCurrentUser, isInstructor, type CurrentUser } from "@/lib/auth";
+import type { Json } from "@/lib/database.types";
 import { createClient } from "@/lib/supabase/server";
 import {
+  announcementSchema,
+  codeExerciseSchema,
   courseSettingsSchema,
   gradeSchema,
   lessonContentSchema,
@@ -124,11 +127,12 @@ export async function saveLesson(input: z.input<typeof lessonSchema>): Promise<A
   if (!parsed.ok) return parsed.result;
   const ctx = await instructor();
   if (isFail(ctx)) return ctx;
-  const { courseId, moduleId, id, title, kind, durationMin, isPreview } = parsed.data;
+  const { courseId, moduleId, id, title, kind, durationMin, isPreview, dueAfterDays } = parsed.data;
   const fields = {
     title,
     ...(durationMin !== undefined ? { duration_sec: durationMin * 60 } : {}),
     ...(isPreview !== undefined ? { is_preview: isPreview } : {}),
+    ...(dueAfterDays !== undefined ? { due_after_days: dueAfterDays } : {}),
   };
 
   if (id) {
@@ -223,12 +227,64 @@ export async function saveQuiz(input: z.input<typeof quizSchema>): Promise<Actio
   return ok({ questions: data ?? questions.length });
 }
 
+export async function saveCodeExercise(input: z.input<typeof codeExerciseSchema>): Promise<ActionResult<null>> {
+  const parsed = parse(codeExerciseSchema, input);
+  if (!parsed.ok) return parsed.result;
+  const ctx = await instructor();
+  if (isFail(ctx)) return ctx;
+  const d = parsed.data;
+  const { data: lesson } = await ctx.supabase.from("lessons").select("course_id, kind").eq("id", d.lessonId).maybeSingle();
+  if (!lesson || lesson.kind !== "code") return fail("NOT_FOUND", "This coding exercise no longer exists.");
+  if (d.videoLessonId) {
+    const { data: video } = await ctx.supabase.from("lessons").select("id").eq("id", d.videoLessonId).eq("course_id", lesson.course_id).eq("kind", "video").maybeSingle();
+    if (!video) return fail("VALIDATION", "Pick a video lesson from this course.");
+  }
+  const { error } = await ctx.supabase.from("code_exercises").upsert({
+    lesson_id: d.lessonId,
+    entry: d.entry,
+    arg_types: d.argTypes,
+    return_type: d.returnType,
+    compare: d.compare,
+    starter: d.starter,
+    solution: d.solution,
+    tests: d.tests as Json[],
+    hints: d.hints,
+    leetcode: d.leetcode,
+    video_lesson_id: d.videoLessonId,
+  });
+  if (error) return fromDbError(error);
+  studioPaths(lesson.course_id);
+  return ok(null);
+}
+
+export async function postAnnouncement(input: z.input<typeof announcementSchema>): Promise<ActionResult<null>> {
+  const parsed = parse(announcementSchema, input);
+  if (!parsed.ok) return parsed.result;
+  const ctx = await instructor();
+  if (isFail(ctx)) return ctx;
+  const { courseId, title, body } = parsed.data;
+  const { error } = await ctx.supabase.from("announcements").insert({ course_id: courseId, title, body });
+  if (error) return fromDbError(error);
+  studioPaths(courseId);
+  return ok(null);
+}
+
+export async function deleteAnnouncement(courseId: string, id: string): Promise<ActionResult<null>> {
+  const ctx = await instructor();
+  if (isFail(ctx)) return ctx;
+  const { error, count } = await ctx.supabase.from("announcements").delete({ count: "exact" }).eq("id", id).eq("course_id", courseId);
+  if (error) return fromDbError(error);
+  if (!count) return fail("NOT_FOUND", "That announcement was already removed.");
+  studioPaths(courseId);
+  return ok(null);
+}
+
 /** What still blocks review (PRD P-18). Empty array = ready. */
 export async function reviewChecklist(courseId: string): Promise<string[]> {
   const supabase = await createClient();
   const { data: course } = await supabase
     .from("courses")
-    .select("summary, outcomes, modules(title, lessons(title, kind, lesson_content(body_md, video_url, video_path), quiz_questions(id)))")
+    .select("summary, outcomes, modules(title, lessons(title, kind, lesson_content(body_md, video_url, video_path), quiz_questions(id), code_exercises!code_exercises_lesson_id_fkey(lesson_id)))")
     .eq("id", courseId)
     .single();
   if (!course) return ["Course not found."];
@@ -243,6 +299,7 @@ export async function reviewChecklist(courseId: string): Promise<string[]> {
       const ready =
         l.kind === "video" ? Boolean(c?.video_url || c?.video_path)
         : l.kind === "quiz" ? l.quiz_questions.length > 0
+        : l.kind === "code" ? Boolean(c?.body_md?.trim() && l.code_exercises)
         : Boolean(c?.body_md?.trim());
       if (!ready) problems.push(`Add content to the lesson “${l.title}”.`);
     }

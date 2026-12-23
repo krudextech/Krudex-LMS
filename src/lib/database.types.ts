@@ -23,7 +23,33 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "audit_log": {
+            "announcements": {
+                  Row: {
+                    "body": string,"course_id": string,"created_at": string,"id": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"course_id": string,"created_at"?: string,"id"?: string,"title": string
+                  }
+                  Update: {
+                    "body"?: string,"course_id"?: string,"created_at"?: string,"id"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "announcements_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "course_cards"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "announcements_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"audit_log": {
                   Row: {
                     "action": string,"actor_id": string | null,"created_at": string,"id": string,"meta": NonNullable<Json>,"target_id": string | null,"target_table": string
                   }
@@ -38,6 +64,32 @@ export type Database = {
                     {
       foreignKeyName: "audit_log_actor_id_fkey"
       columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"bookmarks": {
+                  Row: {
+                    "created_at": string,"lesson_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"lesson_id": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"lesson_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "bookmarks_lesson_id_fkey"
+      columns: ["lesson_id"]
+isOneToOne: false
+      referencedRelation: "lessons"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bookmarks_user_id_fkey"
+      columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -89,16 +141,80 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"courses": {
+                },"code_drafts": {
                   Row: {
-                    "category_id": string | null,"cover_path": string | null,"cover_seed": number,"created_at": string,"enrollment_count": number,"id": string,"instructor_id": string,"level": Database["public"]['Enums']["course_level"],"outcomes": (string)[],"published_at": string | null,"review_note": string | null,"search": unknown,"slug": string,"status": Database["public"]['Enums']["course_status"],"subtitle": string | null,"summary": string,"title": string,"updated_at": string
+                    "code": string,"course_id": string,"language": string,"lesson_id": string,"solved_at": string | null,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "category_id"?: string | null,"cover_path"?: string | null,"cover_seed"?: number,"created_at"?: string,"enrollment_count"?: number,"id"?: string,"instructor_id": string,"level"?: Database["public"]['Enums']["course_level"],"outcomes"?: (string)[],"published_at"?: string | null,"review_note"?: string | null,"search"?: never,"slug": string,"status"?: Database["public"]['Enums']["course_status"],"subtitle"?: string | null,"summary"?: string,"title": string,"updated_at"?: string
+                    "code": string,"course_id": string,"language": string,"lesson_id": string,"solved_at"?: string | null,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "category_id"?: string | null,"cover_path"?: string | null,"cover_seed"?: number,"created_at"?: string,"enrollment_count"?: number,"id"?: string,"instructor_id"?: string,"level"?: Database["public"]['Enums']["course_level"],"outcomes"?: (string)[],"published_at"?: string | null,"review_note"?: string | null,"search"?: never,"slug"?: string,"status"?: Database["public"]['Enums']["course_status"],"subtitle"?: string | null,"summary"?: string,"title"?: string,"updated_at"?: string
+                    "code"?: string,"course_id"?: string,"language"?: string,"lesson_id"?: string,"solved_at"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "code_drafts_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "course_cards"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "code_drafts_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "code_drafts_lesson_id_fkey"
+      columns: ["lesson_id"]
+isOneToOne: false
+      referencedRelation: "lessons"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "code_drafts_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"code_exercises": {
+                  Row: {
+                    "arg_types": (string)[],"compare": string,"entry": string,"hints": (string)[],"leetcode": Json | null,"lesson_id": string,"return_type": string,"solution": NonNullable<Json>,"starter": NonNullable<Json>,"tests": NonNullable<Json>,"updated_at": string,"video_lesson_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "arg_types"?: (string)[],"compare"?: string,"entry": string,"hints"?: (string)[],"leetcode"?: Json | null,"lesson_id": string,"return_type"?: string,"solution": NonNullable<Json>,"starter": NonNullable<Json>,"tests": NonNullable<Json>,"updated_at"?: string,"video_lesson_id"?: string | null
+                  }
+                  Update: {
+                    "arg_types"?: (string)[],"compare"?: string,"entry"?: string,"hints"?: (string)[],"leetcode"?: Json | null,"lesson_id"?: string,"return_type"?: string,"solution"?: NonNullable<Json>,"starter"?: NonNullable<Json>,"tests"?: NonNullable<Json>,"updated_at"?: string,"video_lesson_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "code_exercises_lesson_id_fkey"
+      columns: ["lesson_id"]
+isOneToOne: true
+      referencedRelation: "lessons"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "code_exercises_video_lesson_id_fkey"
+      columns: ["video_lesson_id"]
+isOneToOne: false
+      referencedRelation: "lessons"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"courses": {
+                  Row: {
+                    "category_id": string | null,"cover_path": string | null,"cover_seed": number,"created_at": string,"enrollment_count": number,"id": string,"instructor_id": string,"level": Database["public"]['Enums']["course_level"],"outcomes": (string)[],"published_at": string | null,"rating_avg": number | null,"rating_count": number,"review_note": string | null,"search": unknown,"slug": string,"status": Database["public"]['Enums']["course_status"],"subtitle": string | null,"summary": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category_id"?: string | null,"cover_path"?: string | null,"cover_seed"?: number,"created_at"?: string,"enrollment_count"?: number,"id"?: string,"instructor_id": string,"level"?: Database["public"]['Enums']["course_level"],"outcomes"?: (string)[],"published_at"?: string | null,"rating_avg"?: number | null,"rating_count"?: number,"review_note"?: string | null,"search"?: never,"slug": string,"status"?: Database["public"]['Enums']["course_status"],"subtitle"?: string | null,"summary"?: string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "category_id"?: string | null,"cover_path"?: string | null,"cover_seed"?: number,"created_at"?: string,"enrollment_count"?: number,"id"?: string,"instructor_id"?: string,"level"?: Database["public"]['Enums']["course_level"],"outcomes"?: (string)[],"published_at"?: string | null,"rating_avg"?: number | null,"rating_count"?: number,"review_note"?: string | null,"search"?: never,"slug"?: string,"status"?: Database["public"]['Enums']["course_status"],"subtitle"?: string | null,"summary"?: string,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -117,14 +233,14 @@ isOneToOne: false
                   ]
                 },"enrollments": {
                   Row: {
-                    "completed_at": string | null,"course_id": string,"created_at": string,"id": string,"last_lesson_id": string | null,"user_id": string
+                    "completed_at": string | null,"course_id": string,"created_at": string,"id": string,"last_lesson_id": string | null,"target_date": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "completed_at"?: string | null,"course_id": string,"created_at"?: string,"id"?: string,"last_lesson_id"?: string | null,"user_id": string
+                    "completed_at"?: string | null,"course_id": string,"created_at"?: string,"id"?: string,"last_lesson_id"?: string | null,"target_date"?: string | null,"user_id": string
                   }
                   Update: {
-                    "completed_at"?: string | null,"course_id"?: string,"created_at"?: string,"id"?: string,"last_lesson_id"?: string | null,"user_id"?: string
+                    "completed_at"?: string | null,"course_id"?: string,"created_at"?: string,"id"?: string,"last_lesson_id"?: string | null,"target_date"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -259,14 +375,14 @@ isOneToOne: false
                   ]
                 },"lessons": {
                   Row: {
-                    "course_id": string,"created_at": string,"duration_sec": number,"id": string,"is_preview": boolean,"kind": Database["public"]['Enums']["lesson_kind"],"max_attempts": number,"module_id": string,"pass_score": number | null,"position": number,"title": string,"updated_at": string
+                    "course_id": string,"created_at": string,"due_after_days": number | null,"duration_sec": number,"id": string,"is_preview": boolean,"kind": Database["public"]['Enums']["lesson_kind"],"max_attempts": number,"module_id": string,"pass_score": number | null,"position": number,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "course_id": string,"created_at"?: string,"duration_sec"?: number,"id"?: string,"is_preview"?: boolean,"kind": Database["public"]['Enums']["lesson_kind"],"max_attempts"?: number,"module_id": string,"pass_score"?: number | null,"position": number,"title": string,"updated_at"?: string
+                    "course_id": string,"created_at"?: string,"due_after_days"?: number | null,"duration_sec"?: number,"id"?: string,"is_preview"?: boolean,"kind": Database["public"]['Enums']["lesson_kind"],"max_attempts"?: number,"module_id": string,"pass_score"?: number | null,"position": number,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "course_id"?: string,"created_at"?: string,"duration_sec"?: number,"id"?: string,"is_preview"?: boolean,"kind"?: Database["public"]['Enums']["lesson_kind"],"max_attempts"?: number,"module_id"?: string,"pass_score"?: number | null,"position"?: number,"title"?: string,"updated_at"?: string
+                    "course_id"?: string,"created_at"?: string,"due_after_days"?: number | null,"duration_sec"?: number,"id"?: string,"is_preview"?: boolean,"kind"?: Database["public"]['Enums']["lesson_kind"],"max_attempts"?: number,"module_id"?: string,"pass_score"?: number | null,"position"?: number,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -363,14 +479,14 @@ isOneToOne: false
                   ]
                 },"profile_private": {
                   Row: {
-                    "interests": (string)[],"onboarded_at": string | null,"suspended": boolean,"suspended_at": string | null,"updated_at": string,"user_id": string,"weekly_goal_min": number | null
+                    "interests": (string)[],"onboarded_at": string | null,"study_days": (number)[],"suspended": boolean,"suspended_at": string | null,"updated_at": string,"user_id": string,"weekly_goal_min": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "interests"?: (string)[],"onboarded_at"?: string | null,"suspended"?: boolean,"suspended_at"?: string | null,"updated_at"?: string,"user_id": string,"weekly_goal_min"?: number | null
+                    "interests"?: (string)[],"onboarded_at"?: string | null,"study_days"?: (number)[],"suspended"?: boolean,"suspended_at"?: string | null,"updated_at"?: string,"user_id": string,"weekly_goal_min"?: number | null
                   }
                   Update: {
-                    "interests"?: (string)[],"onboarded_at"?: string | null,"suspended"?: boolean,"suspended_at"?: string | null,"updated_at"?: string,"user_id"?: string,"weekly_goal_min"?: number | null
+                    "interests"?: (string)[],"onboarded_at"?: string | null,"study_days"?: (number)[],"suspended"?: boolean,"suspended_at"?: string | null,"updated_at"?: string,"user_id"?: string,"weekly_goal_min"?: number | null
                   }
                   Relationships: [
                     {
@@ -394,6 +510,44 @@ isOneToOne: true
                   }
                   Relationships: [
                     
+                  ]
+                },"questions": {
+                  Row: {
+                    "author_name": string,"body": string,"course_id": string,"created_at": string,"id": string,"lesson_id": string,"reply_count": number,"resolved": boolean,"title": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_name"?: string,"body"?: string,"course_id": string,"created_at"?: string,"id"?: string,"lesson_id": string,"reply_count"?: number,"resolved"?: boolean,"title": string,"user_id": string
+                  }
+                  Update: {
+                    "author_name"?: string,"body"?: string,"course_id"?: string,"created_at"?: string,"id"?: string,"lesson_id"?: string,"reply_count"?: number,"resolved"?: boolean,"title"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "questions_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "course_cards"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "questions_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "questions_lesson_id_fkey"
+      columns: ["lesson_id"]
+isOneToOne: false
+      referencedRelation: "lessons"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "questions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"quiz_attempts": {
                   Row: {
@@ -473,6 +627,96 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"replies": {
+                  Row: {
+                    "author_name": string,"body": string,"by_instructor": boolean,"created_at": string,"id": string,"question_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_name"?: string,"body": string,"by_instructor"?: boolean,"created_at"?: string,"id"?: string,"question_id": string,"user_id": string
+                  }
+                  Update: {
+                    "author_name"?: string,"body"?: string,"by_instructor"?: boolean,"created_at"?: string,"id"?: string,"question_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "replies_question_id_fkey"
+      columns: ["question_id"]
+isOneToOne: false
+      referencedRelation: "questions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "replies_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"reviews": {
+                  Row: {
+                    "author_name": string,"body": string,"course_id": string,"created_at": string,"rating": number,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_name"?: string,"body"?: string,"course_id": string,"created_at"?: string,"rating": number,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "author_name"?: string,"body"?: string,"course_id"?: string,"created_at"?: string,"rating"?: number,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reviews_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "course_cards"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reviews_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reviews_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"saved_courses": {
+                  Row: {
+                    "course_id": string,"created_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "course_id": string,"created_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "course_id"?: string,"created_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "saved_courses_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "course_cards"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "saved_courses_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "saved_courses_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"submissions": {
                   Row: {
                     "body_text": string | null,"course_id": string,"created_at": string,"feedback": string | null,"file_path": string | null,"grade": number | null,"graded_at": string | null,"graded_by": string | null,"id": string,"lesson_id": string,"status": Database["public"]['Enums']["submission_status"],"updated_at": string,"user_id": string
@@ -522,7 +766,7 @@ isOneToOne: false
           Views: {
             "course_cards": {
                   Row: {
-                    "category_glyph": string | null,"category_id": string | null,"category_name": string | null,"category_slug": string | null,"cover_path": string | null,"cover_seed": number,"duration_sec": number | null,"enrollment_count": number,"id": string,"instructor_id": string,"instructor_name": string,"lesson_count": number | null,"level": Database["public"]['Enums']["course_level"],"published_at": string | null,"search": unknown,"slug": string,"status": Database["public"]['Enums']["course_status"],"subtitle": string | null,"summary": string,"title": string
+                    "category_glyph": string | null,"category_id": string | null,"category_name": string | null,"category_slug": string | null,"cover_path": string | null,"cover_seed": number,"duration_sec": number | null,"enrollment_count": number,"id": string,"instructor_id": string,"instructor_name": string,"lesson_count": number | null,"level": Database["public"]['Enums']["course_level"],"published_at": string | null,"rating_avg": number | null,"rating_count": number,"search": unknown,"slug": string,"status": Database["public"]['Enums']["course_status"],"subtitle": string | null,"summary": string,"title": string
                   }
                   ComputedFields: never
                   Relationships: [
@@ -556,6 +800,9 @@ isOneToOne: false
                            },
 "course_analytics":
 { Args: { "p_course_id": string }; Returns: Json
+                           },
+"in_course":
+{ Args: { "cid": string }; Returns: boolean
                            },
 "is_active":
 { Args: Record<PropertyKey, never>; Returns: boolean
@@ -606,7 +853,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "application_status": "pending"|"approved"|"declined","course_level": "beginner"|"intermediate"|"advanced","course_status": "draft"|"in_review"|"published"|"archived","lesson_kind": "video"|"article"|"quiz"|"assignment","progress_status": "in_progress"|"completed","submission_status": "submitted"|"graded","user_role": "learner"|"instructor"|"admin"
+            "application_status": "pending"|"approved"|"declined","course_level": "beginner"|"intermediate"|"advanced","course_status": "draft"|"in_review"|"published"|"archived","lesson_kind": "video"|"article"|"quiz"|"assignment"|"code","progress_status": "in_progress"|"completed","submission_status": "submitted"|"graded","user_role": "learner"|"instructor"|"admin"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -726,7 +973,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "application_status": ["pending", "approved", "declined"],"course_level": ["beginner", "intermediate", "advanced"],"course_status": ["draft", "in_review", "published", "archived"],"lesson_kind": ["video", "article", "quiz", "assignment"],"progress_status": ["in_progress", "completed"],"submission_status": ["submitted", "graded"],"user_role": ["learner", "instructor", "admin"]
+            "application_status": ["pending", "approved", "declined"],"course_level": ["beginner", "intermediate", "advanced"],"course_status": ["draft", "in_review", "published", "archived"],"lesson_kind": ["video", "article", "quiz", "assignment", "code"],"progress_status": ["in_progress", "completed"],"submission_status": ["submitted", "graded"],"user_role": ["learner", "instructor", "admin"]
           }
         }
 } as const

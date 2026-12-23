@@ -1,10 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Badge, Sheet, SheetContent, useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { formatDuration, lessonsLabel } from "@/lib/format";
+import { BookmarkButton } from "@/features/my-learning/components/toggle-buttons";
 import { markComplete, saveProgress } from "../actions";
 import type { PlayerData } from "../queries";
 import { CompletionDialog } from "./completion-dialog";
@@ -42,14 +43,18 @@ export function CoursePlayer({ data, body, suspended, learnerName }: CoursePlaye
   const { toast } = useToast();
   const isDesktop = useMediaQuery("(min-width: 1024px)");
 
+  // Notifications about replies link to ?panel=questions.
+  const openQuestions = useSearchParams().get("panel") === "questions";
+
   const [focusMode, setFocusMode] = usePref("krudex-player-focus", false);
-  const [railOpen, setRailOpen] = usePref("krudex-player-rail", true);
-  const [notesOpen, setNotesOpen] = usePref("krudex-player-notes", true);
+  // The editor needs the width, so coding lessons start with both panes closed and remember their own choice.
+  const [railOpen, setRailOpen] = usePref(lesson.kind === "code" ? "krudex-player-rail-code" : "krudex-player-rail", lesson.kind !== "code");
+  const [notesOpen, setNotesOpen] = usePref(lesson.kind === "code" ? "krudex-player-notes-code" : "krudex-player-notes", lesson.kind !== "code");
   const [curriculumSheet, setCurriculumSheet] = useState(false);
   const [notesSheet, setNotesSheet] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [celebrate, setCelebrate] = useState(false);
-  const [tab, setTab] = useState<SideTab>("notes");
+  const [tab, setTab] = useState<SideTab>(openQuestions ? "questions" : "notes");
   const [focusSignal, setFocusSignal] = useState(0);
   const [extraDone, setExtraDone] = useState<ReadonlySet<string>>(() => new Set());
 
@@ -61,7 +66,8 @@ export function CoursePlayer({ data, body, suspended, learnerName }: CoursePlaye
   const canTrack = access === "full" && data.enrolled;
   const source = lesson.kind === "video" && data.content ? videoSource(data.content) : null;
   const seekable = source?.kind === "file" || source?.kind === "direct";
-  const hasPane = canTrack || data.resources.length > 0;
+  const canDiscuss = access === "full";
+  const hasPane = canTrack || canDiscuss || data.resources.length > 0;
 
   const doneIds = useMemo(() => new Set([...order.filter((l) => l.completed).map((l) => l.id), ...extraDone]), [order, extraDone]);
   const done = doneIds.has(lesson.id);
@@ -114,6 +120,13 @@ export function CoursePlayer({ data, body, suspended, learnerName }: CoursePlaye
     },
     [lesson.id, afterChange],
   );
+
+  useEffect(() => {
+    if (!openQuestions) return;
+    setFocusMode(false);
+    if (window.matchMedia("(min-width: 1024px)").matches) setNotesOpen(true);
+    else setNotesSheet(true); // eslint-disable-line react-hooks/set-state-in-effect
+  }, [openQuestions, setFocusMode, setNotesOpen]);
 
   const consumeNoteFocus = useCallback(() => {
     const pending = noteFocusPending.current;
@@ -208,6 +221,8 @@ export function CoursePlayer({ data, body, suspended, learnerName }: CoursePlaye
   const columns = COLUMNS[railVisible ? (paneVisible ? "both" : "rail") : paneVisible ? "panel" : "none"];
   const { Icon: KindIcon, label: kindLabel } = LESSON_KIND[lesson.kind];
 
+  const paneLabel = canTrack ? "Notes and questions" : canDiscuss ? "Questions and resources" : "Resources";
+
   const curriculum = (onNavigate?: () => void) => (
     <Curriculum slug={course.slug} modules={modules} currentId={lesson.id} doneIds={doneIds} allUnlocked={access === "full"} onNavigate={onNavigate} />
   );
@@ -215,7 +230,10 @@ export function CoursePlayer({ data, body, suspended, learnerName }: CoursePlaye
     <SidePanel
       tab={tab}
       onTab={setTab}
+      lessonId={lesson.id}
       canNote={canTrack}
+      canDiscuss={canDiscuss}
+      canPost={canDiscuss && !suspended}
       notes={notes}
       seekable={seekable}
       onSeek={seekTo}
@@ -237,7 +255,7 @@ export function CoursePlayer({ data, body, suspended, learnerName }: CoursePlaye
         onCurriculum={toggleRail}
         showNotes={hasPane}
         notesActive={isDesktop ? paneVisible : notesSheet}
-        notesLabel={canTrack ? "Notes and resources" : "Resources"}
+        notesLabel={paneLabel}
         onNotes={toggleNotes}
         focusMode={focusMode}
         onFocus={() => setFocusMode(!focusMode)}
@@ -255,7 +273,7 @@ export function CoursePlayer({ data, body, suspended, learnerName }: CoursePlaye
         </aside>
 
         <main id="main" tabIndex={0} className="col-start-1 row-start-1 min-w-0 overflow-y-auto focus-visible:-outline-offset-2 lg:col-start-2">
-          <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-8 sm:py-10">
+          <div className={cn("mx-auto flex w-full flex-col gap-6 px-4 py-6 sm:px-8", lesson.kind === "code" ? "sm:py-6" : "max-w-6xl sm:py-10")}>
             {access === "preview" && !data.enrolled && (
               <div role="note" className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-accent bg-accent-soft px-4 py-3 text-sm text-text">
                 <p>Free preview — enroll to track progress.</p>
@@ -269,7 +287,10 @@ export function CoursePlayer({ data, body, suspended, learnerName }: CoursePlaye
             )}
 
             <header className="flex flex-col gap-2">
-              <h1 className="break-words text-2xl text-text sm:text-3xl">{lesson.title}</h1>
+              <div className="flex items-start justify-between gap-3">
+                <h1 className="min-w-0 break-words text-2xl text-text sm:text-3xl">{lesson.title}</h1>
+                {canTrack && <BookmarkButton lessonId={lesson.id} bookmarked={data.bookmarked} />}
+              </div>
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
                 <KindIcon strokeWidth={1.5} aria-hidden="true" className="size-4" />
                 <span>{kindLabel}</span>
@@ -298,7 +319,7 @@ export function CoursePlayer({ data, body, suspended, learnerName }: CoursePlaye
         </main>
 
         {hasPane && (
-          <aside aria-label="Notes and resources" inert={!paneVisible} className="row-start-1 min-w-0 overflow-hidden max-lg:hidden lg:col-start-3">
+          <aside aria-label={paneLabel} inert={!paneVisible} className="row-start-1 min-w-0 overflow-hidden max-lg:hidden lg:col-start-3">
             <div className="flex h-full w-80 flex-col border-l border-border bg-surface p-4">{isDesktop && sidePanel}</div>
           </aside>
         )}
@@ -311,7 +332,7 @@ export function CoursePlayer({ data, body, suspended, learnerName }: CoursePlaye
       </Sheet>
       {hasPane && (
         <Sheet open={notesSheet && !isDesktop} onOpenChange={setNotesSheet}>
-          <SheetContent side="right" title={canTrack ? "Notes and resources" : "Resources"}>
+          <SheetContent side="right" title={paneLabel}>
             <div className="flex min-h-0 flex-1 flex-col">{sidePanel}</div>
           </SheetContent>
         </Sheet>

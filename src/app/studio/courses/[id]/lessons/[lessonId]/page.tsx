@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
 import { Badge, Button } from "@/components/ui";
+import { CodeExerciseForm } from "@/features/studio/components/code-exercise-form";
 import { LessonDetailsForm } from "@/features/studio/components/lesson-details-form";
 import { LESSON_KIND } from "@/features/studio/components/lesson-kind";
 import { MarkdownEditor } from "@/features/studio/components/markdown-editor";
@@ -18,7 +19,7 @@ export default async function LessonEditorPage({ params }: PageProps<"/studio/co
   const { id, lessonId } = await params;
   const data = await getLessonEditor(id, lessonId);
   if (!data) notFound();
-  const { lesson, resources, questions, prev, next } = data;
+  const { lesson, resources, questions, exercise, videoLessons, prev, next } = data;
   const base = `/studio/courses/${id}`;
 
   const section = "flex flex-col gap-4 border-t border-border pt-8";
@@ -71,7 +72,7 @@ export default async function LessonEditorPage({ params }: PageProps<"/studio/co
 
       <section aria-labelledby="content" className={section}>
         <h2 id="content" className="text-2xl">
-          {lesson.kind === "quiz" ? "Quiz" : lesson.kind === "video" ? "Video" : lesson.kind === "assignment" ? "Assignment brief" : "Article"}
+          {lesson.kind === "quiz" ? "Quiz" : lesson.kind === "video" ? "Video" : lesson.kind === "assignment" ? "Assignment brief" : lesson.kind === "code" ? "Problem" : "Article"}
         </h2>
         {lesson.kind === "video" && <VideoEditor key={lesson.id} courseId={id} lessonId={lesson.id} videoUrl={lesson.videoUrl} videoPath={lesson.videoPath} />}
         {lesson.kind === "quiz" ? (
@@ -86,15 +87,26 @@ export default async function LessonEditorPage({ params }: PageProps<"/studio/co
             key={lesson.id}
             lessonId={lesson.id}
             initial={lesson.bodyMd}
-            label={lesson.kind === "assignment" ? "Assignment brief" : "Article text"}
+            label={lesson.kind === "assignment" ? "Assignment brief" : lesson.kind === "code" ? "Problem statement" : "Article text"}
             hint={
               lesson.kind === "assignment"
                 ? "Describe what learners should submit and how it will be graded. Markdown is supported. Required before you submit the course for review."
-                : "Markdown is supported: headings, lists, links, code blocks and tables. Required before you submit the course for review."
+                : lesson.kind === "code"
+                  ? "Explain what the function should do and the limits of its input. The first three tests are shown as examples. Markdown is supported. Required."
+                  : "Markdown is supported: headings, lists, links, code blocks and tables. Required before you submit the course for review."
             }
           />
         )}
       </section>
+
+      {lesson.kind === "code" && (
+        <section aria-labelledby="exercise" className={section}>
+          <h2 id="exercise" className="text-2xl">
+            Code and tests
+          </h2>
+          <CodeExerciseForm key={lesson.id} lessonId={lesson.id} exercise={exercise} videoLessons={videoLessons} />
+        </section>
+      )}
 
       <section aria-labelledby="resources" className={section}>
         <h2 id="resources" className="text-2xl">

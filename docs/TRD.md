@@ -65,7 +65,7 @@ Domains: `catalog, enrollment, player, progress, quiz, assignment, certificate, 
 All ids `uuid default gen_random_uuid()`; all tables have `created_at timestamptz not null default now()`; mutable tables also `updated_at` maintained by a `touch_updated_at` trigger.
 
 ### 4.1 Enums
-`user_role(learner, instructor, admin)` · `course_status(draft, in_review, published, archived)` · `course_level(beginner, intermediate, advanced)` · `lesson_kind(video, article, quiz, assignment)` · `progress_status(in_progress, completed)` · `submission_status(submitted, graded)` · `application_status(pending, approved, declined)`
+`user_role(learner, instructor, admin)` · `course_status(draft, in_review, published, archived)` · `course_level(beginner, intermediate, advanced)` · `lesson_kind(video, article, quiz, assignment, code)` · `progress_status(in_progress, completed)` · `submission_status(submitted, graded)` · `application_status(pending, approved, declined)`
 
 ### 4.2 ERD
 
@@ -116,6 +116,13 @@ erDiagram
 | `submissions` | `id`, `user_id`, `lesson_id`, `course_id`, `body_text`, `file_path`, `status default 'submitted'`, `grade int check (grade between 0 and 100)`, `feedback`, `graded_by`, `graded_at` | unique (`user_id`, `lesson_id`); check `body_text` or `file_path` present |
 | `certificates` | `id`, `user_id`, `course_id`, `code text` (10-char url-safe), `issued_at` | unique (`user_id`, `course_id`); unique `code` |
 | `notifications` | `id`, `user_id`, `kind`, `title`, `body`, `link`, `read_at` | index (`user_id`, `read_at`, `created_at desc`) |
+| `code_exercises` | `lesson_id` PK/FK, `entry` (function name), `arg_types[]`, `return_type` (`json`/`list`/`tree`), `compare` (`exact`/`unordered`/`unordered_deep`), `starter jsonb`, `solution jsonb` (per language), `tests jsonb` (1–50), `hints[]`, `leetcode jsonb`, `video_lesson_id` | gated like `lesson_content`. Tests and solution are readable by enrolled learners on purpose: grading happens in the browser. Two FKs to `lessons`, so embeds name `code_exercises_lesson_id_fkey` |
+| `code_drafts` | `user_id`, `lesson_id`, `language`, `course_id`, `code`, `solved_at` | PK (`user_id`, `lesson_id`, `language`); `solved_at` never clears |
+| `saved_courses`, `bookmarks` | `user_id` + `course_id` / `lesson_id` | composite PK |
+| `questions`, `replies` | author, `author_name` (stamped by trigger, because learner profiles are private), text; `resolved`, `reply_count`; `by_instructor` | authors cannot edit text after posting |
+| `announcements` | `course_id`, `title`, `body` | index (`course_id`, `created_at desc`) |
+| `reviews` | `course_id`, `user_id`, `author_name`, `rating` 1–5, `body` | PK (`course_id`, `user_id`); maintains `courses.rating_avg` / `rating_count` |
+| planning columns | `lessons.due_after_days` (1–365, from enrollment), `enrollments.target_date`, `profile_private.study_days` (ISO weekdays) | dates are UTC calendar days |
 | `audit_log` | `id`, `actor_id`, `action`, `target_table`, `target_id`, `meta jsonb` | insert only through triggers/RPCs; admin read |
 
 **View** `course_cards` (`security_invoker = true`): course columns + instructor name + lesson count + total duration + enrollment count. Used by catalog and dashboard.
@@ -136,6 +143,10 @@ erDiagram
 | `complete_on_submission` | after insert on `submissions`, definer | Submitting completes the assignment lesson |
 | `count_enrollments` | after insert/delete on `enrollments`, definer | Maintains `courses.enrollment_count` |
 | `after_course_status`, `after_application_decided`, `after_submission_graded`, `audit_profile_changes` | after triggers, definer | Notifications and audit rows. Approving an application sets the role to instructor. Kept separate from the guards because guards must run as the caller and `notify`/`write_audit` are not executable by users |
+| `guard_code_drafts`, `complete_on_solved` | triggers on `code_drafts` | A draft needs an exercise on a `code` lesson (so it cannot bypass a quiz or assignment); the first solve completes the lesson |
+| `stamp_question`, `stamp_reply`, `stamp_review`, `refresh_rating` | triggers, definer | Copy the author's name, pin identity, keep the course rating current |
+| `after_question`, `after_reply`, `after_announcement` | after triggers, definer | Notify the instructor, the asker, or every enrolled learner |
+| `in_course(uuid)` | `stable security definer` | Enrolled, owner or admin |
 | `submit_quiz_attempt(lesson_id, answers jsonb)` | RPC, security definer | Check enrollment and attempts left, grade against `quiz_keys`, insert attempt, upsert progress, return score and per-question result — one transaction |
 | `reorder_curriculum(course_id, payload jsonb)` | RPC, security invoker | Rewrite module/lesson positions atomically (deferred unique constraints) |
 | `course_analytics(course_id)` | RPC, security invoker | Enrollment series, completion rate, per-lesson drop-off, score histogram |
@@ -146,7 +157,7 @@ erDiagram
 
 ## 5. Access control
 
-Migrations, in order: `…0100` core schema, `…0200` RLS and guards, `…0300` triggers and RPCs, `…0400` storage, `…0500` Studio/admin RPCs, `…0600` ZIP MIME type, `…0700` policy fixes. Each is covered by `supabase/tests/*.test.sql` (550 pgTAP tests: allowed and denied case for every rule).
+Migrations, in order: `…0100` core schema, `…0200` RLS and guards, `…0300` triggers and RPCs, `…0400` storage, `…0500` Studio/admin RPCs, `…0600` ZIP MIME type, `…0700` policy fixes. Each is covered by `supabase/tests/*.test.sql` (812 pgTAP tests: allowed and denied case for every rule); `20261223000100`–`000300` add coding exercises and the student features.
 
 ### 5.1 Session
 `@supabase/ssr` keeps the session in cookies. `src/proxy.ts` (Next 16 renamed `middleware.ts` to `proxy.ts`) refreshes it on each request and redirects signed-out users away from `/onboarding`, `/dashboard`, `/learn`, `/certificates`, `/notifications`, `/settings`, `/studio`, `/admin`. Layouts for `/studio` and `/admin` check role and render a no-permission page otherwise.
@@ -170,6 +181,13 @@ RLS is enabled on every table. ✓ = allowed, with the condition shown. Every ce
 | submissions | — | insert own; update own while `submitted` | select; update grade fields | all |
 | certificates | via `verify_certificate` only | select own | select | select |
 | notifications | — | select/update own | — | — |
+| code_exercises | select if `is_preview` | select if enrolled | all on own | all |
+| code_drafts | — | own, enrolled | select | select |
+| saved_courses, bookmarks | — | own | — | — |
+| questions, replies | — | select/insert if enrolled; resolve or delete own | select, reply, resolve, delete | all |
+| announcements | — | select if enrolled | insert, delete | all |
+| reviews | select with the course | insert/update own if enrolled, delete own | select | delete |
+| enrollments (leave) | — | delete own until complete | — | all |
 | audit_log | — | — | — | select |
 
 All write policies also require `is_active()` (not suspended), with one deliberate exception: a suspended user can still mark their own notifications read or delete them, which affects nobody else. Progress rows can only be created by enrolled learners (a free preview does not start progress). These rules were tightened in migration `…0700` after the pgTAP suite found gaps.
@@ -229,6 +247,12 @@ Catalog and admin tables: offset with `.range()` and `count: 'exact'` (24 / 50 p
 
 ### 6.4 Progress saving
 The player calls `saveProgress` at most every 10 s while playing, on pause, and on `visibilitychange` to hidden (via `navigator.sendBeacon` fallback route if the action cannot run). Writes are idempotent upserts; position never moves a completed lesson back to in-progress.
+
+### 6.5 Running learner code
+`src/features/code/runner.ts` starts a worker from `public/runner/`: `js-worker.js`, or `python-worker.js` with a self-hosted Pyodide (copied from `node_modules` by `scripts/copy-pyodide.mjs` before `dev` and `build`; git-ignored). Both use `harness.js`, which converts lists and trees, compares results and captures printed output; `prelude.py` is its Python counterpart. The page terminates the worker on timeout, the only way to stop an endless loop. `next.config.ts` gives `/runner/*` its own CSP, so the relaxed script rules never apply to pages. `pnpm check:exercises` runs every seeded solution through the same harness in both languages.
+
+### 6.6 Animations
+`scripts/animations/scenes.ts` computes each scene by running the algorithm it shows; `record.mts` draws and records it in Chrome (`pnpm videos:dsa`). Captions are part of the picture and also form the transcript in the lesson text.
 
 ## 7. Environment
 

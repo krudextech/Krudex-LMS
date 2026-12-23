@@ -327,7 +327,7 @@ test("notes empty state is compact", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page, LEARNER);
   await page.goto(lessonUrl(ARTICLE_B.course, ARTICLE_B.title));
-  const panel = page.getByRole("complementary", { name: "Notes and resources" });
+  const panel = page.getByRole("complementary", { name: "Notes and questions" });
   const empty = panel.getByRole("heading", { name: "No notes yet" }).locator("xpath=ancestor::div[contains(@class,'border-dashed')][1]");
   await expect(empty).toBeVisible();
   expect((await empty.boundingBox())!.height).toBeLessThanOrEqual(160);

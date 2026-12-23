@@ -2,7 +2,9 @@
 
 import type { ReactNode, RefObject } from "react";
 import type { PlayerData } from "../queries";
+import { CodeLesson } from "@/features/code/components/code-lesson";
 import { AssignmentLesson } from "./assignment-lesson";
+import { DueNote } from "@/features/planner/components/due-note";
 import { CompleteBar } from "./complete-bar";
 import { LockedPanel } from "./locked-panel";
 import { QuizLesson } from "./quiz-lesson";
@@ -69,10 +71,17 @@ export function LessonBody({ data, body, suspended, canTrack, done, videoRef, ne
           )}
         </div>
       );
+    case "code":
+      return data.code ? (
+        <CodeLesson lessonId={lesson.id} data={data.code} statement={body} canTrack={canTrack} done={done} nextHref={nextHref} onResult={onResult} />
+      ) : (
+        <p className="text-sm text-muted">This exercise isn&apos;t ready yet. Check back later.</p>
+      );
     case "assignment":
       return (
         <div className="flex flex-col gap-8">
           {body}
+          {data.dueDay && <DueNote dueDay={data.dueDay} submittedAt={data.submission?.submittedAt ?? null} />}
           <AssignmentLesson courseId={course.id} lessonId={lesson.id} submission={data.submission} canTrack={canTrack} onResult={onResult} />
         </div>
       );

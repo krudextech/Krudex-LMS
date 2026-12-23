@@ -16,9 +16,9 @@ Sections 1 to 3 describe the project and must stay true. Update them when you le
 
 ## 1. What this is and how it's built
 
-**What it is:** Krudex, a public learning management system. Visitors browse a course catalog; learners enroll for free and take courses (video, articles, quizzes, assignments) to earn verifiable certificates; approved instructors build and publish courses; admins moderate users and content. Scope: `docs/PRD.md`. Technical design: `docs/TRD.md`. Phased build plan and design system: `PLAN.md`.
+**What it is:** Krudex, a public learning management system. Visitors browse a course catalog; learners enroll for free and take courses (video, articles, quizzes, coding exercises, assignments) to earn verifiable certificates; approved instructors build and publish courses; admins moderate users and content. Scope: `docs/PRD.md`. Technical design: `docs/TRD.md`. Phased build plan and design system: `PLAN.md`.
 
-**Current state (2026-11-28):** Phases 1–6 of `PLAN.md` built and verified (see `PLAN.md` §F for the requirement-by-requirement status and known issues). Git repo on `main`, nothing committed yet.
+**Current state (2026-12-23):** Phases 1–6 of `PLAN.md` built (see `PLAN.md` §F for status and known issues). Branch `feat/student-experience` adds coding exercises, the DSA course and the student features P-27 to P-32 (`PLAN.md` §G).
 
 **Stack (versions read from node_modules):** Next.js 16.4.6 (App Router, `cacheComponents: true`, Turbopack), React 19.3.0, TypeScript 5.9.3 (strict), Tailwind CSS 4.3.3, radix-ui 1.8.1, lucide-react, zod 4.6.7, @supabase/supabase-js 2.119.2, @supabase/ssr 0.12.7, Supabase CLI 3.4.0 (devDependency; local Postgres 17 in Docker). pnpm 12.15.0.
 
@@ -29,7 +29,10 @@ Sections 1 to 3 describe the project and must stay true. Update them when you le
 - Design: `src/styles/tokens.css` defines every color/type/space/radius/shadow/motion value; `src/app/globals.css` maps them to Tailwind utilities (`bg-surface`, `text-muted`, `rounded-card`…). Use only those.
 - Motion: keyframes and `krx-*` classes in `src/styles/motion.css` (every one has a reduced-motion rule there); JS-side easing constants in `src/lib/motion.ts`. Public pages are dark by default via the `[data-public-dark]` marker and `:has()` in `tokens.css`.
 - UI: primitives in `src/components/ui/` (import from `@/components/ui`), app shells in `src/components/shell/`, SVG art (illustrations, badges, `CourseCover`, `CertificateBorder`) in `src/components/art/`.
-- Data: `supabase/migrations/` holds schema (`…0100`), RLS + guards (`…0200`), triggers + RPCs (`…0300`), storage (`…0400`), Studio/admin RPCs (`…0500`), later fixes (`…0600`–`…0800`); `supabase/tests/` has the pgTAP suite (allowed and denied case for every rule). Authorization is enforced in the database; read `docs/TRD.md` §4–5 before touching it. `src/lib/database.types.ts` is generated — never edit by hand.
+- Data: `supabase/migrations/` holds schema (`…0100`), RLS + guards (`…0200`), triggers + RPCs (`…0300`), storage (`…0400`), Studio/admin RPCs (`…0500`), later fixes (`20261128…`–`20261204…`), coding exercises and student features (`20261223…`); `supabase/tests/` has the pgTAP suite (allowed and denied case for every rule). Authorization is enforced in the database; read `docs/TRD.md` §4–5 before touching it. `src/lib/database.types.ts` is generated — never edit by hand.
+- Coding exercises: `src/features/code/` (editor, runner, lesson UI); learner code runs only in browser workers from `public/runner/` (JavaScript, and Python through self-hosted Pyodide). See `docs/TRD.md` §6.5.
+- Student features: `src/features/{community,my-learning,planner}/` (questions, reviews; saved, bookmarks, grades, notes; calendar and due dates).
+- DSA course: content in `scripts/courses/dsa/`, animations in `scripts/animations/` (recorded to `scripts/sample-media/dsa-*.mp4`). After editing an exercise run `pnpm check:exercises`; after editing a scene run `pnpm videos:dsa <name>`.
 - Demo data: `scripts/seed-data.ts` (content) loaded by `scripts/seed.ts` through the service-role key; it refuses non-local URLs and uploads the videos in `scripts/sample-media/` (made by `scripts/make-sample-videos.mjs`).
 - Tests: unit tests next to the code (`*.test.ts`, Vitest), `supabase/tests/*.test.sql` (pgTAP), `e2e/` (Playwright: `audit.spec.ts` a11y/overflow audit of every route, `journeys/*` full role flows, `smoke.spec.ts` also on a phone viewport).
 - Dev-only pages (404 in production): `/dev/kitchen-sink`, `/dev/art`, `/dev/shells/{marketing,app,studio,admin}`.
@@ -76,6 +79,7 @@ Memory is for durable facts that would change how a future session behaves: a us
 | `src/components/` | `ui/` primitives, `shell/` app shells, `art/` SVG illustrations and generators. |
 | `src/lib/` | `cn.ts`, `theme.ts`, generated `database.types.ts`. |
 | `src/styles/tokens.css` | The design tokens (single source). |
+| `public/runner/` | Workers that run learner code. `pyodide/` inside it is generated and git-ignored. |
 | `supabase/` | `config.jsonc` (ports 34320–34329), `migrations/`. |
 | `scripts/` | `seed.ts` + `seed-data.ts` (demo data), `check-contrast.ts` (WCAG check of tokens). |
 | `.env.example` | Env var template; real values go in git-ignored `.env.local`. |
@@ -98,6 +102,8 @@ Keep this table to top-level folders and key root files. Keep it to top-level fo
 | Lint | `pnpm lint` |
 | Contrast check of design tokens | `pnpm check:contrast` |
 | Unit tests (all / one file) | `pnpm test` / `pnpm exec vitest run src/lib/format.test.ts` |
+| Check every coding exercise's solution in both languages | `pnpm check:exercises` |
+| Re-record the DSA animations (real time, about 4 minutes; all or by name) | `pnpm videos:dsa` / `pnpm videos:dsa stack` |
 | Database security tests (pgTAP) | `pnpm test:db` (runs `supabase/tests/*.test.sql` against the local stack) |
 | End-to-end (all / one file) | `pnpm test:e2e` / `pnpm exec playwright test e2e/journeys/grading.spec.ts --project=desktop` — uses installed Chrome, reseeds demo data first, reuses the dev server on :3100 |
 | Apply a new migration without wiping data | `pnpm exec supabase migration up` |

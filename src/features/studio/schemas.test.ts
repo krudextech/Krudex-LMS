@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { courseSettingsSchema, gradeSchema, quizSchema, slugify } from "./schemas";
+import { courseSettingsSchema, formatTests, gradeSchema, parseTests, quizSchema, slugify } from "./schemas";
 
 const UUID_A = "123e4567-e89b-42d3-a456-426614174000";
 const UUID_B = "223e4567-e89b-42d3-a456-426614174001";
@@ -165,5 +165,34 @@ describe("gradeSchema", () => {
   it("requires feedback, ignoring whitespace", () => {
     expect(gradeSchema.safeParse({ ...valid, feedback: "" }).success).toBe(false);
     expect(gradeSchema.safeParse({ ...valid, feedback: "   " }).success).toBe(false);
+  });
+});
+
+describe("parseTests", () => {
+  it("reads one test per line and skips blank lines", () => {
+    expect(parseTests('[[2, 7], 9] => [0, 1]\n\n  ["a => b"] => null  ')).toEqual({
+      ok: true,
+      tests: [
+        { args: [[2, 7], 9], expected: [0, 1] },
+        { args: ["a => b"], expected: null },
+      ],
+    });
+  });
+
+  it("round-trips through formatTests", () => {
+    const tests = [{ args: [[1, null], "x"], expected: { a: true } }];
+    expect(parseTests(formatTests(tests))).toEqual({ ok: true, tests });
+  });
+
+  it.each([
+    ["[1] 2", "Line 1: put => between"],
+    ["[1] => 1\n5 => 5", "Line 2: wrap the arguments in [ ]"],
+    ["['a'] => 1", "Line 1: this isn't valid JSON"],
+    ["  \n", "Add at least one test"],
+    [Array(51).fill("[1] => 1").join("\n"), "Use at most 50 tests"],
+  ])("explains what is wrong with %j", (text, message) => {
+    const result = parseTests(text);
+    expect(result.ok).toBe(false);
+    expect(!result.ok && result.error).toContain(message);
   });
 });

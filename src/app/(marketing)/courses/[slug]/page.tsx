@@ -7,6 +7,8 @@ import { CourseThumb } from "@/components/course-thumb";
 import { Avatar, Badge, Card, CountUp } from "@/components/ui";
 import { EnrollPanel, EnrollPanelSkeleton } from "@/features/catalog/components/enroll-panel";
 import { Syllabus } from "@/features/catalog/components/syllabus";
+import { Rating } from "@/features/community/components/rating";
+import { ReviewsSection, ReviewsSkeleton } from "@/features/community/components/reviews-section";
 import { getCourseDetail } from "@/features/catalog/queries";
 import { getCurrentUser, isAdmin } from "@/lib/auth";
 import { formatDuration, LEVEL_LABEL } from "@/lib/format";
@@ -76,6 +78,11 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
                   <CountUp value={course.enrollment_count} /> {course.enrollment_count === 1 ? "learner" : "learners"}
                 </span>
               </li>
+              {course.rating_count > 0 && (
+                <li>
+                  <Rating average={course.rating_avg} count={course.rating_count} />
+                </li>
+              )}
             </ul>
             <p className="text-sm text-muted">
               Taught by <span className="font-medium text-text">{instructor.full_name}</span>
@@ -120,6 +127,15 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
             ) : (
               <p className="text-muted">The syllabus for this course hasn&rsquo;t been published yet.</p>
             )}
+          </section>
+
+          <section aria-labelledby="reviews-heading" className="flex flex-col gap-3">
+            <h2 id="reviews-heading" className="text-2xl">
+              Reviews
+            </h2>
+            <Suspense fallback={<ReviewsSkeleton />}>
+              <ReviewsSection course={course} />
+            </Suspense>
           </section>
 
           <section aria-labelledby="instructor-heading" className="flex flex-col gap-3">

@@ -8,13 +8,13 @@ import { PAGE_SIZE, certificateCode, type CatalogFilters } from "./schemas";
 
 type CardRow = Database["public"]["Views"]["course_cards"]["Row"];
 
-const CARD_COLUMNS =
-  "id, slug, title, subtitle, level, cover_path, cover_seed, category_slug, category_name, instructor_name, lesson_count, duration_sec, enrollment_count";
+export const CARD_COLUMNS =
+  "id, slug, title, subtitle, level, cover_path, cover_seed, category_slug, category_name, instructor_name, lesson_count, duration_sec, enrollment_count, rating_avg, rating_count";
 
 export type CourseCardData = Pick<
   CardRow,
   | "id" | "slug" | "title" | "subtitle" | "level" | "cover_path" | "cover_seed" | "category_slug" | "category_name"
-  | "instructor_name" | "lesson_count" | "duration_sec" | "enrollment_count"
+  | "instructor_name" | "lesson_count" | "duration_sec" | "enrollment_count" | "rating_avg" | "rating_count"
 >;
 
 export async function getCategories() {
@@ -64,6 +64,20 @@ export async function getPopularCourses(limit = 3): Promise<CourseCardData[]> {
   return data;
 }
 
+/** The published course with the most coding exercises, or null when none has any. */
+export async function getCodingCourse() {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("lessons").select("course_id, courses!inner(slug, title, status)").eq("kind", "code").eq("courses.status", "published");
+  if (error) throw new Error(`Could not load the coding course: ${error.message}`);
+  const byCourse = new Map<string, { slug: string; title: string; exercises: number }>();
+  for (const { course_id, courses } of data) {
+    const seen = byCourse.get(course_id) ?? { slug: courses.slug, title: courses.title, exercises: 0 };
+    seen.exercises++;
+    byCourse.set(course_id, seen);
+  }
+  return [...byCourse.values()].sort((a, b) => b.exercises - a.exercises)[0] ?? null;
+}
+
 export type CatalogPage = { courses: CourseCardData[]; total: number; pageCount: number; outOfRange: boolean };
 
 export async function searchCourses(f: CatalogFilters): Promise<CatalogPage> {
@@ -80,7 +94,9 @@ export async function searchCourses(f: CatalogFilters): Promise<CatalogPage> {
   query =
     f.sort === "popular"
       ? query.order("enrollment_count", { ascending: false }).order("published_at", { ascending: false })
-      : query.order("published_at", { ascending: false });
+      : f.sort === "rating"
+        ? query.order("rating_avg", { ascending: false, nullsFirst: false }).order("rating_count", { ascending: false })
+        : query.order("published_at", { ascending: false });
   const from = (f.page - 1) * PAGE_SIZE;
   const { data, count, error } = await query.range(from, from + PAGE_SIZE - 1);
 
@@ -97,7 +113,7 @@ export const getCourseDetail = cache(async (slug: string) => {
   const { data, error } = await supabase
     .from("courses")
     .select(
-      `id, slug, title, subtitle, summary, outcomes, level, status, cover_path, cover_seed, instructor_id, enrollment_count,
+      `id, slug, title, subtitle, summary, outcomes, level, status, cover_path, cover_seed, instructor_id, enrollment_count, rating_avg, rating_count,
        categories(name, slug),
        instructor:profiles!courses_instructor_id_fkey(full_name, bio, avatar_path),
        modules(id, title, position, lessons(id, title, kind, duration_sec, is_preview, position))`,

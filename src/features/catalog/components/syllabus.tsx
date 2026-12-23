@@ -1,4 +1,4 @@
-import { ChevronDown, CircleHelp, CirclePlay, ClipboardList, FileText, Lock, type LucideIcon } from "lucide-react";
+import { ChevronDown, CircleHelp, CirclePlay, ClipboardList, CodeXml, FileText, Lock, type LucideIcon } from "lucide-react";
 import { formatDuration, roundPartsToMinutes } from "@/lib/format";
 import type { CourseDetail } from "../queries";
 import { PreviewLessonButton } from "./preview-lesson";
@@ -7,6 +7,7 @@ const KIND: Record<CourseDetail["modules"][number]["lessons"][number]["kind"], {
   video: { icon: CirclePlay, label: "Video" },
   article: { icon: FileText, label: "Reading" },
   quiz: { icon: CircleHelp, label: "Quiz" },
+  code: { icon: CodeXml, label: "Coding exercise" },
   assignment: { icon: ClipboardList, label: "Assignment" },
 };
 

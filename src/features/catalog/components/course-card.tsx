@@ -3,6 +3,7 @@ import { Badge, Skeleton } from "@/components/ui";
 import { CourseThumb } from "@/components/course-thumb";
 import { cn } from "@/lib/cn";
 import { formatDuration, LEVEL_LABEL } from "@/lib/format";
+import { Rating } from "@/features/community/components/rating";
 import type { CourseCardData } from "../queries";
 import { TiltCard } from "./tilt-card";
 
@@ -29,6 +30,7 @@ export function CourseCard({ course, tilt = false }: { course: CourseCardData; t
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
           {course.category_name && <Badge variant="accent">{course.category_name}</Badge>}
           <span>{LEVEL_LABEL[course.level]}</span>
+          <Rating average={course.rating_avg} count={course.rating_count} className="ml-auto" />
         </div>
         <h3 className="line-clamp-2 text-lg">
           <Link

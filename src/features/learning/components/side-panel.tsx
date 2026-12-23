@@ -18,18 +18,23 @@ import {
   Textarea,
   useToast,
 } from "@/components/ui";
+import { QuestionsPanel } from "@/features/community/components/questions";
 import { getMediaUrl } from "@/features/media/actions";
 import { formatBytes } from "@/lib/storage";
 import { formatRelative, formatTimestamp } from "@/lib/format";
 import type { PlayerData } from "../queries";
 import { isPendingNote, type NotesApi } from "./use-notes";
 
-export type SideTab = "notes" | "resources";
+export type SideTab = "notes" | "questions" | "resources";
 
 type SidePanelProps = {
   tab: SideTab;
   onTab: (tab: SideTab) => void;
+  lessonId: string;
   canNote: boolean;
+  /** Enrolled learners, the instructor and admins; a free preview is not enough. */
+  canDiscuss: boolean;
+  canPost: boolean;
   notes: NotesApi;
   /** Video notes carry a timestamp that seeks the player; false for embeds and non-video lessons. */
   seekable: boolean;
@@ -40,17 +45,23 @@ type SidePanelProps = {
   focusSignal: number;
 };
 
-export function SidePanel({ tab, onTab, canNote, resources, ...notesProps }: SidePanelProps) {
-  const active = canNote ? tab : "resources";
+export function SidePanel({ tab, onTab, lessonId, canNote, canDiscuss, canPost, resources, ...notesProps }: SidePanelProps) {
+  const active = tab === "notes" && !canNote ? (canDiscuss ? "questions" : "resources") : tab === "questions" && !canDiscuss ? "resources" : tab;
   return (
     <Tabs value={active} onValueChange={(v) => onTab(v as SideTab)} className="flex min-h-0 flex-1 flex-col">
-      <TabsList aria-label="Notes and resources">
+      <TabsList aria-label="Lesson tools" className="gap-4">
         {canNote && <TabsTrigger value="notes">Notes</TabsTrigger>}
+        {canDiscuss && <TabsTrigger value="questions">Questions</TabsTrigger>}
         <TabsTrigger value="resources">Resources{resources.length > 0 ? ` (${resources.length})` : ""}</TabsTrigger>
       </TabsList>
       {canNote && (
         <TabsContent value="notes" className="flex min-h-0 flex-1 flex-col">
           <NotesTab {...notesProps} />
+        </TabsContent>
+      )}
+      {canDiscuss && (
+        <TabsContent value="questions" className="min-h-0 flex-1 overflow-y-auto">
+          <QuestionsPanel lessonId={lessonId} canPost={canPost} />
         </TabsContent>
       )}
       <TabsContent value="resources" className="min-h-0 flex-1 overflow-y-auto">

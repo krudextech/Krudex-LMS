@@ -30,7 +30,6 @@ export function CourseActions({ id, slug, title, status }: CourseActionsProps) {
       </Button>
       {status === "in_review" && (
         <Button
-          variant="secondary"
           size="sm"
           loading={pending}
           onClick={() => run(() => reviewCourse({ courseId: id, decision: "publish" }), { success: "Course published", successDescription: title })}

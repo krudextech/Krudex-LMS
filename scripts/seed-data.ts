@@ -1,3 +1,5 @@
+import { dsaCourse } from "./courses/dsa";
+
 export type Role = "learner" | "instructor" | "admin";
 export type Level = "beginner" | "intermediate" | "advanced";
 export type CourseStatus = "draft" | "in_review" | "published" | "archived";
@@ -27,7 +29,7 @@ export type SeedQuestion = {
 export type SeedLesson = {
   key: string;            // unique across ALL courses, e.g. "sql-joins-quiz"
   title: string;
-  kind: "video" | "article" | "quiz" | "assignment";
+  kind: "video" | "article" | "quiz" | "assignment" | "code";
   durationSec: number;    // realistic: video 240–900, article 300–1200 (reading time), quiz 300–600, assignment 1800–3600
   isPreview?: boolean;
   bodyMd?: string;        // article: 300–700 words of real teaching Markdown (headings, lists, a code block where relevant); assignment: the brief (what to make, how it will be graded, 150–300 words); video: 2–4 sentence summary shown under the player
@@ -36,6 +38,21 @@ export type SeedLesson = {
   passScore?: number;     // quiz only
   maxAttempts?: number;   // quiz only; 0 = unlimited
   questions?: SeedQuestion[]; // quiz only, 5–8 questions
+  code?: SeedCode;        // code only
+  dueAfterDays?: number;  // suggested due date, counted from enrollment
+};
+
+export type SeedCode = {
+  entry: string;          // function name the tests call, the same in both languages
+  argTypes: ("json" | "list" | "tree")[];
+  returnType: "json" | "list" | "tree";
+  compare: "exact" | "unordered" | "unordered_deep";
+  starter: { javascript: string; python: string };
+  solution: { javascript: string; python: string };
+  tests: { args: unknown[]; expected: unknown }[]; // the first three are shown to the learner as examples
+  hints: string[];
+  leetcode?: { number: number; title: string; slug: string; difficulty: "Easy" | "Medium" | "Hard" };
+  videoLesson?: string;   // key of the lesson whose animation is shown next to the editor
 };
 
 export type SeedModule = { title: string; lessons: SeedLesson[] };
@@ -52,6 +69,9 @@ export type SeedCourse = {
 export type SeedEnrollment = { user: string; course: string; completedLessons: number | "all"; lastPositionSec?: number }; // completes the first N lessons in curriculum order
 export type SeedSubmission = { user: string; lesson: string; bodyText: string; grade?: number; feedback?: string };
 export type SeedNote = { user: string; lesson: string; body: string; positionSec?: number };
+export type SeedReview = { user: string; course: string; rating: number; body: string };
+export type SeedThread = { user: string; lesson: string; title: string; body: string; resolved?: boolean; replies: { user: string; body: string }[] };
+export type SeedAnnouncement = { course: string; title: string; body: string };
 export type SeedApplication = { user: string; headline: string; expertise: string; sampleUrl?: string };
 
 // Demo lesson videos generated locally by scripts/make-sample-videos.mjs (files in scripts/sample-media/).
@@ -211,6 +231,7 @@ export const categories: SeedCategory[] = [
   { slug: "product", name: "Product", glyph: "layout-dashboard", position: 4 },
   { slug: "writing", name: "Writing", glyph: "pen-line", position: 5 },
   { slug: "business", name: "Business", glyph: "briefcase", position: 6 },
+  { slug: "computer-science", name: "Computer Science", glyph: "binary", position: 7 },
 ];
 
 // ---------------------------------------------------------------- course: SQL for Product Analysts
@@ -732,6 +753,7 @@ Rewrite the anti-join from the joins lesson so the list of January signups is a 
           key: "sql-capstone",
           title: "Capstone: did January signups activate?",
           kind: "assignment",
+          dueAfterDays: 45,
           durationSec: 3000,
           bodyMd: `Your product manager asks: **"Of the people who signed up in January 2026, what share created their first note within seven days of signing up, and does it differ by plan?"**
 
@@ -2686,6 +2708,7 @@ If users in the two variants affect each other, as in a marketplace, a shared wo
           key: "exp-brief",
           title: "Assignment: write the experiment brief",
           kind: "assignment",
+          dueAfterDays: 30,
           durationSec: 3300,
           bodyMd: `A meal-kit company, **Larder**, has a seven-step checkout. The product team believes that removing the optional "add a recipe card" step will increase completed orders. About 6,000 customers reach checkout each day, and 38% of them currently complete an order.
 
@@ -3332,6 +3355,7 @@ export const courses: SeedCourse[] = [
   advSqlCourse,
   freelanceCourse,
   jsCourse,
+  dsaCourse,
 ];
 
 // ---------------------------------------------------------------- enrollments
@@ -3379,6 +3403,58 @@ export const enrollments: SeedEnrollment[] = [
   // Modern JavaScript Essentials (archived, 4 lessons)
   { user: "kenji", course: "js", completedLessons: "all" },
   { user: "sofia", course: "js", completedLessons: 2 },
+
+  // DSA from Scratch to Guardian (kept last: the enrollment's index sets its date and quiz scores)
+  { user: "lars", course: "dsa", completedLessons: 31 },
+  { user: "kenji", course: "dsa", completedLessons: 18 },
+  { user: "amara", course: "dsa", completedLessons: 3 },
+  { user: "arjun", course: "dsa", completedLessons: 7 },
+  { user: "alexandra", course: "dsa", completedLessons: 1 },
+];
+
+export const reviews: SeedReview[] = [
+  { user: "amara", course: "sql", rating: 5, body: "The funnel module changed how I work. I replaced three spreadsheets with one query in the first week." },
+  { user: "kenji", course: "sql", rating: 5, body: "Clear, and every example uses data you would really have. The window functions lesson is the best I've read." },
+  { user: "fatima", course: "sql", rating: 4, body: "Moves quickly after the joins. I had to watch that part twice, but the quizzes showed me what I'd missed." },
+  { user: "lars", course: "ts", rating: 5, body: "Finally understood narrowing instead of adding casts until it compiled." },
+  { user: "arjun", course: "ts", rating: 4, body: "Good pace for someone who doesn't write code every day." },
+  { user: "fatima", course: "a11y", rating: 5, body: "I tested our form with a keyboard after the second module and found four problems before lunch." },
+  { user: "minh", course: "a11y", rating: 4, body: "" },
+  { user: "chiara", course: "docs", rating: 5, body: "Short, practical, and the assignment feedback was specific." },
+  { user: "tendai", course: "docs", rating: 4, body: "I use the checklist from the last module every week now." },
+  { user: "arjun", course: "exp", rating: 4, body: "I can now ask useful questions about sample size. More examples from small companies would help." },
+  { user: "lars", course: "dsa", rating: 5, body: "Watching the pointers move and then writing the same thing yourself works. I solved my first Medium in week three." },
+  { user: "kenji", course: "dsa", rating: 5, body: "Being able to run code next to the animation is what makes it stick." },
+];
+
+export const questions: SeedThread[] = [
+  {
+    user: "kenji",
+    lesson: "dsa-two-sum",
+    title: "Why store the number after checking, not before?",
+    body: "If I put the number in the map first, one of the tests fails. I don't see why the order matters.",
+    resolved: true,
+    replies: [
+      { user: "elena", body: "Because the number would then find itself. With [3, 2, 4] and target 6, the first 3 needs another 3. If you have already stored it, you get position 0 twice. Check first, then store." },
+      { user: "kenji", body: "That's the test that failed. Thanks, it makes sense now." },
+    ],
+  },
+  {
+    user: "arjun",
+    lesson: "dsa-two-sum",
+    title: "Is the map version always faster?",
+    body: "For five numbers both feel instant. When does it start to matter?",
+    replies: [{ user: "lars", body: "Try 100,000 numbers. The nested loops take seconds and the map still feels instant. The animation in module 1 shows the same thing." }],
+  },
+];
+
+export const announcements: SeedAnnouncement[] = [
+  {
+    course: "dsa",
+    title: "How to get the most out of the exercises",
+    body: "Watch the animation, close it, and try the exercise for ten minutes before you open a hint.\n\nWhen all tests pass, follow the link and submit the matching problem on LeetCode too. The habit matters more than the speed.",
+  },
+  { course: "sql", title: "Assignment feedback is back within three days", body: "I grade on Mondays and Thursdays. If your query runs but the numbers look odd, say so in your submission. That's a skill too." },
 ];
 
 // ---------------------------------------------------------------- submissions

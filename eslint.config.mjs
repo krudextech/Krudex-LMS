@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored Python runtime, copied from node_modules.
+    "public/runner/pyodide/**",
   ]),
 ]);
 

@@ -8,6 +8,7 @@ import { cn } from "@/lib/cn";
 const variants = {
   top: "inline-flex items-center rounded-control px-3 py-2 text-sm font-medium text-muted hover:text-text",
   side: "flex items-center gap-3 rounded-control px-3 py-2 text-sm font-medium text-muted hover:bg-surface-2 hover:text-text",
+  tab: "flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-muted",
 } as const;
 
 type NavLinkProps = Omit<ComponentProps<typeof Link>, "href"> & {
@@ -15,6 +16,8 @@ type NavLinkProps = Omit<ComponentProps<typeof Link>, "href"> & {
   variant: keyof typeof variants;
   /** Match the exact path only, for links such as `/studio` whose children have their own entries. */
   end?: boolean;
+  /** Other route prefixes that belong to this entry. */
+  also?: string[];
 };
 
 /**
@@ -24,24 +27,24 @@ type NavLinkProps = Omit<ComponentProps<typeof Link>, "href"> & {
  */
 export function NavLink(props: NavLinkProps) {
   return (
-    <Suspense fallback={<StyledLink {...props} active={false} />}>
+    <Suspense fallback={<StyledLink {...props} end={undefined} also={undefined} active={false} />}>
       <ActiveNavLink {...props} />
     </Suspense>
   );
 }
 
-function ActiveNavLink({ href, end = false, ...props }: NavLinkProps) {
+function ActiveNavLink({ href, end = false, also = [], ...props }: NavLinkProps) {
   const pathname = usePathname();
-  const active = pathname === href || (!end && pathname.startsWith(`${href}/`));
+  const active = pathname === href || (!end && [href, ...also].some((p) => pathname === p || pathname.startsWith(`${p}/`)));
   return <StyledLink href={href} {...props} active={active} />;
 }
 
-function StyledLink({ href, variant, active, className, ...props }: Omit<NavLinkProps, "end"> & { active: boolean }) {
+function StyledLink({ href, variant, active, className, ...props }: Omit<NavLinkProps, "end" | "also"> & { active: boolean; end?: undefined; also?: undefined }) {
   return (
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={cn(variants[variant], "aria-[current=page]:bg-accent-soft aria-[current=page]:text-accent", className)}
+      className={cn(variants[variant], variant !== "tab" && "aria-[current=page]:bg-accent-soft", "aria-[current=page]:text-accent", className)}
       {...props}
     />
   );

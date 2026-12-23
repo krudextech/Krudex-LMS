@@ -22,10 +22,10 @@ A suspended user can sign in and read but cannot write anything.
 ## 3. Scope
 
 ### In v1
-Catalog and search · course pages with preview · email/password and magic-link auth · onboarding · learner dashboard · course player (video, article, resources, notes, progress, resume) · quizzes · assignments · completion, certificates and public verification · derived badges · apply to teach · instructor studio (course builder, media upload, quiz builder, review submission, grading, roster, analytics) · admin (users, moderation, applications, reports, audit log) · in-app notifications · profile and theme settings · light and dark themes.
+Catalog and search · course pages with preview · email/password and magic-link auth · onboarding · learner dashboard · course player (video, article, resources, notes, progress, resume) · quizzes · assignments · completion, certificates and public verification · derived badges · apply to teach · instructor studio (course builder, media upload, quiz builder, review submission, grading, roster, analytics) · admin (users, moderation, applications, reports, audit log) · in-app notifications · coding exercises that run in the browser (JavaScript, Python) with animations · lesson questions and answers · course announcements · grades, notes search, bookmarks and saved courses · calendar with due dates and finish dates · course ratings and reviews · profile and theme settings · light and dark themes.
 
 ### Not in v1
-Payments or paid courses · ratings and reviews · forums or comments · live classes · cohorts and due dates · multiple organisations · translations · SCORM/xAPI · email notifications (only auth emails) · WYSIWYG editor (Markdown with preview instead) · video transcoding / adaptive streaming · social login.
+Payments or paid courses · general forums (questions belong to a lesson) · live classes · cohorts · multiple organisations · translations · SCORM/xAPI · email notifications (only auth emails) · WYSIWYG editor (Markdown with preview instead) · video transcoding / adaptive streaming · social login.
 
 ## 4. Decisions on gaps
 
@@ -33,10 +33,14 @@ Payments or paid courses · ratings and reviews · forums or comments · live cl
 |---|---|---|
 | D1 | How does someone become an instructor? | Apply on `/teach`; an admin approves or declines with a note |
 | D2 | How are courses moderated? | Draft → submitted for review → admin publishes or returns with a note. Edits to an already published course go live without re-review |
-| D3 | When is a course complete? | Every lesson is complete: video watched ≥ 90% or marked done; article marked done; quiz passed; assignment submitted (grading does not block the certificate) |
+| D3 | When is a course complete? | Every lesson is complete: video watched ≥ 90% or marked done; article marked done; quiz passed; assignment submitted (grading does not block the certificate); coding exercise passes all its tests |
 | D4 | Where do videos live? | Uploaded MP4/WebM in private storage played through short-lived signed links, or a YouTube/Vimeo link |
 | D5 | What is a certificate? | A printable page (save as PDF from the browser) with a public verification link and QR code |
 | D6 | Badges | Computed from activity, not stored: first lesson, 7-day streak, perfect quiz, course complete |
+| D7 | Where does learner code run? | In the learner's own browser, in a worker the page can stop. Nothing runs on the server, so a pass is self-reported, like "Mark complete" on an article |
+| D8 | LeetCode content | Exercises use our own wording and tests and link to the matching LeetCode problem. LeetCode's text is copyrighted |
+| D9 | Late work | Due dates are guidance. Late work is accepted and marked late |
+| D10 | Leaving a course | Allowed until it is complete. Progress, notes and code are kept and return on re-enrolling |
 
 ## 5. Requirements and acceptance criteria
 
@@ -61,10 +65,16 @@ Each ID maps to screens, actions and tables in the traceability matrix in [PLAN.
 - **P-11 Assignments.** Brief in Markdown. Learner submits text, a file (PDF, ZIP, image, ≤ 25 MB), or both. Can edit the submission until it is graded. Sees grade and feedback once graded.
 - **P-12 Certificates.** Issued automatically when a course is complete. Page shows learner name, course, instructor, date, verification code and QR. Print/save as PDF. `/verify/[code]` is public and shows only name, course and issue date, or "No certificate with this code".
 - **P-13 Badges.** Shown on the dashboard; locked badges show how to earn them.
+- **P-27 Coding exercises.** Problem, examples, animation, hints (one at a time) and solution beside an editor. JavaScript and Python. Run shows each test's input, expected and actual result, and printed output. Endless loops are stopped. Code is saved as the learner types. Passing every test completes the lesson.
+- **P-28 Questions.** Ask on a lesson, reply, mark resolved. Visible to enrolled learners, the instructor and admins. The instructor is notified of questions, the asker of replies; `/studio/questions` lists open ones.
+- **P-29 Announcements.** The instructor posts to a course; every enrolled learner gets a notification and sees it on the course's My learning page.
+- **P-30 My learning.** All enrolled courses, grades (best quiz scores, assignment grades and feedback), searchable notes, saved courses and bookmarked lessons, leave a course.
+- **P-31 Calendar.** Assignment due dates (days after enrolling, set by the instructor), the learner's finish date per course and study days, with lessons needed per study day. The dashboard lists what is next.
+- **P-32 Reviews.** Enrolled learners rate a course 1–5 with optional text, and can edit or delete it. Reviews are public with the author's name. The catalog shows and sorts by rating.
 
 ### Teaching
 - **P-14 Apply to teach.** Form: headline, areas of expertise, optional link to past work. One pending application at a time. Applicant sees status; gets a notification on decision.
-- **P-15 Course builder.** Create a course (title, slug, subtitle, summary, outcomes, category, level, cover image or generated cover). Add, rename, delete and reorder modules and lessons by drag and drop or keyboard. Lesson kinds: video, article, quiz, assignment. Mark lessons as preview. Preview the course as a learner.
+- **P-15 Course builder.** Create a course (title, slug, subtitle, summary, outcomes, category, level, cover image or generated cover). Add, rename, delete and reorder modules and lessons by drag and drop or keyboard. Lesson kinds: video, article, quiz, assignment, coding exercise. Mark lessons as preview. Preview the course as a learner.
 - **P-16 Media upload.** Video (MP4/WebM ≤ 500 MB locally), cover images, lesson resources (PDF/ZIP/images ≤ 25 MB). Upload shows progress and can be cancelled; wrong type or size is rejected before upload with a clear message.
 - **P-17 Quiz builder.** Add, edit, reorder and delete questions and options; mark correct answers; add an explanation; set pass mark and max attempts.
 - **P-18 Submit for review.** Allowed only when the course has at least one module, every lesson has content, and a cover is set; the checklist shows what is missing. Returned courses show the admin's note.

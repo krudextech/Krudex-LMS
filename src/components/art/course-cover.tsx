@@ -18,6 +18,7 @@ export const COVER_PALETTE = [
   { bg: "#1f2430", chevron: "#4a9ede" },
   { bg: "#3a2414", chevron: "#e8a25b" },
   { bg: "#14301d", chevron: "#5bc783" },
+  { bg: "#3d1a22", chevron: "#ee8073" },
 ] as const;
 
 const WHITE = "#ffffff";
@@ -28,7 +29,7 @@ const CATEGORY_SIZE = 18;
 /** 18 title characters at 40 units reach about x=430. */
 const TITLE_CLEAR_X = 450;
 
-/** Hues for the six seeded categories (lower-cased names), so they never collide by hash luck. */
+/** Hues for the seeded categories (lower-cased names), so they never collide by hash luck. */
 export const CATEGORY_PALETTE: Readonly<Record<string, number>> = {
   data: 0,
   writing: 1,
@@ -36,6 +37,7 @@ export const CATEGORY_PALETTE: Readonly<Record<string, number>> = {
   business: 3,
   design: 4,
   product: 5,
+  "computer science": 6,
 };
 
 /** Every course in a category shares a hue; without a category the seed picks one. */

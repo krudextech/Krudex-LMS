@@ -38,6 +38,7 @@ export function CourseTabs({ courseId }: { courseId: string }) {
   const tabs: Tab[] = [
     { href: `${base}/curriculum`, label: "Curriculum", match: [`${base}/curriculum`, `${base}/lessons`] },
     { href: `${base}/settings`, label: "Settings", match: [`${base}/settings`] },
+    { href: `${base}/announcements`, label: "Announcements", match: [`${base}/announcements`] },
     { href: `${base}/students`, label: "Students", match: [`${base}/students`] },
     { href: `${base}/analytics`, label: "Analytics", match: [`${base}/analytics`] },
   ];

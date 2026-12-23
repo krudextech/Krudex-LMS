@@ -107,9 +107,9 @@ describe("CourseCover", () => {
     expect(coverPaletteIndex("Data", 1)).toBe(coverPaletteIndex(" data ", 999));
   });
 
-  it("the six seeded categories get six different hues", () => {
-    const names = ["Data", "Design", "Web Development", "Product", "Writing", "Business"];
-    expect(new Set(names.map((n) => coverPaletteIndex(n, 1))).size).toBe(6);
+  it("the seeded categories get different hues", () => {
+    const names = ["Data", "Design", "Web Development", "Product", "Writing", "Business", "Computer Science"];
+    expect(new Set(names.map((n) => coverPaletteIndex(n, 1))).size).toBe(names.length);
   });
 
   it("the hue map ignores case and spaces", () => {
