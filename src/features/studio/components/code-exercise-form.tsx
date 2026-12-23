@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { FlaskConical } from "lucide-react";
-import { Button, Field, Input, Select, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Textarea } from "@/components/ui";
+import { Button, Field, Input, Select, Tabs, TabsContent, TabsList, TabsTrigger, Textarea } from "@/components/ui";
 import { CodeRunner } from "@/features/code/runner";
 import type { CodeLanguage } from "@/features/learning/queries";
 import type { Database } from "@/lib/database.types";
@@ -37,7 +37,6 @@ type Props = {
 };
 
 function initialState(exercise: Props["exercise"]) {
-  const leetcode = exercise?.leetcode as { number: number; title: string; slug: string; difficulty: Difficulty } | null | undefined;
   return {
     entry: exercise?.entry ?? "solve",
     argTypes: (exercise?.arg_types ?? ["json"]) as ValueType[],
@@ -47,8 +46,7 @@ function initialState(exercise: Props["exercise"]) {
     solution: (exercise?.solution as Sources | undefined) ?? EMPTY_STARTER,
     tests: exercise ? formatTests(exercise.tests as CodeTestInput[]) : "",
     hints: exercise?.hints.join("\n") ?? "",
-    hasLeetcode: Boolean(leetcode),
-    leetcode: { number: String(leetcode?.number ?? ""), title: leetcode?.title ?? "", slug: leetcode?.slug ?? "", difficulty: leetcode?.difficulty ?? ("Easy" as Difficulty) },
+    difficulty: (exercise?.difficulty ?? "") as Difficulty | "",
     videoLessonId: exercise?.video_lesson_id ?? "",
   };
 }
@@ -111,8 +109,8 @@ export function CodeExerciseForm({ lessonId, exercise, videoLessons }: Props) {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const snapshot = form;
-    const { hasLeetcode, leetcode, videoLessonId, ...rest } = form;
-    const res = await run(() => saveCodeExercise({ lessonId, ...rest, leetcode: hasLeetcode ? leetcode : null, videoLessonId: videoLessonId || null }), {
+    const { difficulty, videoLessonId, ...rest } = form;
+    const res = await run(() => saveCodeExercise({ lessonId, ...rest, difficulty: difficulty || null, videoLessonId: videoLessonId || null }), {
       inline: true,
       success: "Exercise saved.",
     });
@@ -216,31 +214,14 @@ export function CodeExerciseForm({ lessonId, exercise, videoLessons }: Props) {
         </Select>
       </Field>
 
-      <div className="flex flex-col gap-4">
-        <Switch label="Link to a matching LeetCode problem" checked={form.hasLeetcode} onCheckedChange={(v) => set("hasLeetcode", v)} />
-        {form.hasLeetcode && (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Problem number">
-              <Input inputMode="numeric" value={form.leetcode.number} onChange={(e) => set("leetcode", { ...form.leetcode, number: e.target.value })} />
-            </Field>
-            <Field label="Problem title">
-              <Input value={form.leetcode.title} onChange={(e) => set("leetcode", { ...form.leetcode, title: e.target.value })} />
-            </Field>
-            <Field label="Address ending" hint="For leetcode.com/problems/two-sum, enter two-sum.">
-              <Input value={form.leetcode.slug} onChange={(e) => set("leetcode", { ...form.leetcode, slug: e.target.value })} />
-            </Field>
-            <Field label="Difficulty">
-              <Select value={form.leetcode.difficulty} onChange={(e) => set("leetcode", { ...form.leetcode, difficulty: e.target.value as Difficulty })}>
-                <option>Easy</option>
-                <option>Medium</option>
-                <option>Hard</option>
-              </Select>
-            </Field>
-            {errors.leetcode && <p role="alert" className="text-sm font-medium text-danger sm:col-span-2">{errors.leetcode[0]}</p>}
-          </div>
-        )}
-      </div>
-
+      <Field label="Difficulty" error={errors.difficulty?.[0]} className="sm:max-w-md">
+        <Select value={form.difficulty} onChange={(e) => set("difficulty", e.target.value as Difficulty | "")}>
+          <option value="">Not shown</option>
+          <option>Easy</option>
+          <option>Medium</option>
+          <option>Hard</option>
+        </Select>
+      </Field>
       <div aria-live="polite">
         {check && (
           <ul className={`flex flex-col gap-1 rounded-card border p-4 text-sm text-text ${check.ok ? "border-success bg-success-soft" : "border-danger bg-danger-soft"}`}>

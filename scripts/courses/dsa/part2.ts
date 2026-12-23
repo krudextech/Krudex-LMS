@@ -96,10 +96,10 @@ Python ships ~heapq~. In JavaScript you write one yourself, and the solutions in
 Return the \`k\`th largest number in \`nums\`. Repeats count separately: in \`[5, 5, 4]\` the 2nd largest is 5.
 
 **Limits:** up to 100,000 numbers. Sorting works; try a heap of size \`k\`.`,
-        entry: "findKthLargest",
+        entry: "kthLargest",
         params: ["nums", "k"],
         js: c`${JS_HEAP}
-function findKthLargest(nums, k) {
+function kthLargest(nums, k) {
   const heap = new MinHeap((a, b) => a < b);
   for (const n of nums) {
     heap.push(n);
@@ -110,7 +110,7 @@ function findKthLargest(nums, k) {
         py: c`
 import heapq
 
-def findKthLargest(nums, k):
+def kthLargest(nums, k):
     heap = []
     for n in nums:
         heapq.heappush(heap, n)
@@ -125,7 +125,7 @@ def findKthLargest(nums, k):
           [[[3, 8, 8, 1, 10, 2, 7], 4], 7],
         ],
         hints: ["Keep only the k best numbers seen so far.", "Which of those k would you throw out first? That is what the top of the heap should be."],
-        leetcode: [215, "Kth Largest Element in an Array", "kth-largest-element-in-an-array", "Medium"],
+        difficulty: "Medium",
       }),
       m9.problem({
         key: "top-k-frequent",
@@ -135,11 +135,11 @@ def findKthLargest(nums, k):
 Return the \`k\` values that appear most often in \`nums\`, in any order. The answer is always unique.
 
 **Limits:** up to 100,000 numbers. Aim for better than O(n log n).`,
-        entry: "topKFrequent",
+        entry: "mostCommon",
         params: ["nums", "k"],
         compare: "unordered",
         js: c`
-function topKFrequent(nums, k) {
+function mostCommon(nums, k) {
   const counts = new Map();
   for (const n of nums) counts.set(n, (counts.get(n) ?? 0) + 1);
   const byCount = Array.from({ length: nums.length + 1 }, () => []);
@@ -154,7 +154,7 @@ function topKFrequent(nums, k) {
 import heapq
 from collections import Counter
 
-def topKFrequent(nums, k):
+def mostCommon(nums, k):
     counts = Counter(nums)
     return heapq.nlargest(k, counts, key=counts.get)`,
         tests: [
@@ -164,7 +164,7 @@ def topKFrequent(nums, k):
           [[[-1, -1, 0, 0, 7], 2], [-1, 0]],
         ],
         hints: ["Count first.", "Then either keep a heap of size k, or note that a count can't be larger than n and use one bucket per count."],
-        leetcode: [347, "Top K Frequent Elements", "top-k-frequent-elements", "Medium"],
+        difficulty: "Medium",
       }),
       m9.problem({
         key: "merge-k-lists",
@@ -173,7 +173,7 @@ def topKFrequent(nums, k):
         statement: `
 \`rows\` is a list of lists, each already sorted from small to large. Return one sorted list with every number.
 
-**Limits:** up to 10,000 rows and 10,000 numbers in total. Aim for O(N log k) with k rows. On LeetCode the rows are linked lists; the idea is the same.`,
+**Limits:** up to 10,000 rows and 10,000 numbers in total. Aim for O(N log k) with k rows.`,
         entry: "mergeSorted",
         params: ["rows"],
         js: c`${JS_HEAP}
@@ -211,7 +211,7 @@ def mergeSorted(rows):
           [[[[-5, 0], [-6, 10], [-5]]], [-6, -5, -5, 0, 10]],
         ],
         hints: ["The next number in the answer is always at the front of some row.", "A heap of the k front numbers finds it in O(log k). Remember which row each came from."],
-        leetcode: [23, "Merge k Sorted Lists", "merge-k-sorted-lists", "Hard"],
+        difficulty: "Hard",
       }),
       m9.quiz("Check: heaps", [
         pick("Which heap keeps the k largest numbers of a stream?", ["A min-heap of size k", "A max-heap of size k", "A sorted array of everything"], 1, "You need quick access to the weakest of the k, so you can replace it."),
@@ -264,11 +264,11 @@ If the problem asks for *all* combinations and n is about 20 or less, yes. If it
 All numbers in \`nums\` are different. Return every subset, including the empty one and the full one, in any order.
 
 **Limits:** up to 10 numbers.`,
-        entry: "subsets",
+        entry: "allSelections",
         params: ["nums"],
         compare: "unordered_deep",
         js: c`
-function subsets(nums) {
+function allSelections(nums) {
   const result = [];
   const chosen = [];
   const explore = (start) => {
@@ -283,7 +283,7 @@ function subsets(nums) {
   return result;
 }`,
         py: c`
-def subsets(nums):
+def allSelections(nums):
     result = []
     chosen = []
 
@@ -303,7 +303,7 @@ def subsets(nums):
           [[[0, -1]], [[], [0], [-1], [0, -1]]],
         ],
         hints: ["Each node in the choice tree is itself an answer.", "Only add numbers that come after the last one you chose."],
-        leetcode: [78, "Subsets", "subsets", "Medium"],
+        difficulty: "Medium",
       }),
       m10.problem({
         key: "combination-sum",
@@ -313,11 +313,11 @@ def subsets(nums):
 You have an unlimited supply of each coin in \`coins\`, all different. Return every combination of coins that adds up to exactly \`amount\`. The same coins in another order count as the same combination.
 
 **Limits:** up to 30 coins, amount up to 40.`,
-        entry: "combinationSum",
+        entry: "waysToPay",
         params: ["coins", "amount"],
         compare: "unordered_deep",
         js: c`
-function combinationSum(coins, amount) {
+function waysToPay(coins, amount) {
   const sorted = [...coins].sort((a, b) => a - b);
   const result = [];
   const chosen = [];
@@ -336,7 +336,7 @@ function combinationSum(coins, amount) {
   return result;
 }`,
         py: c`
-def combinationSum(coins, amount):
+def waysToPay(coins, amount):
     coins = sorted(coins)
     result = []
     chosen = []
@@ -361,7 +361,7 @@ def combinationSum(coins, amount):
           [[[7, 2, 3], 7], [[7], [2, 2, 3]]],
         ],
         hints: ["Allow reuse by exploring from the same position again.", "Sort the coins so you can stop as soon as one is larger than what is left."],
-        leetcode: [39, "Combination Sum", "combination-sum", "Medium"],
+        difficulty: "Medium",
       }),
       m10.problem({
         key: "n-queens",
@@ -371,10 +371,10 @@ def combinationSum(coins, amount):
 Place \`n\` queens on an \`n × n\` chessboard so that no two share a row, a column or a diagonal. Return **how many** different boards are possible.
 
 **Limits:** \`n\` from 1 to 9.`,
-        entry: "totalNQueens",
+        entry: "countQueens",
         params: ["n"],
         js: c`
-function totalNQueens(n) {
+function countQueens(n) {
   const columns = new Set();
   const down = new Set();
   const up = new Set();
@@ -396,7 +396,7 @@ function totalNQueens(n) {
   return place(0);
 }`,
         py: c`
-def totalNQueens(n):
+def countQueens(n):
     columns, down, up = set(), set(), set()
 
     def place(row):
@@ -418,7 +418,7 @@ def totalNQueens(n):
     return place(0)`,
         tests: [[[4], 2], [[1], 1], [[3], 0], [[6], 4], [[8], 92]],
         hints: ["Exactly one queen goes in each row, so choose a column row by row.", "On one diagonal row − col never changes. On the other, row + col never changes."],
-        leetcode: [52, "N-Queens II", "n-queens-ii", "Hard"],
+        difficulty: "Hard",
       }),
       m10.quiz("Check: backtracking", [
         pick("Why store a copy of the chosen list?", ["The same list keeps changing after you save it", "Copies are faster", "Lists can't be nested"], 0, "You would be saving a reference to one list that ends up empty."),
@@ -470,10 +470,10 @@ It relies on one promise: no negative costs. A path never gets cheaper by going 
 \`grid\` is a map: 1 is land, 0 is water. Land cells that touch up, down, left or right belong to the same island. Return the number of islands.
 
 **Limits:** up to 300 × 300 cells.`,
-        entry: "numIslands",
+        entry: "countIslands",
         params: ["grid"],
         js: c`
-function numIslands(grid) {
+function countIslands(grid) {
   const rows = grid.length;
   const cols = grid[0].length;
   let islands = 0;
@@ -497,7 +497,7 @@ function numIslands(grid) {
   return islands;
 }`,
         py: c`
-def numIslands(grid):
+def countIslands(grid):
     rows, cols = len(grid), len(grid[0])
     islands = 0
     for r in range(rows):
@@ -522,7 +522,7 @@ def numIslands(grid):
           [[[[1]]], 1],
         ],
         hints: ["When you find land, visit its whole island before moving on.", "Turn visited land into water so you never count it again."],
-        leetcode: [200, "Number of Islands", "number-of-islands", "Medium"],
+        difficulty: "Medium",
       }),
       m11.problem({
         key: "course-schedule",
@@ -532,10 +532,10 @@ def numIslands(grid):
 There are \`n\` courses numbered from 0. Each pair \`[a, b]\` in \`requires\` means you must finish \`b\` before \`a\`. Return \`true\` if there is an order that lets you finish all of them.
 
 **Limits:** up to 2,000 courses and 5,000 pairs.`,
-        entry: "canFinish",
+        entry: "canFinishAll",
         params: ["n", "requires"],
         js: c`
-function canFinish(n, requires) {
+function canFinishAll(n, requires) {
   const unlocks = Array.from({ length: n }, () => []);
   const waiting = new Array(n).fill(0);
   for (const [course, before] of requires) {
@@ -555,7 +555,7 @@ function canFinish(n, requires) {
   return finished === n;
 }`,
         py: c`
-def canFinish(n, requires):
+def canFinishAll(n, requires):
     unlocks = [[] for _ in range(n)]
     waiting = [0] * n
     for course, before in requires:
@@ -579,7 +579,7 @@ def canFinish(n, requires):
           [[4, [[1, 0], [2, 1], [3, 2], [1, 3]]], false],
         ],
         hints: ["When is it impossible? Only when there is a cycle.", "Repeatedly take a course with nothing left to wait for. Did you take all n?"],
-        leetcode: [207, "Course Schedule", "course-schedule", "Medium"],
+        difficulty: "Medium",
       }),
       m11.problem({
         key: "network-delay",
@@ -589,10 +589,10 @@ def canFinish(n, requires):
 \`links[i] = [from, to, minutes]\` is a one-way link between offices numbered 1 to \`n\`. A message starts at office \`start\` and travels along every link at once. Return the minutes until all offices have it, or -1 if some never get it.
 
 **Limits:** up to 100 offices and 6,000 links, no negative times.`,
-        entry: "networkDelay",
+        entry: "newsArrival",
         params: ["links", "n", "start"],
         js: c`${JS_HEAP}
-function networkDelay(links, n, start) {
+function newsArrival(links, n, start) {
   const edges = Array.from({ length: n + 1 }, () => []);
   for (const [from, to, minutes] of links) edges[from].push([to, minutes]);
   const settled = new Map();
@@ -611,7 +611,7 @@ function networkDelay(links, n, start) {
         py: c`
 import heapq
 
-def networkDelay(links, n, start):
+def newsArrival(links, n, start):
     edges = {office: [] for office in range(1, n + 1)}
     for source, to, minutes in links:
         edges[source].append((to, minutes))
@@ -634,7 +634,7 @@ def networkDelay(links, n, start):
           [[[[1, 2, 1], [2, 1, 3], [2, 3, 7], [1, 3, 9]], 3, 1], 8],
         ],
         hints: ["Each office hears at its shortest distance from the start.", "The answer is the largest of those distances. Costs differ, so use Dijkstra rather than BFS."],
-        leetcode: [743, "Network Delay Time", "network-delay-time", "Medium"],
+        difficulty: "Medium",
       }),
       m11.quiz("Check: graphs", [
         pick("All moves cost the same and you want the fewest. Which search?", ["BFS", "DFS", "Topological sort"], 0, "BFS reaches nodes in order of distance."),
@@ -689,10 +689,10 @@ If a row depends only on the previous row, two rows are enough. Get the full tab
 You climb a staircase of \`n\` steps, taking 1 or 2 steps at a time. Return how many different ways lead to the top.
 
 **Limits:** \`n\` from 1 to 45.`,
-        entry: "climbStairs",
+        entry: "waysUp",
         params: ["n"],
         js: c`
-function climbStairs(n) {
+function waysUp(n) {
   let previous = 1;
   let current = 1;
   for (let step = 2; step <= n; step++) {
@@ -701,14 +701,14 @@ function climbStairs(n) {
   return current;
 }`,
         py: c`
-def climbStairs(n):
+def waysUp(n):
     previous = current = 1
     for _ in range(2, n + 1):
         previous, current = current, previous + current
     return current`,
         tests: [[[4], 5], [[1], 1], [[2], 2], [[10], 89], [[45], 1836311903]],
         hints: ["Your last move was 1 step or 2 steps. From which stairs?", "ways(n) = ways(n − 1) + ways(n − 2). You only need the last two values."],
-        leetcode: [70, "Climbing Stairs", "climbing-stairs", "Easy"],
+        difficulty: "Easy",
       }),
       m12.problem({
         key: "coin-change",
@@ -718,10 +718,10 @@ def climbStairs(n):
 You have unlimited coins of each value in \`coins\`. Return the smallest number of coins that adds up to exactly \`amount\`, or -1 if it can't be done.
 
 **Limits:** up to 12 coin values, amount up to 10,000.`,
-        entry: "coinChange",
+        entry: "fewestCoins",
         params: ["coins", "amount"],
         js: c`
-function coinChange(coins, amount) {
+function fewestCoins(coins, amount) {
   const fewest = new Array(amount + 1).fill(Infinity);
   fewest[0] = 0;
   for (let a = 1; a <= amount; a++) {
@@ -732,7 +732,7 @@ function coinChange(coins, amount) {
   return fewest[amount] === Infinity ? -1 : fewest[amount];
 }`,
         py: c`
-def coinChange(coins, amount):
+def fewestCoins(coins, amount):
     fewest = [0] + [float("inf")] * amount
     for a in range(1, amount + 1):
         for coin in coins:
@@ -748,7 +748,7 @@ def coinChange(coins, amount):
           [[[186, 419, 83, 408], 6249], 20],
         ],
         hints: ["Let fewest[a] be the answer for amount a.", "Try every coin as the last one.", "Taking the largest coin first fails on the first example."],
-        leetcode: [322, "Coin Change", "coin-change", "Medium"],
+        difficulty: "Medium",
       }),
       m12.problem({
         key: "lis",
@@ -758,10 +758,10 @@ def coinChange(coins, amount):
 Remove any numbers you like from \`nums\` without changing the order of the rest. Return the length of the longest strictly increasing list you can leave.
 
 **Limits:** up to 2,500 numbers. O(n²) passes; O(n log n) is the challenge.`,
-        entry: "lengthOfLIS",
+        entry: "longestRising",
         params: ["nums"],
         js: c`
-function lengthOfLIS(nums) {
+function longestRising(nums) {
   // tails[k] is the smallest number that can end a rising list of length k + 1.
   const tails = [];
   for (const n of nums) {
@@ -779,7 +779,7 @@ function lengthOfLIS(nums) {
         py: c`
 from bisect import bisect_left
 
-def lengthOfLIS(nums):
+def longestRising(nums):
     # tails[k] is the smallest number that can end a rising list of length k + 1.
     tails = []
     for n in nums:
@@ -797,7 +797,7 @@ def lengthOfLIS(nums):
           [[[1, 2, 3, 4, 5]], 5],
         ],
         hints: ["Let best[i] be the longest list that ends at position i. Which earlier positions can come before it?", "For O(n log n): for each length, remember the smallest possible last number. That list stays sorted, so binary search it."],
-        leetcode: [300, "Longest Increasing Subsequence", "longest-increasing-subsequence", "Medium"],
+        difficulty: "Medium",
       }),
       m12.problem({
         key: "lcs",
@@ -807,10 +807,10 @@ def lengthOfLIS(nums):
 A subsequence keeps some letters of a text in their original order, not necessarily next to each other. Return the length of the longest subsequence that \`a\` and \`b\` have in common.
 
 **Limits:** up to 1,000 letters each.`,
-        entry: "longestCommonSubsequence",
+        entry: "longestShared",
         params: ["a", "b"],
         js: c`
-function longestCommonSubsequence(a, b) {
+function longestShared(a, b) {
   const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
   for (let i = 1; i <= a.length; i++) {
     for (let j = 1; j <= b.length; j++) {
@@ -820,7 +820,7 @@ function longestCommonSubsequence(a, b) {
   return dp[a.length][b.length];
 }`,
         py: c`
-def longestCommonSubsequence(a, b):
+def longestShared(a, b):
     dp = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
     for i in range(1, len(a) + 1):
         for j in range(1, len(b) + 1):
@@ -837,7 +837,7 @@ def longestCommonSubsequence(a, b):
           [["a", "bca"], 1],
         ],
         hints: ["Compare the last letters. What can you do when they match, and when they don't?", "dp[i][j]: the answer for the first i letters of a and the first j letters of b."],
-        leetcode: [1143, "Longest Common Subsequence", "longest-common-subsequence", "Medium"],
+        difficulty: "Medium",
       }),
       m12.quiz("Check: dynamic programming", [
         pick("What should you write down first?", ["What one state means", "The loops", "How to save memory"], 0, "The transition, base case and order all follow from the meaning of the state."),
@@ -885,10 +885,10 @@ Look for a counterexample with three or four small items. If greedy fails, you h
 You stand on the first square. \`nums[i]\` is the **longest** jump you may make from square \`i\`; you may jump less. Return \`true\` if you can reach the last square.
 
 **Limits:** up to 10,000 squares.`,
-        entry: "canJump",
+        entry: "canReachEnd",
         params: ["nums"],
         js: c`
-function canJump(nums) {
+function canReachEnd(nums) {
   let reach = 0;
   for (let i = 0; i < nums.length; i++) {
     if (i > reach) return false;
@@ -897,7 +897,7 @@ function canJump(nums) {
   return true;
 }`,
         py: c`
-def canJump(nums):
+def canReachEnd(nums):
     reach = 0
     for i, jump in enumerate(nums):
         if i > reach:
@@ -906,7 +906,7 @@ def canJump(nums):
     return True`,
         tests: [[[[2, 0, 0, 3]], false], [[[3, 1, 0, 2, 0]], true], [[[0]], true], [[[1, 1, 1]], true], [[[0, 5]], false], [[[2, 5, 0, 0]], true]],
         hints: ["Which single number describes everything you can reach so far?", "If you arrive at a square beyond your reach, you are stuck."],
-        leetcode: [55, "Jump Game", "jump-game", "Medium"],
+        difficulty: "Medium",
       }),
       m13.problem({
         key: "merge-intervals",
@@ -916,11 +916,11 @@ def canJump(nums):
 Each meeting is \`[start, end]\`. Combine every group of overlapping meetings into one and return the result in any order. Meetings that only touch, such as \`[1,4]\` and \`[4,6]\`, are combined too.
 
 **Limits:** up to 10,000 meetings.`,
-        entry: "mergeIntervals",
+        entry: "tidyCalendar",
         params: ["meetings"],
         compare: "unordered",
         js: c`
-function mergeIntervals(meetings) {
+function tidyCalendar(meetings) {
   const sorted = [...meetings].sort((a, b) => a[0] - b[0]);
   const merged = [];
   for (const [start, end] of sorted) {
@@ -931,7 +931,7 @@ function mergeIntervals(meetings) {
   return merged;
 }`,
         py: c`
-def mergeIntervals(meetings):
+def tidyCalendar(meetings):
     merged = []
     for start, end in sorted(meetings):
         if merged and start <= merged[-1][1]:
@@ -947,7 +947,7 @@ def mergeIntervals(meetings):
           [[[[6, 8], [1, 2], [3, 4]]], [[1, 2], [3, 4], [6, 8]]],
         ],
         hints: ["Sort by start. Then only the last merged meeting can overlap the next one.", "What if the next meeting ends before the current one does?"],
-        leetcode: [56, "Merge Intervals", "merge-intervals", "Medium"],
+        difficulty: "Medium",
       }),
       m13.problem({
         key: "erase-overlap",
@@ -957,10 +957,10 @@ def mergeIntervals(meetings):
 Return the smallest number of meetings you must cancel so that the rest don't overlap. Meetings that only touch are fine.
 
 **Limits:** up to 100,000 meetings.`,
-        entry: "eraseOverlap",
+        entry: "fewestCancelled",
         params: ["meetings"],
         js: c`
-function eraseOverlap(meetings) {
+function fewestCancelled(meetings) {
   const sorted = [...meetings].sort((a, b) => a[1] - b[1]);
   let freeFrom = -Infinity;
   let kept = 0;
@@ -973,7 +973,7 @@ function eraseOverlap(meetings) {
   return meetings.length - kept;
 }`,
         py: c`
-def eraseOverlap(meetings):
+def fewestCancelled(meetings):
     free_from = float("-inf")
     kept = 0
     for start, end in sorted(meetings, key=lambda m: m[1]):
@@ -989,7 +989,7 @@ def eraseOverlap(meetings):
           [[[]], 0],
         ],
         hints: ["Cancelling the fewest is the same as keeping the most.", "Always keep the meeting that ends first."],
-        leetcode: [435, "Non-overlapping Intervals", "non-overlapping-intervals", "Medium"],
+        difficulty: "Medium",
       }),
       m13.quiz("Check: greedy", [
         pick("To keep as many meetings as possible, sort by…", ["end time", "start time", "length"], 1, "The earliest end leaves the most room for what follows."),
@@ -1109,7 +1109,7 @@ def countGroups(linked):
           [[[[1, 1, 0, 0], [1, 1, 1, 0], [0, 1, 1, 1], [0, 0, 1, 1]]], 1],
         ],
         hints: ["Start with everyone in a group of their own.", "Each successful union reduces the number of groups by one."],
-        leetcode: [547, "Number of Provinces", "number-of-provinces", "Medium"],
+        difficulty: "Medium",
       }),
       m14.problem({
         key: "trie",
@@ -1122,7 +1122,7 @@ Process a list of commands and return the answers in order:
 - \`["search", word]\` answers \`true\` if exactly this word was stored.
 - \`["startsWith", prefix]\` answers \`true\` if any stored word begins with it.
 
-**Limits:** up to 30,000 commands, words of up to 2,000 lowercase letters. Build a trie. On LeetCode you write it as a class.`,
+**Limits:** up to 30,000 commands, words of up to 2,000 lowercase letters. Build a trie.`,
         entry: "runTrie",
         params: ["commands"],
         js: c`
@@ -1186,7 +1186,7 @@ def runTrie(commands):
           [[[["insert", "to"], ["insert", "tea"], ["startsWith", "te"], ["startsWith", "tx"]]], [true, false]],
         ],
         hints: ["Each node maps a letter to the next node.", "Searching for a word and for a prefix are the same walk. Only the check at the end differs."],
-        leetcode: [208, "Implement Trie (Prefix Tree)", "implement-trie-prefix-tree", "Medium"],
+        difficulty: "Medium",
       }),
       m14.problem({
         key: "range-sum-mutable",
@@ -1260,7 +1260,7 @@ def rangeSums(nums, commands):
           [[[0, 0], [["sum", 0, 1]]], [0]],
         ],
         hints: ["A sum from left to right is one prefix sum minus another.", "A Fenwick tree stores changes, so an update adds new value − old value."],
-        leetcode: [307, "Range Sum Query - Mutable", "range-sum-query-mutable", "Medium"],
+        difficulty: "Medium",
       }),
       m14.problem({
         key: "count-smaller",
@@ -1270,10 +1270,10 @@ def rangeSums(nums, commands):
 For each position in \`nums\`, return how many numbers **after** it are strictly smaller.
 
 **Limits:** up to 100,000 numbers, so O(n²) is too slow.`,
-        entry: "countSmaller",
+        entry: "smallerToRight",
         params: ["nums"],
         js: c`
-function countSmaller(nums) {
+function smallerToRight(nums) {
   const ordered = [...new Set(nums)].sort((a, b) => a - b);
   const rank = new Map(ordered.map((value, i) => [value, i + 1]));
   const tree = new Array(ordered.length + 1).fill(0);
@@ -1288,7 +1288,7 @@ function countSmaller(nums) {
   return result;
 }`,
         py: c`
-def countSmaller(nums):
+def smallerToRight(nums):
     rank = {value: i + 1 for i, value in enumerate(sorted(set(nums)))}
     tree = [0] * (len(rank) + 1)
     result = [0] * len(nums)
@@ -1311,7 +1311,7 @@ def countSmaller(nums):
           [[[-1, 100, -7, 0]], [1, 2, 0, 0]],
         ],
         hints: ["Walk from right to left and count the numbers you have already passed.", "Index a Fenwick tree by the rank of each value. Then “how many smaller” is a prefix sum."],
-        leetcode: [315, "Count of Smaller Numbers After Self", "count-of-smaller-numbers-after-self", "Hard"],
+        difficulty: "Hard",
       }),
       m14.quiz("Check: advanced structures", [
         pick("Which question is union-find made for?", ["Are two items connected, while links keep being added?", "What is the shortest path?", "Which item is the smallest?"], 0, "It merges groups and compares their representatives in almost constant time."),
@@ -1322,15 +1322,15 @@ def countSmaller(nums):
   },
   // ------------------------------------------------------------------ 15
   {
-    title: "Contest mode: the road to Guardian",
+    title: "Contest mode: hard problems against the clock",
     lessons: [
       m15.video("Trapping rain with two pointers"),
-      m15.article("What Guardian takes, and a weekly plan", 9, md(c`
-## What the badge is
+      m15.article("How contests work, and a weekly plan", 9, md(c`
+## What a contest is
 
-Knight and Guardian are LeetCode **contest** badges. They depend on your contest rating, not on how many problems you solve. Guardian goes to roughly the top 5% of rated contestants; the exact cut-off moves, so check LeetCode for the current number.
+A coding contest gives everyone the same few problems and the same amount of time, often around 90 minutes. The problems usually go from easy to hard, and both correct answers and speed count.
 
-Be realistic: this course teaches the patterns. The rating comes from contests, and most people need many months of them.
+Be realistic: this course teaches the patterns. Using them under time pressure is a separate skill, and most people need many months of practice for it.
 
 ## A weekly plan
 
@@ -1338,14 +1338,14 @@ Be realistic: this course teaches the patterns. The rating comes from contests, 
 |---|---|
 | Mon–Thu | 2 medium problems a day, one pattern per week |
 | Fri | 1 hard problem, up to 60 minutes |
-| Sat or Sun | A live contest, 90 minutes |
+| Sat or Sun | A contest, or four problems against a 90-minute timer |
 | Day after | **Upsolve**: finish every problem you missed |
 
 Upsolving is where the improvement comes from. Skip a contest before you skip that.
 
 ## During the contest
 
-1. Read all four problems before you write code. It takes three minutes.
+1. Read every problem before you write code. It takes a few minutes.
 2. Read the **limits** first. They tell you the running time you need (module 1).
 3. Solve the easy one fast, but run the edge cases: empty, one item, all equal, largest input.
 4. A wrong submission costs time. Test by hand first.
@@ -1367,10 +1367,10 @@ For every miss, write one line: the **signal** you overlooked and the pattern it
 \`heights\` describes a row of columns, each 1 wide. After heavy rain, water stays wherever there is a higher column on both sides. Return the total amount of water.
 
 **Limits:** up to 20,000 columns. Aim for O(n) time and O(1) memory.`,
-        entry: "trap",
+        entry: "trappedWater",
         params: ["heights"],
         js: c`
-function trap(heights) {
+function trappedWater(heights) {
   let left = 0;
   let right = heights.length - 1;
   let leftMax = 0;
@@ -1388,7 +1388,7 @@ function trap(heights) {
   return water;
 }`,
         py: c`
-def trap(heights):
+def trappedWater(heights):
     left, right = 0, len(heights) - 1
     left_max = right_max = water = 0
     while left < right:
@@ -1410,7 +1410,7 @@ def trap(heights):
           [[[5, 2, 1, 2, 1, 5]], 14],
         ],
         hints: ["Water above a column = min(highest to the left, highest to the right) − its height.", "The smaller side decides. If the left wall is lower, you already know enough to settle the left column."],
-        leetcode: [42, "Trapping Rain Water", "trapping-rain-water", "Hard"],
+        difficulty: "Hard",
       }),
       m15.problem({
         key: "sliding-window-max",
@@ -1420,10 +1420,10 @@ def trap(heights):
 A window of \`k\` numbers slides over \`nums\` one step at a time. Return the largest number in each position of the window.
 
 **Limits:** up to 100,000 numbers. Aim for O(n), not O(n × k).`,
-        entry: "maxSlidingWindow",
+        entry: "windowPeaks",
         params: ["nums", "k"],
         js: c`
-function maxSlidingWindow(nums, k) {
+function windowPeaks(nums, k) {
   const queue = []; // positions with falling values; head marks its front
   let head = 0;
   const result = [];
@@ -1438,7 +1438,7 @@ function maxSlidingWindow(nums, k) {
         py: c`
 from collections import deque
 
-def maxSlidingWindow(nums, k):
+def windowPeaks(nums, k):
     queue = deque()  # positions with falling values
     result = []
     for i, n in enumerate(nums):
@@ -1458,7 +1458,7 @@ def maxSlidingWindow(nums, k):
           [[[1, 3, 1, 2, 0, 5], 3], [3, 3, 2, 5]],
         ],
         hints: ["If a newer number is larger, can an older, smaller one ever be the maximum again?", "Keep a queue of positions whose values fall from front to back. The front is the maximum."],
-        leetcode: [239, "Sliding Window Maximum", "sliding-window-maximum", "Hard"],
+        difficulty: "Hard",
       }),
       m15.problem({
         key: "edit-distance",
@@ -1468,10 +1468,10 @@ def maxSlidingWindow(nums, k):
 Return the smallest number of single-letter edits that turn \`a\` into \`b\`. One edit inserts, deletes or replaces a letter.
 
 **Limits:** up to 500 letters each.`,
-        entry: "minDistance",
+        entry: "editSteps",
         params: ["a", "b"],
         js: c`
-function minDistance(a, b) {
+function editSteps(a, b) {
   let previous = Array.from({ length: b.length + 1 }, (_, j) => j);
   for (let i = 1; i <= a.length; i++) {
     const current = [i];
@@ -1486,7 +1486,7 @@ function minDistance(a, b) {
   return previous[b.length];
 }`,
         py: c`
-def minDistance(a, b):
+def editSteps(a, b):
     previous = list(range(len(b) + 1))
     for i in range(1, len(a) + 1):
         current = [i]
@@ -1505,7 +1505,7 @@ def minDistance(a, b):
           [["ab", "ba"], 2],
         ],
         hints: ["The same table shape as the longest common subsequence.", "If the last letters differ, try all three edits and take the cheapest."],
-        leetcode: [72, "Edit Distance", "edit-distance", "Medium"],
+        difficulty: "Medium",
       }),
       m15.problem({
         key: "median-two-arrays",
@@ -1515,11 +1515,11 @@ def minDistance(a, b):
 \`a\` and \`b\` are both sorted. Return the median of all their numbers together: the middle one, or the average of the two middle ones. At least one list is not empty.
 
 **Limits:** up to 1,000 numbers each. The challenge is O(log(m + n)): don't merge the lists.`,
-        entry: "findMedian",
+        entry: "medianOfTwo",
         params: ["a", "b"],
         js: c`
-function findMedian(a, b) {
-  if (a.length > b.length) return findMedian(b, a);
+function medianOfTwo(a, b) {
+  if (a.length > b.length) return medianOfTwo(b, a);
   const half = Math.floor((a.length + b.length + 1) / 2);
   let low = 0;
   let high = a.length;
@@ -1539,7 +1539,7 @@ function findMedian(a, b) {
   }
 }`,
         py: c`
-def findMedian(a, b):
+def medianOfTwo(a, b):
     if len(a) > len(b):
         a, b = b, a
     half = (len(a) + len(b) + 1) // 2
@@ -1570,10 +1570,10 @@ def findMedian(a, b):
           [[[0, 0], [0, 0]], 0],
         ],
         hints: ["Cut both lists so that the left parts together hold half of all numbers.", "Choosing the cut in the shorter list fixes the cut in the other one.", "The cut is right when each left part ends at or before the other's right part begins. Binary search for it."],
-        leetcode: [4, "Median of Two Sorted Arrays", "median-of-two-sorted-arrays", "Hard"],
+        difficulty: "Hard",
       }),
       m15.quiz("Check: contest strategy", [
-        pick("What decides your LeetCode Knight or Guardian badge?", ["Your contest rating", "The number of problems solved", "Finishing this course"], 0, "Practice helps your rating, but only contests change it."),
+        pick("Where does most of the improvement from a contest come from?", ["Finishing the problems you missed", "Entering as many contests as you can", "Typing faster"], 0, "A missed problem shows you exactly which pattern to practise next."),
         pick("What should you read first in a problem?", ["The limits, because they reveal the running time you need", "Other people's solutions", "The title only"], 1, "n ≤ 20 and n ≤ 100,000 call for completely different algorithms."),
         pick("What is upsolving?", ["Finishing the problems you missed after the contest", "Solving problems before the contest", "Submitting faster code"], 2, "It turns each miss into a pattern you will recognise next time."),
       ]),
@@ -1586,11 +1586,11 @@ def findMedian(a, b):
         bodyMd: md(c`
 ## What to do
 
-Take part in one LeetCode weekly or biweekly contest, live or as a virtual contest. Then hand in your mistake log.
+Take part in one online coding contest, on any site you like. If you would rather not join one, pick four exercises from this course that you have not solved yet, or solved weeks ago, and set a 90-minute timer. Then hand in your mistake log.
 
 ## What to submit
 
-1. **Result.** Contest name, how many problems you solved, and your time.
+1. **Result.** Which contest or exercises, how many problems you solved, and your time.
 2. **Mistake log.** For every problem you missed or got wrong at first, one line each:
    - the signal in the problem that you overlooked,
    - the pattern it pointed to (name the module),

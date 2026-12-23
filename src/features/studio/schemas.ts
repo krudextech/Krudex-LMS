@@ -108,7 +108,7 @@ const VALUE_TYPES = ["json", "list", "tree"] as const;
 const source = z.string().max(20000, "Keep the code under 20,000 characters.");
 export const codeExerciseSchema = z.object({
   lessonId: z.uuid(),
-  entry: z.string().trim().regex(/^[A-Za-z_][A-Za-z0-9_]{0,59}$/, "Use letters, digits and underscores, like twoSum."),
+  entry: z.string().trim().regex(/^[A-Za-z_][A-Za-z0-9_]{0,59}$/, "Use letters, digits and underscores, like findPair."),
   argTypes: z.array(z.enum(VALUE_TYPES)).max(8),
   returnType: z.enum(VALUE_TYPES),
   compare: z.enum(["exact", "unordered", "unordered_deep"]),
@@ -124,14 +124,7 @@ export const codeExerciseSchema = z.object({
     .string()
     .transform((s) => s.split("\n").map((l) => l.trim()).filter(Boolean))
     .pipe(z.array(z.string().max(500, "Keep each hint under 500 characters.")).max(6, "Use at most 6 hints.")),
-  leetcode: z
-    .object({
-      number: z.coerce.number({ error: "Enter the problem number." }).int().min(1, "Enter the problem number."),
-      title: z.string().trim().min(1, "Enter the problem title.").max(200),
-      slug: z.string().trim().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Use the last part of the problem's address, like two-sum."),
-      difficulty: z.enum(["Easy", "Medium", "Hard"]),
-    })
-    .nullable(),
+  difficulty: z.enum(["Easy", "Medium", "Hard"]).nullable(),
   videoLessonId: z.uuid().nullable(),
 });
 

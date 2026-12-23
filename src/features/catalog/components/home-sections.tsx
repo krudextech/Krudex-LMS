@@ -109,7 +109,7 @@ export async function CodingShowcase() {
           Watch it move, then write it yourself
         </h2>
         <p className="max-w-prose text-muted">
-          In {course.title}, short animations show each algorithm step by step. Then you solve {course.exercises} exercises in JavaScript or Python, right in the
+          In {course.title}, narrated animations explain each algorithm step by step. Then you solve {course.exercises} exercises in JavaScript or Python, right in the
           lesson, and see which tests pass. There is nothing to install.
         </p>
         <Button asChild variant="secondary">
@@ -124,7 +124,7 @@ export async function CodingShowcase() {
             <span className="px-3 py-1 text-muted">Python</span>
           </div>
           <pre className="overflow-x-auto p-4 font-mono text-sm leading-relaxed text-text">
-            <K>function</K> twoSum(nums, target) {"{"}
+            <K>function</K> findPair(nums, target) {"{"}
             {"\n  "}
             <K>const</K> seen = <K>new</K> Map();
             {"\n  "}

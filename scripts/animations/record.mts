@@ -1,22 +1,54 @@
-// Records the course animations as MP4 files in scripts/sample-media/, in the installed Chrome. No ffmpeg needed.
+// Records the course animations, with narration, as MP4 files in scripts/sample-media/, in the installed Chrome.
+// No ffmpeg needed. The voice needs one install first: pnpm --dir scripts/animations/voice install
 // Run: pnpm videos:dsa            all animations
 //      pnpm videos:dsa stack dp   only these
-//      pnpm videos:dsa --stills   one PNG per step in the folder given by STILLS_DIR, for checking the layout
-import { mkdirSync, writeFileSync } from "node:fs";
+//      pnpm videos:dsa --stills   one PNG per sentence in the folder given by STILLS_DIR, for checking the layout
+import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { chromium, type Browser } from "@playwright/test";
+import { fileURLToPath } from "node:url";
+import { narrate, type Sentence } from "./narration";
 import { scenes } from "./scenes";
 import type { Step } from "./types";
 
 const OUT = new URL("../sample-media/", import.meta.url);
+const VOICE = fileURLToPath(new URL("./voice/", import.meta.url));
+const CACHE = path.join(VOICE, "cache");
 const args = process.argv.slice(2);
 const stills = args.includes("--stills");
 const names = args.filter((a) => !a.startsWith("--"));
 const keys = names.length ? names : Object.keys(scenes);
 const AT_ONCE = 4; // recording is real time; more pages at once starts dropping frames
+const VOICES_AT_ONCE = 3; // speech processes; each loads the model (about 1 GB of memory)
+
+type Clip = { text: string; wav: string };
+
+/** The sentence's WAV file. The name is a hash of the words, so only changed sentences are spoken again. */
+const wavFile = (s: Sentence) => path.join(CACHE, `${createHash("sha256").update(s.speech).digest("hex").slice(0, 20)}.wav`);
+
+/** Speaks every sentence that is not in the cache yet. */
+async function speak(sentences: Sentence[]) {
+  mkdirSync(CACHE, { recursive: true });
+  const jobs = [...new Map(sentences.map((s) => [wavFile(s), { text: s.speech, file: wavFile(s) }])).values()].filter((j) => !existsSync(j.file));
+  if (!jobs.length) return;
+  if (!existsSync(path.join(VOICE, "node_modules"))) throw new Error("The voice is not installed. Run: pnpm --dir scripts/animations/voice install");
+  console.log(`Speaking ${jobs.length} sentences`);
+  await Promise.all(
+    Array.from({ length: Math.min(VOICES_AT_ONCE, jobs.length) }, (_, n) =>
+      new Promise<void>((resolve, reject) => {
+        const child = spawn(process.execPath, [path.join(VOICE, "speak.mjs")], { stdio: ["pipe", "inherit", "inherit"] });
+        child.on("error", reject);
+        child.on("exit", (code) => (code === 0 ? resolve() : reject(new Error(`speak.mjs exited with code ${code}`))));
+        child.stdin.end(JSON.stringify(jobs.filter((_, i) => i % VOICES_AT_ONCE === n)));
+      }),
+    ),
+  );
+}
 
 /** Runs inside the page: draws and records one scene. */
-async function perform({ title, steps, mode }: { title: string; steps: Step[]; mode: "video" | "stills" }): Promise<string[]> {
+async function perform({ title, steps, clips, mode }: { title: string; steps: Step[]; clips: Clip[][]; mode: "video" | "stills" }): Promise<string[]> {
   type Tone = Step["nodes"][number]["tone"];
   const W = 1280, H = 720;
   const STAGE_DOWN = 50; // scenes draw between y = 120 and y = 560; this makes room for the captions above
@@ -60,7 +92,7 @@ async function perform({ title, steps, mode }: { title: string; steps: Step[]; m
     ];
   }
 
-  function draw(prev: Step, step: Step, raw: number, overall: number) {
+  function draw(prev: Step, step: Step, raw: number, overall: number, caption: string, captionAge: number) {
     const t = ease(Math.min(raw, 1));
     ctx.globalAlpha = 1;
     ctx.fillStyle = "#000000";
@@ -74,11 +106,12 @@ async function perform({ title, steps, mode }: { title: string; steps: Step[]; m
     ctx.fillText(title, 70, 43);
 
     // Captions sit above the picture: the player's controls would cover them at the bottom.
-    const changed = prev.caption !== step.caption;
-    ctx.globalAlpha = changed ? Math.min(1, raw * 2) : 1;
+    ctx.globalAlpha = Math.min(1, captionAge / 0.25);
     ctx.fillStyle = "#ffffff";
     ctx.font = `500 29px ${FONT}`;
-    wrap(step.caption, 1184).forEach((line, i) => ctx.fillText(line, 48, 98 + i * 38));
+    const lines = wrap(caption, 1184);
+    if (lines.length > 2) throw new Error(`This sentence needs more than two lines on screen: ${caption}`);
+    lines.forEach((line, i) => ctx.fillText(line, 48, 98 + i * 38));
     ctx.globalAlpha = 1;
     ctx.save();
     ctx.translate(0, STAGE_DOWN);
@@ -137,28 +170,62 @@ async function perform({ title, steps, mode }: { title: string; steps: Step[]; m
   }
 
   if (mode === "stills") {
-    return steps.map((s, i) => {
-      draw(s, s, 1, (i + 1) / steps.length);
-      return canvas.toDataURL("image/png").split(",")[1];
-    });
+    return steps.flatMap((s, i) =>
+      clips[i].map((clip) => {
+        draw(s, s, 1, (i + 1) / steps.length, clip.text, 1);
+        return canvas.toDataURL("image/png").split(",")[1];
+      }),
+    );
   }
 
-  // Long enough to read the caption at a calm pace, with time to look at the picture.
-  const holds = steps.map((s) => 1.5 + s.caption.split(" ").length * 0.27);
-  const total = holds.reduce((a, b) => a + b, 0);
-  const rec = new MediaRecorder(canvas.captureStream(30), { mimeType: "video/mp4;codecs=avc1.64001F", videoBitsPerSecond: 450_000 });
+  // One sound track for the whole scene. Its clock also drives the drawing, so picture and voice cannot drift apart.
+  const LEAD = 0.45; // the picture starts to move just before the voice explains it
+  const PAUSE = 0.3; // between sentences
+  const REST = 0.7; // after a step
+  const audio = new AudioContext({ sampleRate: 48_000 });
+  const starts: number[] = []; // of each step
+  const spoken: { at: number; text: string; buffer: AudioBuffer }[] = [];
+  let total = 0;
+  for (const stepClips of clips) {
+    starts.push(total);
+    total += LEAD;
+    for (const clip of stepClips) {
+      const buffer = await audio.decodeAudioData(Uint8Array.from(atob(clip.wav), (c) => c.charCodeAt(0)).buffer);
+      spoken.push({ at: total, text: clip.text, buffer });
+      total += buffer.duration + PAUSE;
+    }
+    total += REST - PAUSE;
+  }
+  const sink = audio.createMediaStreamDestination();
+  const volume = new GainNode(audio, { gain: 0.8 }); // the voice peaks just above full scale, which would distort
+  volume.connect(sink);
+  await audio.resume();
+
+  const stream = new MediaStream([...canvas.captureStream(30).getVideoTracks(), ...sink.stream.getAudioTracks()]);
+  const rec = new MediaRecorder(stream, { mimeType: "video/mp4;codecs=avc1.64001F,mp4a.40.2", videoBitsPerSecond: 250_000, audioBitsPerSecond: 80_000 });
   const chunks: Blob[] = [];
   rec.ondataavailable = (e) => chunks.push(e.data);
-  draw(steps[0], steps[0], 1, 0);
+  draw(steps[0], steps[0], 1, 0, spoken[0].text, 1);
   rec.start();
-  const t0 = performance.now();
-  await new Promise<void>((done) => {
+  const t0 = audio.currentTime + 0.1;
+  for (const s of spoken) {
+    const source = new AudioBufferSourceNode(audio, { buffer: s.buffer });
+    source.connect(volume);
+    source.start(t0 + s.at);
+  }
+  await new Promise<void>((done, fail) => {
+    let i = 0;
+    let k = 0;
     const frame = () => {
-      const now = (performance.now() - t0) / 1000;
-      let i = 0;
-      let start = 0;
-      while (i < steps.length - 1 && now >= start + holds[i]) start += holds[i++];
-      draw(steps[Math.max(0, i - 1)], steps[i], i === 0 ? 1 : (now - start) / 0.7, Math.min(now / total, 1));
+      const now = Math.max(0, audio.currentTime - t0);
+      while (i < steps.length - 1 && now >= starts[i + 1]) i++;
+      // The first sentence of a step appears with its picture, not only when the voice starts.
+      while (k < spoken.length - 1 && now >= spoken[k + 1].at - 0.15) k++;
+      try {
+        draw(steps[Math.max(0, i - 1)], steps[i], i === 0 ? 1 : (now - starts[i]) / 0.7, Math.min(now / total, 1), spoken[k].text, k === 0 ? 1 : now - spoken[k].at + 0.15);
+      } catch (err) {
+        return fail(err);
+      }
       if (now < total) requestAnimationFrame(frame);
       else done();
     };
@@ -176,18 +243,19 @@ async function perform({ title, steps, mode }: { title: string; steps: Step[]; m
 
 async function run(browser: Browser, key: string) {
   const scene = scenes[key];
-  if (!scene) throw new Error(`No animation named ${key}. Known: ${Object.keys(scenes).join(", ")}`);
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
   const page = await context.newPage();
   // tsx compiles with keepNames, which wraps functions in a helper the page does not have.
   await page.addInitScript("globalThis.__name = (f) => f");
   await page.goto("about:blank");
-  const out = await page.evaluate(perform, { title: scene.title, steps: scene.build(), mode: stills ? ("stills" as const) : ("video" as const) });
+  const steps = scene.build();
+  const clips = narrate(key, steps.map((s) => s.caption)).map((said) => said.map((s) => ({ text: s.text, wav: stills ? "" : readFileSync(wavFile(s)).toString("base64") })));
+  const out = await page.evaluate(perform, { title: scene.title, steps, clips, mode: stills ? ("stills" as const) : ("video" as const) });
   if (stills) {
     const dir = process.env.STILLS_DIR;
     if (!dir) throw new Error("Set STILLS_DIR to a folder for the images.");
     mkdirSync(dir, { recursive: true });
-    out.forEach((b64, i) => writeFileSync(path.join(dir, `${key}-${String(i).padStart(2, "0")}.png`), Buffer.from(b64, "base64")));
+    out.forEach((b64, i) => writeFileSync(path.join(dir, `${key}-${String(i).padStart(3, "0")}.png`), Buffer.from(b64, "base64")));
     console.log(`${key}: ${out.length} stills`);
   } else {
     const file = Buffer.from(out[0], "base64");
@@ -198,7 +266,10 @@ async function run(browser: Browser, key: string) {
 }
 
 mkdirSync(OUT, { recursive: true });
-const browser = await chromium.launch({ channel: "chrome" });
+const unknown = keys.filter((k) => !scenes[k]);
+if (unknown.length) throw new Error(`No animation named ${unknown.join(", ")}. Known: ${Object.keys(scenes).join(", ")}`);
+if (!stills) await speak(keys.flatMap((k) => narrate(k, scenes[k].build().map((s) => s.caption)).flat()));
+const browser = await chromium.launch({ channel: "chrome", args: ["--autoplay-policy=no-user-gesture-required"] });
 const queue = [...keys];
 await Promise.all(
   Array.from({ length: AT_ONCE }, async () => {

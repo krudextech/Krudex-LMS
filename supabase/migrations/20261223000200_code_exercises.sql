@@ -12,7 +12,7 @@ create table public.code_exercises (
   solution jsonb not null check (jsonb_typeof(solution) = 'object' and solution ?& array['javascript', 'python']),
   tests jsonb not null check (jsonb_typeof(tests) = 'array' and jsonb_array_length(tests) between 1 and 50),
   hints text[] not null default '{}',
-  leetcode jsonb, -- {"number", "title", "slug", "difficulty"}: the matching problem to practise on
+  difficulty text check (difficulty in ('Easy', 'Medium', 'Hard')),
   -- Lesson whose animation explains the idea, shown next to the editor.
   video_lesson_id uuid references public.lessons (id) on delete set null,
   updated_at timestamptz not null default now()

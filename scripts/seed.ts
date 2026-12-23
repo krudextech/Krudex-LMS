@@ -201,7 +201,7 @@ async function seed() {
               solution: code.solution,
               tests: code.tests as Json[],
               hints: code.hints,
-              leetcode: code.leetcode ?? null,
+              difficulty: code.difficulty ?? null,
               // A module's animation comes before its exercises, so its lesson already exists.
               video_lesson_id: code.videoLesson ? (lessonId.get(code.videoLesson) ?? fail(`unknown animation ${code.videoLesson}`)) : null,
             }),

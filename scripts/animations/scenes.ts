@@ -86,7 +86,7 @@ const hashing: Scene = {
         break;
       }
       seen.push([nums[i], i]);
-      snap(`No. Store ${nums[i]} with its position, then move on.`, i, (k) => (k === i ? "alt" : k < i ? "muted" : "idle"));
+      snap(`No, it isn't. Store ${nums[i]} with its position, then move on.`, i, (k) => (k === i ? "alt" : k < i ? "muted" : "idle"));
     }
     steps.push({ ...steps[steps.length - 1], caption: "Each lookup takes O(1) on average, so the whole search is O(n). We paid with O(n) memory." });
     return steps;
@@ -375,7 +375,7 @@ const heap: Scene = {
       i = k;
       snap("One level down.", [i]);
     }
-    snap("Both children are larger, so the rule holds again. Smallest on top, O(log n) per change.", [0], "good");
+    snap("Everything below it is larger, so the rule holds again. Smallest on top, O(log n) per change.", [0], "good");
     return steps;
   },
 };
@@ -406,7 +406,7 @@ const backtracking: Scene = {
         edges: treeEdges(BT, (_, to) => (found.includes(to) ? "good" : "muted")),
         labels: [label("f", 1015, 136, `${found.length} saved`, "good", 26)],
       });
-    snap("We want every subset of a, b and c. Each circle is one state of our choices.", -1);
+    snap("We want every subset of “a”, “b” and “c”. Each circle is one state of our choices.", -1);
     const walk = (i: number, parent: number) => {
       found.push(i);
       snap(i === 0 ? "Start with nothing chosen. That is already one subset, so save a copy." : `Choose “${String(BT[i].v).slice(-1)}”. Save ${BT[i].set}.`, i);

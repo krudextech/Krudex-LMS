@@ -15,7 +15,7 @@ import { login } from "./helpers/login";
 const WIDTHS = [375, 768, 1440] as const;
 const SCHEMES = ["light", "dark"] as const;
 const SQL = "sql-for-product-analysts";
-const DSA = "dsa-from-scratch-to-guardian";
+const DSA = "dsa-from-scratch-to-advanced";
 
 type Problem = {
   route: string;
@@ -49,7 +49,7 @@ test.beforeAll(() => {
   );
   d.courseId = psql(`select id from courses where slug='${SQL}'`);
   d.dsaId = psql(`select id from courses where slug='${DSA}'`);
-  d.exercise = psql("select lesson_id from code_exercises where entry='runningSum'");
+  d.exercise = psql("select lesson_id from code_exercises where entry='runningTotal'");
   for (const kind of ["video", "article", "quiz", "assignment"] as const) {
     d.lesson[kind] = psql(
       `select l.id from lessons l join courses c on c.id=l.course_id where c.slug='${SQL}' and l.kind='${kind}' order by l.position limit 1`,

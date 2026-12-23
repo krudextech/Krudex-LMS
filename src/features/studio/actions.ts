@@ -249,7 +249,7 @@ export async function saveCodeExercise(input: z.input<typeof codeExerciseSchema>
     solution: d.solution,
     tests: d.tests as Json[],
     hints: d.hints,
-    leetcode: d.leetcode,
+    difficulty: d.difficulty,
     video_lesson_id: d.videoLessonId,
   });
   if (error) return fromDbError(error);

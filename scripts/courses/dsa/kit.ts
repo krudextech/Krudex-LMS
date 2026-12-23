@@ -1,12 +1,11 @@
 import type { SeedCode, SeedLesson, SeedQuestion } from "../../seed-data";
 import { transcript } from "../../animations/transcript";
 
-type Difficulty = NonNullable<SeedCode["leetcode"]>["difficulty"];
 type Problem = {
   key: string;
   title: string;
   minutes: number;
-  /** Our own statement. LeetCode's text is copyrighted, so exercises link to the matching problem instead of quoting it. */
+  /** Always in our own words. */
   statement: string;
   entry: string;
   /** Parameter names, used in the starter code. */
@@ -18,7 +17,7 @@ type Problem = {
   py: string;
   tests: [args: unknown[], expected: unknown][];
   hints: string[];
-  leetcode: [number: number, title: string, slug: string, difficulty: Difficulty];
+  difficulty: NonNullable<SeedCode["difficulty"]>;
 };
 
 const NODE_NOTE = {
@@ -69,7 +68,7 @@ export function moduleKit(prefix: string) {
           solution: { javascript: `${p.js.trim()}\n`, python: `${p.py.trim()}\n` },
           tests: p.tests.map(([args, expected]) => ({ args, expected })),
           hints: p.hints,
-          leetcode: { number: p.leetcode[0], title: p.leetcode[1], slug: p.leetcode[2], difficulty: p.leetcode[3] },
+          difficulty: p.difficulty,
           videoLesson: videoKey,
         },
       };

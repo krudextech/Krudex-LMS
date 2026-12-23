@@ -4,7 +4,7 @@ import { hasNoHorizontalOverflow, mail, openAs, psql } from "../helpers/session"
 
 // Alexandra has done one DSA lesson and has no other spec that depends on this course.
 const LEARNER = mail("alexandra.vanderwesthuizen");
-const DSA = "dsa-from-scratch-to-guardian";
+const DSA = "dsa-from-scratch-to-advanced";
 const lessonId = (title: string) => psql(`select l.id from lessons l join courses c on c.id=l.course_id where c.slug='${DSA}' and l.title='${title}'`);
 const exercise = (entry: string) => {
   const [id, js, py] = psql(`select e.lesson_id || '~~' || encode(convert_to(e.solution->>'javascript','utf8'),'hex') || '~~' || encode(convert_to(e.solution->>'python','utf8'),'hex') from code_exercises e where e.entry='${entry}'`).split("~~");
@@ -24,20 +24,20 @@ async function write(page: Page, code: string) {
 
 test("a learner writes code, reads a failure, survives an endless loop and solves the exercise", async ({ page }) => {
   test.setTimeout(120_000);
-  const ex = exercise("twoSum");
+  const ex = exercise("findPair");
   await login(page, LEARNER);
   await page.goto(ex.url);
 
-  await write(page, "function twoSum(nums, target) {\n  console.log('hello');\n  return [];\n}");
+  await write(page, "function findPair(nums, target) {\n  console.log('hello');\n  return [];\n}");
   await page.getByRole("button", { name: "Run tests" }).click();
   await expect(results(page).getByText(/^0 of \d+ tests passed$/)).toBeVisible();
   await expect(results(page).getByText("hello").first()).toBeVisible();
 
-  await write(page, "function twoSum() {\n  while (true) {}\n}");
+  await write(page, "function findPair() {\n  while (true) {}\n}");
   await page.getByRole("button", { name: "Run tests" }).click();
   await expect(results(page).getByText(/Stopped after 3 seconds/)).toBeVisible();
 
-  await write(page, "function twoSum( {");
+  await write(page, "function findPair( {");
   await page.getByRole("button", { name: "Run tests" }).click();
   await expect(results(page).getByText("Your code couldn't start")).toBeVisible();
 
@@ -48,12 +48,12 @@ test("a learner writes code, reads a failure, survives an endless loop and solve
 
   await page.reload();
   await expect(page.getByText("Exercise solved")).toBeVisible();
-  await expect(editor(page)).toContainText("twoSum", { timeout: 30_000 });
+  await expect(editor(page)).toContainText("findPair", { timeout: 30_000 });
 });
 
 test("the same exercise runs in Python, and the animation, hints and solution open beside it", async ({ page }) => {
   test.setTimeout(120_000);
-  const ex = exercise("twoSum");
+  const ex = exercise("findPair");
   await login(page, LEARNER);
   await page.goto(ex.url);
   await page.getByRole("button", { name: "Python" }).click();
@@ -68,13 +68,13 @@ test("the same exercise runs in Python, and the animation, hints and solution op
   await page.getByRole("button", { name: /Show hint 1/ }).click();
   await page.getByRole("tab", { name: "Solution" }).click();
   await page.getByRole("button", { name: "Show the solution" }).click();
-  await expect(page.getByRole("tabpanel", { name: "Solution" })).toContainText("def twoSum");
+  await expect(page.getByRole("tabpanel", { name: "Solution" })).toContainText("def findPair");
 });
 
 test("a coding lesson works on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await login(page, LEARNER);
-  await page.goto(exercise("twoSum").url);
+  await page.goto(exercise("findPair").url);
   await expect(editor(page)).toBeVisible({ timeout: 30_000 });
   expect(await hasNoHorizontalOverflow(page)).toBe(true);
   await page.goto("/dashboard");
@@ -85,7 +85,7 @@ test("a coding lesson works on a phone", async ({ page }) => {
 test("a question reaches the instructor and the answer comes back", async ({ page, browser }) => {
   const title = `Does the map handle duplicates? ${Date.now()}`;
   await login(page, LEARNER);
-  await page.goto(exercise("twoSum").url);
+  await page.goto(exercise("findPair").url);
   await page.getByRole("button", { name: "Notes and questions" }).click();
   await page.getByRole("tab", { name: "Questions" }).click();
   await page.getByRole("button", { name: "Ask a question" }).click();
@@ -98,6 +98,8 @@ test("a question reaches the instructor and the answer comes back", async ({ pag
   await elena.page.getByRole("button", { name: new RegExp(title.replace("?", "\\?")) }).click();
   await elena.page.getByLabel("Your reply").fill("Yes, because you check before you store.");
   await elena.page.getByRole("button", { name: "Post reply" }).click();
+  // The box empties once the reply is saved. Until then its own text would match, and closing the window would cancel the save.
+  await expect(elena.page.getByLabel("Your reply")).toHaveValue("");
   await expect(elena.page.getByText("Yes, because you check before you store.")).toBeVisible();
   await elena.context.close();
 
@@ -174,7 +176,7 @@ test("save a course, review one, then leave and rejoin without losing progress",
   await page.getByRole("button", { name: "Leave course" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Leave course" }).click();
   await expect(page).toHaveURL(/\/my-learning$/);
-  await expect(page.getByRole("link", { name: "DSA from Scratch to Guardian", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "DSA from Scratch to Advanced", exact: true })).toHaveCount(0);
   await page.goto(`/courses/${DSA}`);
   await page.getByRole("button", { name: /Enroll/ }).click();
   await expect(page).toHaveURL(/\/learn\//);

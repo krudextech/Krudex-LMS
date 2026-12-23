@@ -24,7 +24,7 @@ export const part1: SeedModule[] = [
 
 Every module follows the same loop: **watch** the idea move, **read** the pattern, **solve** problems in the editor, then **check** yourself with a short quiz. The editor runs JavaScript and Python in your browser. Pick one language and stay with it.
 
-When you solve a problem here, open the matching LeetCode problem from the exercise and submit it there too. LeetCode ratings come only from its own contests, so that habit matters.
+When you solve a problem, come back to it a few days later and write it again from an empty editor. If you can do that, the pattern is yours.
 
 ## What Big-O measures
 
@@ -62,10 +62,10 @@ Extra memory is measured the same way. A common trade is to spend O(n) memory to
 A shop logs its sales for each day in \`nums\`. Return a new list where position \`i\` holds the total of every day from the first up to and including day \`i\`.
 
 **Limits:** 1 to 1,000 numbers. Aim for one pass, O(n).`,
-        entry: "runningSum",
+        entry: "runningTotal",
         params: ["nums"],
         js: c`
-function runningSum(nums) {
+function runningTotal(nums) {
   const totals = [];
   let total = 0;
   for (const n of nums) {
@@ -75,7 +75,7 @@ function runningSum(nums) {
   return totals;
 }`,
         py: c`
-def runningSum(nums):
+def runningTotal(nums):
     totals = []
     total = 0
     for n in nums:
@@ -90,7 +90,7 @@ def runningSum(nums):
           [[[-2, -3, -4]], [-2, -5, -9]],
         ],
         hints: ["You never need to re-add earlier days.", "Keep one variable with the total so far, add the next number, and store it."],
-        leetcode: [1480, "Running Sum of 1d Array", "running-sum-of-1d-array", "Easy"],
+        difficulty: "Easy",
       }),
       m1.problem({
         key: "contains-duplicate",
@@ -100,10 +100,10 @@ def runningSum(nums):
 Return \`true\` if any value in \`nums\` appears at least twice, and \`false\` if every value is different.
 
 **Limits:** up to 100,000 numbers, so comparing every pair is too slow.`,
-        entry: "containsDuplicate",
+        entry: "seenBefore",
         params: ["nums"],
         js: c`
-function containsDuplicate(nums) {
+function seenBefore(nums) {
   const seen = new Set();
   for (const n of nums) {
     if (seen.has(n)) return true;
@@ -112,7 +112,7 @@ function containsDuplicate(nums) {
   return false;
 }`,
         py: c`
-def containsDuplicate(nums):
+def seenBefore(nums):
     seen = set()
     for n in nums:
         if n in seen:
@@ -128,7 +128,7 @@ def containsDuplicate(nums):
           [[[10, 20, 30, 40, 50, 60]], false],
         ],
         hints: ["What do you wish you could ask instantly at each number?", "A set answers “have I seen this?” in O(1) on average."],
-        leetcode: [217, "Contains Duplicate", "contains-duplicate", "Easy"],
+        difficulty: "Easy",
       }),
       m1.quiz("Check: growth", [
         pick("A loop over n items contains another loop over the same n items. What is the running time?", ["O(n²)", "O(n)", "O(2n)", "O(log n)"], 1, "The inner loop runs n times for each of the n outer steps: n × n."),
@@ -183,11 +183,11 @@ for (const item of items) counts.set(item, (counts.get(item) ?? 0) + 1);
 Given a list of numbers and a \`target\`, find the two different positions whose values add up to \`target\`. Return the two positions in any order. Exactly one such pair exists.
 
 **Limits:** up to 10,000 numbers. Try to do it in one pass.`,
-        entry: "twoSum",
+        entry: "findPair",
         params: ["nums", "target"],
         compare: "unordered",
         js: c`
-function twoSum(nums, target) {
+function findPair(nums, target) {
   const position = new Map();
   for (let i = 0; i < nums.length; i++) {
     const partner = target - nums[i];
@@ -197,7 +197,7 @@ function twoSum(nums, target) {
   return [];
 }`,
         py: c`
-def twoSum(nums, target):
+def findPair(nums, target):
     position = {}
     for i, n in enumerate(nums):
         partner = target - n
@@ -213,7 +213,7 @@ def twoSum(nums, target):
           [[[0, 5, 7, 0], 0], [0, 3]],
         ],
         hints: ["At number x, which exact value would complete the pair?", "Keep a map from value to position.", "Look up the partner before you store x, so x can't pair with itself."],
-        leetcode: [1, "Two Sum", "two-sum", "Easy"],
+        difficulty: "Easy",
       }),
       m2.problem({
         key: "group-anagrams",
@@ -223,11 +223,11 @@ def twoSum(nums, target):
 Two words are anagrams when one is a rearrangement of the other's letters. Given a list of lowercase words, put the anagrams together and return the groups. The order of the groups, and of the words inside a group, does not matter.
 
 **Limits:** up to 10,000 words, each up to 100 letters.`,
-        entry: "groupAnagrams",
+        entry: "groupWords",
         params: ["words"],
         compare: "unordered_deep",
         js: c`
-function groupAnagrams(words) {
+function groupWords(words) {
   const groups = new Map();
   for (const word of words) {
     const key = [...word].sort().join("");
@@ -237,7 +237,7 @@ function groupAnagrams(words) {
   return [...groups.values()];
 }`,
         py: c`
-def groupAnagrams(words):
+def groupWords(words):
     groups = {}
     for word in words:
         key = "".join(sorted(word))
@@ -251,7 +251,7 @@ def groupAnagrams(words):
           [[["rat", "car"]], [["rat"], ["car"]]],
         ],
         hints: ["You need a key that is identical for every word in a group.", "Sort the letters of the word and use the result as the key."],
-        leetcode: [49, "Group Anagrams", "group-anagrams", "Medium"],
+        difficulty: "Medium",
       }),
       m2.problem({
         key: "product-except-self",
@@ -261,10 +261,10 @@ def groupAnagrams(words):
 Return a list where position \`i\` holds the product of every number in \`nums\` **except** \`nums[i]\`. Do not use division: the list may contain zeros.
 
 **Limits:** up to 100,000 numbers. Aim for O(n).`,
-        entry: "productExceptSelf",
+        entry: "productOfOthers",
         params: ["nums"],
         js: c`
-function productExceptSelf(nums) {
+function productOfOthers(nums) {
   const result = new Array(nums.length).fill(1);
   let left = 1;
   for (let i = 0; i < nums.length; i++) {
@@ -279,7 +279,7 @@ function productExceptSelf(nums) {
   return result;
 }`,
         py: c`
-def productExceptSelf(nums):
+def productOfOthers(nums):
     result = [1] * len(nums)
     left = 1
     for i in range(len(nums)):
@@ -298,7 +298,7 @@ def productExceptSelf(nums):
           [[[-1, 2, -3, 4]], [-24, 12, -8, 6]],
         ],
         hints: ["Everything else = everything to the left × everything to the right.", "One pass from the left can store the left products in the answer.", "A second pass from the right multiplies in the right products, using one variable."],
-        leetcode: [238, "Product of Array Except Self", "product-of-array-except-self", "Medium"],
+        difficulty: "Medium",
       }),
       m2.quiz("Check: hashing", [
         pick("In one-pass Two Sum, why look up the partner before storing the current number?", ["So a number never pairs with itself", "Because maps cannot hold duplicates", "To keep the map sorted"], 1, "With target 6 and value 3, storing first would let 3 find itself."),
@@ -352,10 +352,10 @@ Two pointers from both ends needs a reason to discard. If the array is unsorted 
 Ignore everything in \`s\` except letters and digits, and ignore upper and lower case. Return \`true\` if what is left reads the same forwards and backwards. An empty result counts as a palindrome.
 
 **Limits:** up to 200,000 characters. Can you do it without building a second string?`,
-        entry: "isPalindrome",
+        entry: "readsSame",
         params: ["s"],
         js: c`
-function isPalindrome(s) {
+function readsSame(s) {
   const usable = (ch) => /[a-z0-9]/i.test(ch);
   let left = 0;
   let right = s.length - 1;
@@ -371,7 +371,7 @@ function isPalindrome(s) {
   return true;
 }`,
         py: c`
-def isPalindrome(s):
+def readsSame(s):
     left, right = 0, len(s) - 1
     while left < right:
         if not s[left].isalnum():
@@ -393,7 +393,7 @@ def isPalindrome(s):
           [["ab"], false],
         ],
         hints: ["Compare the first usable character with the last usable one.", "Skip a character by moving only that pointer."],
-        leetcode: [125, "Valid Palindrome", "valid-palindrome", "Easy"],
+        difficulty: "Easy",
       }),
       m3.problem({
         key: "container-water",
@@ -403,10 +403,10 @@ def isPalindrome(s):
 \`heights[i]\` is the height of a vertical wall standing at position \`i\`. Choose two walls to form a tank. It holds \`distance between them × height of the shorter wall\`. Return the largest amount any two walls can hold.
 
 **Limits:** up to 100,000 walls.`,
-        entry: "maxArea",
+        entry: "widestTank",
         params: ["heights"],
         js: c`
-function maxArea(heights) {
+function widestTank(heights) {
   let left = 0;
   let right = heights.length - 1;
   let best = 0;
@@ -419,7 +419,7 @@ function maxArea(heights) {
   return best;
 }`,
         py: c`
-def maxArea(heights):
+def widestTank(heights):
     left, right = 0, len(heights) - 1
     best = 0
     while left < right:
@@ -437,7 +437,7 @@ def maxArea(heights):
           [[[2, 9, 9, 2]], 9],
         ],
         hints: ["Start with the widest tank.", "The shorter wall sets the limit. Can keeping it ever pay off once the tank gets narrower?", "Move the pointer at the shorter wall."],
-        leetcode: [11, "Container With Most Water", "container-with-most-water", "Medium"],
+        difficulty: "Medium",
       }),
       m3.problem({
         key: "three-sum",
@@ -447,11 +447,11 @@ def maxArea(heights):
 Find every set of three values, taken from three different positions of \`nums\`, that adds up to 0. Do not return the same three values twice. The order of the answer does not matter.
 
 **Limits:** up to 3,000 numbers, so O(n²) is fine and O(n³) is not.`,
-        entry: "threeSum",
+        entry: "zeroTriplets",
         params: ["nums"],
         compare: "unordered_deep",
         js: c`
-function threeSum(nums) {
+function zeroTriplets(nums) {
   const sorted = [...nums].sort((a, b) => a - b);
   const result = [];
   for (let i = 0; i < sorted.length - 2 && sorted[i] <= 0; i++) {
@@ -472,7 +472,7 @@ function threeSum(nums) {
   return result;
 }`,
         py: c`
-def threeSum(nums):
+def zeroTriplets(nums):
     nums = sorted(nums)
     result = []
     for i in range(len(nums) - 2):
@@ -502,7 +502,7 @@ def threeSum(nums):
           [[[-1, -1, 2, 2, -4]], [[-1, -1, 2], [-4, 2, 2]]],
         ],
         hints: ["Sort first. Then fix the smallest of the three.", "With one value fixed, the rest is a two-pointer pair search on a sorted array.", "Skip equal neighbours, for the fixed value and for the left pointer."],
-        leetcode: [15, "3Sum", "3sum", "Medium"],
+        difficulty: "Medium",
       }),
       m3.quiz("Check: two pointers", [
         pick("In a sorted array the current pair's sum is too small. What do you do?", ["Move the left pointer right", "Move the right pointer left", "Move both pointers"], 0, "The left value already has the largest partner available. It can't be part of the answer."),
@@ -563,10 +563,10 @@ The rule has to respond predictably: growing the window should only push it one 
 \`prices[i]\` is a share's price on day \`i\`. Buy on one day and sell on a **later** day. Return the largest profit possible, or 0 if no trade makes money.
 
 **Limits:** up to 100,000 days.`,
-        entry: "maxProfit",
+        entry: "bestProfit",
         params: ["prices"],
         js: c`
-function maxProfit(prices) {
+function bestProfit(prices) {
   let cheapest = Infinity;
   let best = 0;
   for (const price of prices) {
@@ -576,7 +576,7 @@ function maxProfit(prices) {
   return best;
 }`,
         py: c`
-def maxProfit(prices):
+def bestProfit(prices):
     cheapest = float("inf")
     best = 0
     for price in prices:
@@ -591,7 +591,7 @@ def maxProfit(prices):
           [[[3, 3, 3]], 0],
         ],
         hints: ["For each selling day, which earlier day would you have bought on?", "Track the cheapest price seen so far."],
-        leetcode: [121, "Best Time to Buy and Sell Stock", "best-time-to-buy-and-sell-stock", "Easy"],
+        difficulty: "Easy",
       }),
       m4.problem({
         key: "longest-unique",
@@ -601,10 +601,10 @@ def maxProfit(prices):
 Return the length of the longest run of neighbouring characters in \`s\` that contains no character twice.
 
 **Limits:** up to 50,000 characters.`,
-        entry: "lengthOfLongestSubstring",
+        entry: "longestStretch",
         params: ["s"],
         js: c`
-function lengthOfLongestSubstring(s) {
+function longestStretch(s) {
   const lastSeen = new Map();
   let left = 0;
   let best = 0;
@@ -617,7 +617,7 @@ function lengthOfLongestSubstring(s) {
   return best;
 }`,
         py: c`
-def lengthOfLongestSubstring(s):
+def longestStretch(s):
     last_seen = {}
     left = 0
     best = 0
@@ -636,7 +636,7 @@ def lengthOfLongestSubstring(s):
           [["a b c a"], 3],
         ],
         hints: ["Grow the window to the right. What breaks the rule?", "When a character repeats, move left just past its previous position.", "left must never move backwards: “abba” catches that."],
-        leetcode: [3, "Longest Substring Without Repeating Characters", "longest-substring-without-repeating-characters", "Medium"],
+        difficulty: "Medium",
       }),
       m4.problem({
         key: "min-window",
@@ -646,10 +646,10 @@ def lengthOfLongestSubstring(s):
 Return the shortest run of neighbouring characters in \`s\` that contains every character of \`t\`, counting repeats: if \`t\` has two \`a\`s, so must the window. Return an empty string if there is none. When an answer exists, it is unique.
 
 **Limits:** up to 100,000 characters each.`,
-        entry: "minWindow",
+        entry: "smallestWindow",
         params: ["s", "t"],
         js: c`
-function minWindow(s, t) {
+function smallestWindow(s, t) {
   const need = new Map();
   for (const ch of t) need.set(ch, (need.get(ch) ?? 0) + 1);
   let missing = t.length;
@@ -674,7 +674,7 @@ function minWindow(s, t) {
   return bestLength === Infinity ? "" : s.slice(bestStart, bestStart + bestLength);
 }`,
         py: c`
-def minWindow(s, t):
+def smallestWindow(s, t):
     need = {}
     for ch in t:
         need[ch] = need.get(ch, 0) + 1
@@ -702,7 +702,7 @@ def minWindow(s, t):
           [["bbaac", "aba"], "baa"],
         ],
         hints: ["This is the “shortest” template: shrink while the window is still valid.", "Keep a count of how many characters are still missing, so checking validity is O(1).", "A negative need means the window has spare copies of that character."],
-        leetcode: [76, "Minimum Window Substring", "minimum-window-substring", "Hard"],
+        difficulty: "Hard",
       }),
       m4.quiz("Check: sliding window", [
         pick("Why is a sliding window O(n) despite the inner while loop?", ["Each pointer moves forward at most n times in total", "The inner loop always runs once", "The window has a fixed size"], 1, "Across the whole run, left and right each advance at most n steps."),
@@ -753,10 +753,10 @@ In the largest-rectangle problem, a bar is finished when a shorter bar arrives. 
 \`s\` contains only the characters \`()[]{}\`. Return \`true\` when every opening bracket is closed by the same type, in the right order.
 
 **Limits:** up to 10,000 characters.`,
-        entry: "isValid",
+        entry: "isBalanced",
         params: ["s"],
         js: c`
-function isValid(s) {
+function isBalanced(s) {
   const opener = { ")": "(", "]": "[", "}": "{" };
   const stack = [];
   for (const ch of s) {
@@ -766,7 +766,7 @@ function isValid(s) {
   return stack.length === 0;
 }`,
         py: c`
-def isValid(s):
+def isBalanced(s):
     opener = {")": "(", "]": "[", "}": "{"}
     stack = []
     for ch in s:
@@ -783,7 +783,7 @@ def isValid(s):
           [["()[]{}"], true],
         ],
         hints: ["Which opening bracket must the next closing bracket match?", "At the end, nothing may be left waiting."],
-        leetcode: [20, "Valid Parentheses", "valid-parentheses", "Easy"],
+        difficulty: "Easy",
       }),
       m5.problem({
         key: "daily-temperatures",
@@ -793,10 +793,10 @@ def isValid(s):
 For each day in \`temps\`, return how many days you must wait for a strictly warmer one. Use 0 when no warmer day follows.
 
 **Limits:** up to 100,000 days.`,
-        entry: "dailyTemperatures",
+        entry: "daysUntilWarmer",
         params: ["temps"],
         js: c`
-function dailyTemperatures(temps) {
+function daysUntilWarmer(temps) {
   const wait = new Array(temps.length).fill(0);
   const stack = [];
   for (let day = 0; day < temps.length; day++) {
@@ -809,7 +809,7 @@ function dailyTemperatures(temps) {
   return wait;
 }`,
         py: c`
-def dailyTemperatures(temps):
+def daysUntilWarmer(temps):
     wait = [0] * len(temps)
     stack = []
     for day, temp in enumerate(temps):
@@ -826,7 +826,7 @@ def dailyTemperatures(temps):
           [[[1, 2, 3, 4]], [1, 1, 1, 0]],
         ],
         hints: ["Keep the days that are still waiting.", "Store positions, not temperatures, so you can compute the distance.", "A warm day resolves every colder day on top of the stack."],
-        leetcode: [739, "Daily Temperatures", "daily-temperatures", "Medium"],
+        difficulty: "Medium",
       }),
       m5.problem({
         key: "largest-rectangle",
@@ -836,10 +836,10 @@ def dailyTemperatures(temps):
 \`heights\` are the bars of a chart, each 1 wide and standing side by side. Return the area of the largest rectangle that fits inside the bars.
 
 **Limits:** up to 100,000 bars.`,
-        entry: "largestRectangleArea",
+        entry: "largestRectangle",
         params: ["heights"],
         js: c`
-function largestRectangleArea(heights) {
+function largestRectangle(heights) {
   const stack = [];
   let best = 0;
   for (let i = 0; i <= heights.length; i++) {
@@ -854,7 +854,7 @@ function largestRectangleArea(heights) {
   return best;
 }`,
         py: c`
-def largestRectangleArea(heights):
+def largestRectangle(heights):
     stack = []
     best = 0
     for i in range(len(heights) + 1):
@@ -874,7 +874,7 @@ def largestRectangleArea(heights):
           [[[0, 0]], 0],
         ],
         hints: ["For each bar, how far can a rectangle of that height stretch?", "It stops at the first shorter bar on each side: a monotonic stack problem.", "Add a final bar of height 0 so every bar gets popped."],
-        leetcode: [84, "Largest Rectangle in Histogram", "largest-rectangle-in-histogram", "Hard"],
+        difficulty: "Hard",
       }),
       m5.quiz("Check: stacks", [
         pick("In the temperatures problem, what does the stack hold?", ["Days still waiting for a warmer day", "Days already answered", "The warmest days seen"], 2, "A day leaves the stack the moment its warmer day arrives."),
@@ -930,10 +930,10 @@ In languages with fixed-size integers, ~low + high~ can overflow. Write ~low + (
 \`nums\` is sorted from small to large with no repeats. Return the position of \`target\`, or -1 if it is not there. Your solution must be O(log n).
 
 **Limits:** up to 10,000 numbers.`,
-        entry: "search",
+        entry: "findPosition",
         params: ["nums", "target"],
         js: c`
-function search(nums, target) {
+function findPosition(nums, target) {
   let low = 0;
   let high = nums.length;
   while (low < high) {
@@ -944,7 +944,7 @@ function search(nums, target) {
   return nums[low] === target ? low : -1;
 }`,
         py: c`
-def search(nums, target):
+def findPosition(nums, target):
     low, high = 0, len(nums)
     while low < high:
         mid = (low + high) // 2
@@ -961,7 +961,7 @@ def search(nums, target):
           [[[-9, -4, 0, 3], -9], 0],
         ],
         hints: ["Which half can you rule out by looking at the middle?", "Find the first value that is at least target, then check it."],
-        leetcode: [704, "Binary Search", "binary-search", "Easy"],
+        difficulty: "Easy",
       }),
       m6.problem({
         key: "rotated-search",
@@ -971,10 +971,10 @@ def search(nums, target):
 A sorted list of different numbers was cut at some point and the two pieces were swapped, for example \`[1,3,5,7,9]\` became \`[7,9,1,3,5]\`. Return the position of \`target\`, or -1. Aim for O(log n).
 
 **Limits:** up to 5,000 numbers. The list may also not be rotated at all.`,
-        entry: "searchRotated",
+        entry: "findRotated",
         params: ["nums", "target"],
         js: c`
-function searchRotated(nums, target) {
+function findRotated(nums, target) {
   let low = 0;
   let high = nums.length - 1;
   while (low <= high) {
@@ -991,7 +991,7 @@ function searchRotated(nums, target) {
   return -1;
 }`,
         py: c`
-def searchRotated(nums, target):
+def findRotated(nums, target):
     low, high = 0, len(nums) - 1
     while low <= high:
         mid = (low + high) // 2
@@ -1017,7 +1017,7 @@ def searchRotated(nums, target):
           [[[4], 5], -1],
         ],
         hints: ["At least one half around the middle is properly sorted. Which one?", "It is easy to tell whether target lies inside a sorted half."],
-        leetcode: [33, "Search in Rotated Sorted Array", "search-in-rotated-sorted-array", "Medium"],
+        difficulty: "Medium",
       }),
       m6.problem({
         key: "koko",
@@ -1060,7 +1060,7 @@ def minPace(pages, hours):
           [[[1, 1, 1], 9], 1],
         ],
         hints: ["If a pace of k is fast enough, what about k + 1?", "Binary search the pace itself, from 1 to the longest book.", "Hours for one book = pages divided by k, rounded up."],
-        leetcode: [875, "Koko Eating Bananas", "koko-eating-bananas", "Medium"],
+        difficulty: "Medium",
       }),
       m6.quiz("Check: binary search", [
         pick("What must be true to binary search over possible answers?", ["Once an answer works, every larger one works too (or every smaller one)", "The input array is sorted", "There are fewer than 1,000 candidates"], 0, "That monotonic switch from no to yes is what lets you discard half."),
@@ -1114,12 +1114,12 @@ Draw three boxes and move the arrows on paper. Most bugs are an arrow you overwr
 Reverse a singly linked list and return its new first node.
 
 **Limits:** 0 to 5,000 nodes. Use O(1) extra memory.`,
-        entry: "reverseList",
+        entry: "turnAround",
         params: ["head"],
         argTypes: ["list"],
         returnType: "list",
         js: c`
-function reverseList(head) {
+function turnAround(head) {
   let previous = null;
   let node = head;
   while (node) {
@@ -1131,7 +1131,7 @@ function reverseList(head) {
   return previous;
 }`,
         py: c`
-def reverseList(head):
+def turnAround(head):
     previous = None
     node = head
     while node:
@@ -1142,7 +1142,7 @@ def reverseList(head):
     return previous`,
         tests: [[[[1, 2, 3, 4]], [4, 3, 2, 1]], [[[9, 5]], [5, 9]], [[[]], []], [[[7]], [7]], [[[1, 1, 2]], [2, 1, 1]]],
         hints: ["You need three references: previous, current and next.", "Save next before changing the arrow."],
-        leetcode: [206, "Reverse Linked List", "reverse-linked-list", "Easy"],
+        difficulty: "Easy",
       }),
       m7.problem({
         key: "merge-lists",
@@ -1152,12 +1152,12 @@ def reverseList(head):
 Both lists are sorted from small to large. Join their nodes into one sorted list and return its first node.
 
 **Limits:** each list has 0 to 50 nodes.`,
-        entry: "mergeTwoLists",
+        entry: "zipLists",
         params: ["a", "b"],
         argTypes: ["list", "list"],
         returnType: "list",
         js: c`
-function mergeTwoLists(a, b) {
+function zipLists(a, b) {
   const dummy = new ListNode();
   let tail = dummy;
   while (a && b) {
@@ -1174,7 +1174,7 @@ function mergeTwoLists(a, b) {
   return dummy.next;
 }`,
         py: c`
-def mergeTwoLists(a, b):
+def zipLists(a, b):
     dummy = tail = ListNode()
     while a and b:
         if a.val <= b.val:
@@ -1192,7 +1192,7 @@ def mergeTwoLists(a, b):
           [[[1, 2, 3], [7, 8]], [1, 2, 3, 7, 8]],
         ],
         hints: ["A dummy node saves you from handling the first node separately.", "When one list runs out, attach the rest of the other in one step."],
-        leetcode: [21, "Merge Two Sorted Lists", "merge-two-sorted-lists", "Easy"],
+        difficulty: "Easy",
       }),
       m7.problem({
         key: "remove-nth",
@@ -1202,12 +1202,12 @@ def mergeTwoLists(a, b):
 Remove the node that is \`n\`th from the end of the list (\`n = 1\` is the last node) and return the first node. \`n\` is always valid. Can you do it in one pass?
 
 **Limits:** 1 to 30 nodes.`,
-        entry: "removeNthFromEnd",
+        entry: "removeFromEnd",
         params: ["head", "n"],
         argTypes: ["list", "json"],
         returnType: "list",
         js: c`
-function removeNthFromEnd(head, n) {
+function removeFromEnd(head, n) {
   const dummy = new ListNode(0, head);
   let ahead = dummy;
   let behind = dummy;
@@ -1220,7 +1220,7 @@ function removeNthFromEnd(head, n) {
   return dummy.next;
 }`,
         py: c`
-def removeNthFromEnd(head, n):
+def removeFromEnd(head, n):
     dummy = ListNode(0, head)
     ahead = behind = dummy
     for _ in range(n):
@@ -1238,7 +1238,7 @@ def removeNthFromEnd(head, n):
           [[[8, 6, 4], 3], [6, 4]],
         ],
         hints: ["Keep two pointers a fixed distance apart.", "You need to stop at the node before the one you remove. A dummy head makes that possible even for the first node."],
-        leetcode: [19, "Remove Nth Node From End of List", "remove-nth-node-from-end-of-list", "Medium"],
+        difficulty: "Medium",
       }),
       m7.quiz("Check: linked lists", [
         pick("While reversing, what goes wrong if you set node.next before saving it?", ["You lose the rest of the list", "The list becomes a cycle", "Nothing, the order doesn't matter"], 0, "node.next was your only reference to the remaining nodes."),
@@ -1295,22 +1295,22 @@ Trees are written level by level with ~null~ for a missing child: ~[5,3,8,null,4
 Return the number of nodes on the longest path from the root down to a leaf. An empty tree has depth 0.
 
 **Limits:** up to 10,000 nodes.`,
-        entry: "maxDepth",
+        entry: "treeDepth",
         params: ["root"],
         argTypes: ["tree"],
         js: c`
-function maxDepth(root) {
+function treeDepth(root) {
   if (!root) return 0;
-  return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));
+  return 1 + Math.max(treeDepth(root.left), treeDepth(root.right));
 }`,
         py: c`
-def maxDepth(root):
+def treeDepth(root):
     if not root:
         return 0
-    return 1 + max(maxDepth(root.left), maxDepth(root.right))`,
+    return 1 + max(treeDepth(root.left), treeDepth(root.right))`,
         tests: [[[[5, 3, 8, null, 4]], 3], [[[1]], 1], [[[]], 0], [[[1, 2, null, 3, null, 4]], 4], [[[1, 2, 3]], 2]],
         hints: ["If you knew the depth of both children, what would yours be?"],
-        leetcode: [104, "Maximum Depth of Binary Tree", "maximum-depth-of-binary-tree", "Easy"],
+        difficulty: "Easy",
       }),
       m8.problem({
         key: "level-order",
@@ -1320,11 +1320,11 @@ def maxDepth(root):
 Return the values of the tree as a list of levels, from the root down, each level from left to right.
 
 **Limits:** up to 2,000 nodes.`,
-        entry: "levelOrder",
+        entry: "readFloors",
         params: ["root"],
         argTypes: ["tree"],
         js: c`
-function levelOrder(root) {
+function readFloors(root) {
   const levels = [];
   let level = root ? [root] : [];
   while (level.length) {
@@ -1336,7 +1336,7 @@ function levelOrder(root) {
         py: c`
 from collections import deque
 
-def levelOrder(root):
+def readFloors(root):
     levels = []
     queue = deque([root] if root else [])
     while queue:
@@ -1357,7 +1357,7 @@ def levelOrder(root):
           [[[1, 2, null, 3]], [[1], [2], [3]]],
         ],
         hints: ["A queue gives you nodes in the order you discovered them.", "Handle exactly the nodes that are in the queue when a level starts."],
-        leetcode: [102, "Binary Tree Level Order Traversal", "binary-tree-level-order-traversal", "Medium"],
+        difficulty: "Medium",
       }),
       m8.problem({
         key: "validate-bst",
@@ -1367,11 +1367,11 @@ def levelOrder(root):
 In a valid binary search tree, **every** value in a node's left subtree is smaller than the node, and every value in its right subtree is larger. Return whether the tree is valid. Equal values are not allowed.
 
 **Limits:** 1 to 10,000 nodes.`,
-        entry: "isValidBST",
+        entry: "isSearchTree",
         params: ["root"],
         argTypes: ["tree"],
         js: c`
-function isValidBST(root) {
+function isSearchTree(root) {
   const check = (node, low, high) => {
     if (!node) return true;
     if (node.val <= low || node.val >= high) return false;
@@ -1380,7 +1380,7 @@ function isValidBST(root) {
   return check(root, -Infinity, Infinity);
 }`,
         py: c`
-def isValidBST(root):
+def isSearchTree(root):
     def check(node, low, high):
         if not node:
             return True
@@ -1396,7 +1396,7 @@ def isValidBST(root):
           [[[10, 5, 15, null, 12]], false],
         ],
         hints: ["Comparing a node with its direct children is not enough. Look at the second example.", "Pass down the range of values each subtree may use."],
-        leetcode: [98, "Validate Binary Search Tree", "validate-binary-search-tree", "Medium"],
+        difficulty: "Medium",
       }),
       m8.quiz("Check: trees", [
         pick("Which traversal fits “the nearest leaf to the root”?", ["Breadth-first search", "Depth-first search", "Sorting the values"], 1, "BFS visits nodes in order of distance, so the first leaf it meets is the nearest."),

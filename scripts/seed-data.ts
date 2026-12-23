@@ -51,7 +51,7 @@ export type SeedCode = {
   solution: { javascript: string; python: string };
   tests: { args: unknown[]; expected: unknown }[]; // the first three are shown to the learner as examples
   hints: string[];
-  leetcode?: { number: number; title: string; slug: string; difficulty: "Easy" | "Medium" | "Hard" };
+  difficulty?: "Easy" | "Medium" | "Hard";
   videoLesson?: string;   // key of the lesson whose animation is shown next to the editor
 };
 
@@ -3404,7 +3404,7 @@ export const enrollments: SeedEnrollment[] = [
   { user: "kenji", course: "js", completedLessons: "all" },
   { user: "sofia", course: "js", completedLessons: 2 },
 
-  // DSA from Scratch to Guardian (kept last: the enrollment's index sets its date and quiz scores)
+  // DSA from Scratch to Advanced (kept last: the enrollment's index sets its date and quiz scores)
   { user: "lars", course: "dsa", completedLessons: 31 },
   { user: "kenji", course: "dsa", completedLessons: 18 },
   { user: "amara", course: "dsa", completedLessons: 3 },
@@ -3452,7 +3452,7 @@ export const announcements: SeedAnnouncement[] = [
   {
     course: "dsa",
     title: "How to get the most out of the exercises",
-    body: "Watch the animation, close it, and try the exercise for ten minutes before you open a hint.\n\nWhen all tests pass, follow the link and submit the matching problem on LeetCode too. The habit matters more than the speed.",
+    body: "Watch the animation, close it, and try the exercise for ten minutes before you open a hint.\n\nWhen all tests pass, solve it once more a few days later without looking at your old code. The habit matters more than the speed.",
   },
   { course: "sql", title: "Assignment feedback is back within three days", body: "I grade on Mondays and Thursdays. If your query runs but the numbers look odd, say so in your submission. That's a skill too." },
 ];

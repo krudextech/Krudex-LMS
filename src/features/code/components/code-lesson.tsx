@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { CircleCheck, CircleX, ExternalLink, Lightbulb, Play, RotateCcw } from "lucide-react";
+import { CircleCheck, CircleX, Lightbulb, Play, RotateCcw } from "lucide-react";
 import { Badge, Button, Tabs, TabsContent, TabsList, TabsTrigger, useToast } from "@/components/ui";
 import { getMediaUrl } from "@/features/media/actions";
 import type { CodeExerciseData, CodeLanguage } from "@/features/learning/queries";
@@ -183,7 +183,7 @@ export function CodeLesson({ lessonId, data, statement, canTrack, done, nextHref
 
 function ProblemPane({ lessonId, data, statement, language }: Pick<CodeLessonProps, "lessonId" | "data" | "statement"> & { language: CodeLanguage }) {
   const [tab, setTab] = useState("problem");
-  const { leetcode } = data;
+  const { difficulty } = data;
   return (
     <Tabs value={tab} onValueChange={setTab} className="min-w-0">
       <TabsList aria-label="Exercise">
@@ -193,6 +193,12 @@ function ProblemPane({ lessonId, data, statement, language }: Pick<CodeLessonPro
         <TabsTrigger value="solution">Solution</TabsTrigger>
       </TabsList>
       <TabsContent value="problem" className="flex flex-col gap-6">
+        {difficulty && (
+          <Badge variant={difficulty === "Easy" ? "success" : difficulty === "Medium" ? "warning" : "danger"} className="self-start">
+            <span className="sr-only">Difficulty: </span>
+            {difficulty}
+          </Badge>
+        )}
         {statement}
         <div className="flex flex-col gap-3">
           <h2 className="text-lg text-text">Examples</h2>
@@ -205,26 +211,6 @@ function ProblemPane({ lessonId, data, statement, language }: Pick<CodeLessonPro
             </dl>
           ))}
         </div>
-        {leetcode && (
-          <a
-            href={`https://leetcode.com/problems/${leetcode.slug}/`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center justify-between gap-3 rounded-card border border-border bg-surface p-4 text-sm hover:border-border-strong"
-          >
-            <span className="min-w-0">
-              <span className="block text-muted">Now submit it on LeetCode</span>
-              <span className="block break-words font-medium text-text">
-                {leetcode.number}. {leetcode.title}
-              </span>
-            </span>
-            <span className="flex shrink-0 items-center gap-2">
-              <Badge variant={leetcode.difficulty === "Easy" ? "success" : leetcode.difficulty === "Medium" ? "warning" : "danger"}>{leetcode.difficulty}</Badge>
-              <ExternalLink strokeWidth={1.5} aria-hidden="true" className="size-4 text-muted" />
-              <span className="sr-only">(opens in a new tab)</span>
-            </span>
-          </a>
-        )}
       </TabsContent>
       {data.videoLessonId && (
         <TabsContent value="animation">

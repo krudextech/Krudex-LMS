@@ -1,0 +1,5 @@
+# Own workspace root, so the app's install never pulls this in. The prebuilt binaries work without build scripts.
+allowBuilds:
+  onnxruntime-node: false
+  protobufjs: false
+  sharp: false

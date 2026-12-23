@@ -116,7 +116,7 @@ erDiagram
 | `submissions` | `id`, `user_id`, `lesson_id`, `course_id`, `body_text`, `file_path`, `status default 'submitted'`, `grade int check (grade between 0 and 100)`, `feedback`, `graded_by`, `graded_at` | unique (`user_id`, `lesson_id`); check `body_text` or `file_path` present |
 | `certificates` | `id`, `user_id`, `course_id`, `code text` (10-char url-safe), `issued_at` | unique (`user_id`, `course_id`); unique `code` |
 | `notifications` | `id`, `user_id`, `kind`, `title`, `body`, `link`, `read_at` | index (`user_id`, `read_at`, `created_at desc`) |
-| `code_exercises` | `lesson_id` PK/FK, `entry` (function name), `arg_types[]`, `return_type` (`json`/`list`/`tree`), `compare` (`exact`/`unordered`/`unordered_deep`), `starter jsonb`, `solution jsonb` (per language), `tests jsonb` (1–50), `hints[]`, `leetcode jsonb`, `video_lesson_id` | gated like `lesson_content`. Tests and solution are readable by enrolled learners on purpose: grading happens in the browser. Two FKs to `lessons`, so embeds name `code_exercises_lesson_id_fkey` |
+| `code_exercises` | `lesson_id` PK/FK, `entry` (function name), `arg_types[]`, `return_type` (`json`/`list`/`tree`), `compare` (`exact`/`unordered`/`unordered_deep`), `starter jsonb`, `solution jsonb` (per language), `tests jsonb` (1–50), `hints[]`, `difficulty` (`Easy`/`Medium`/`Hard`, optional), `video_lesson_id` | gated like `lesson_content`. Tests and solution are readable by enrolled learners on purpose: grading happens in the browser. Two FKs to `lessons`, so embeds name `code_exercises_lesson_id_fkey` |
 | `code_drafts` | `user_id`, `lesson_id`, `language`, `course_id`, `code`, `solved_at` | PK (`user_id`, `lesson_id`, `language`); `solved_at` never clears |
 | `saved_courses`, `bookmarks` | `user_id` + `course_id` / `lesson_id` | composite PK |
 | `questions`, `replies` | author, `author_name` (stamped by trigger, because learner profiles are private), text; `resolved`, `reply_count`; `by_instructor` | authors cannot edit text after posting |
@@ -252,7 +252,9 @@ The player calls `saveProgress` at most every 10 s while playing, on pause, and 
 `src/features/code/runner.ts` starts a worker from `public/runner/`: `js-worker.js`, or `python-worker.js` with a self-hosted Pyodide (copied from `node_modules` by `scripts/copy-pyodide.mjs` before `dev` and `build`; git-ignored). Both use `harness.js`, which converts lists and trees, compares results and captures printed output; `prelude.py` is its Python counterpart. The page terminates the worker on timeout, the only way to stop an endless loop. `next.config.ts` gives `/runner/*` its own CSP, so the relaxed script rules never apply to pages. `pnpm check:exercises` runs every seeded solution through the same harness in both languages.
 
 ### 6.6 Animations
-`scripts/animations/scenes.ts` computes each scene by running the algorithm it shows; `record.mts` draws and records it in Chrome (`pnpm videos:dsa`). Captions are part of the picture and also form the transcript in the lesson text.
+`scripts/animations/scenes.ts` computes each scene by running the algorithm it shows; `record.mts` draws and records it in Chrome (`pnpm videos:dsa`). The voice reads each step's caption, which the scene computes, and then the explanation in `narration.ts`, one entry per step. The caption on screen is the sentence being spoken, and the same words form the transcript in the lesson text.
+
+Speech comes from Kokoro (Apache 2.0) and runs locally in `scripts/animations/voice/`, a separate package so the app never installs its 400 MB runtime. macOS system voices are not used: Apple licenses them for personal use only. Spoken sentences are cached by their text, so a changed sentence costs one new clip.
 
 ## 7. Environment
 

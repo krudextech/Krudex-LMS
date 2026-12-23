@@ -411,9 +411,10 @@ Built on `feat/student-experience`. Requirements: `docs/PRD.md` P-27 to P-32; de
 | P-31 Calendar and dates | E2E student, Unit (`schedule.test.ts`), DB, Audit |
 | P-32 Reviews | E2E student, DB, Audit |
 
-DSA from Scratch to Guardian: 15 modules, 93 lessons, 47 exercises, 15 animations. Other emerging-tech courses follow once the user has reviewed this one.
+DSA from Scratch to Advanced: 15 modules, 93 lessons, 47 exercises, 15 animations. Other emerging-tech courses follow once the user has reviewed this one.
 
 **Limits**
 - A solved exercise is self-reported by the browser (PRD D7), so a certificate from a coding course is as strong as "Mark complete".
 - E2E edits an existing exercise in Studio; creating one from an empty lesson is not automated.
-- Animations have no narration; captions and a transcript carry the content.
+- The narration is a computer voice (Kokoro, Apache 2.0). Captions show each sentence as it is spoken, and the lesson text holds the full script.
+- Videos of the other courses are still silent 20-second placeholders.

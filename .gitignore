@@ -50,3 +50,7 @@ next-env.d.ts
 
 # Python runtime copied from node_modules by scripts/copy-pyodide.mjs
 /public/runner/pyodide/
+
+# Text to speech for the course animations: its packages and generated sentences
+/scripts/animations/voice/node_modules/
+/scripts/animations/voice/cache/

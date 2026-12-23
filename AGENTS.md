@@ -32,7 +32,7 @@ Sections 1 to 3 describe the project and must stay true. Update them when you le
 - Data: `supabase/migrations/` holds schema (`…0100`), RLS + guards (`…0200`), triggers + RPCs (`…0300`), storage (`…0400`), Studio/admin RPCs (`…0500`), later fixes (`20261128…`–`20261204…`), coding exercises and student features (`20261223…`); `supabase/tests/` has the pgTAP suite (allowed and denied case for every rule). Authorization is enforced in the database; read `docs/TRD.md` §4–5 before touching it. `src/lib/database.types.ts` is generated — never edit by hand.
 - Coding exercises: `src/features/code/` (editor, runner, lesson UI); learner code runs only in browser workers from `public/runner/` (JavaScript, and Python through self-hosted Pyodide). See `docs/TRD.md` §6.5.
 - Student features: `src/features/{community,my-learning,planner}/` (questions, reviews; saved, bookmarks, grades, notes; calendar and due dates).
-- DSA course: content in `scripts/courses/dsa/`, animations in `scripts/animations/` (recorded to `scripts/sample-media/dsa-*.mp4`). After editing an exercise run `pnpm check:exercises`; after editing a scene run `pnpm videos:dsa <name>`.
+- DSA course: content in `scripts/courses/dsa/`, animations in `scripts/animations/` (scenes, narration, recorder; recorded to `scripts/sample-media/dsa-*.mp4`). After editing an exercise run `pnpm check:exercises`; after editing a scene run `pnpm videos:dsa <name>`.
 - Demo data: `scripts/seed-data.ts` (content) loaded by `scripts/seed.ts` through the service-role key; it refuses non-local URLs and uploads the videos in `scripts/sample-media/` (made by `scripts/make-sample-videos.mjs`).
 - Tests: unit tests next to the code (`*.test.ts`, Vitest), `supabase/tests/*.test.sql` (pgTAP), `e2e/` (Playwright: `audit.spec.ts` a11y/overflow audit of every route, `journeys/*` full role flows, `smoke.spec.ts` also on a phone viewport).
 - Dev-only pages (404 in production): `/dev/kitchen-sink`, `/dev/art`, `/dev/shells/{marketing,app,studio,admin}`.
@@ -103,7 +103,8 @@ Keep this table to top-level folders and key root files. Keep it to top-level fo
 | Contrast check of design tokens | `pnpm check:contrast` |
 | Unit tests (all / one file) | `pnpm test` / `pnpm exec vitest run src/lib/format.test.ts` |
 | Check every coding exercise's solution in both languages | `pnpm check:exercises` |
-| Re-record the DSA animations (real time, about 4 minutes; all or by name) | `pnpm videos:dsa` / `pnpm videos:dsa stack` |
+| Install the narration voice (once, 400 MB plus a 330 MB model on first use) | `pnpm --dir scripts/animations/voice install` |
+| Re-record the DSA animations with narration (real time, 10–20 minutes for all; or by name) | `pnpm videos:dsa` / `pnpm videos:dsa stack` |
 | Database security tests (pgTAP) | `pnpm test:db` (runs `supabase/tests/*.test.sql` against the local stack) |
 | End-to-end (all / one file) | `pnpm test:e2e` / `pnpm exec playwright test e2e/journeys/grading.spec.ts --project=desktop` — uses installed Chrome, reseeds demo data first, reuses the dev server on :3100 |
 | Apply a new migration without wiping data | `pnpm exec supabase migration up` |

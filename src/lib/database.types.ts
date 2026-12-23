@@ -181,14 +181,14 @@ isOneToOne: false
                   ]
                 },"code_exercises": {
                   Row: {
-                    "arg_types": (string)[],"compare": string,"entry": string,"hints": (string)[],"leetcode": Json | null,"lesson_id": string,"return_type": string,"solution": NonNullable<Json>,"starter": NonNullable<Json>,"tests": NonNullable<Json>,"updated_at": string,"video_lesson_id": string | null
+                    "arg_types": (string)[],"compare": string,"difficulty": string | null,"entry": string,"hints": (string)[],"lesson_id": string,"return_type": string,"solution": NonNullable<Json>,"starter": NonNullable<Json>,"tests": NonNullable<Json>,"updated_at": string,"video_lesson_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "arg_types"?: (string)[],"compare"?: string,"entry": string,"hints"?: (string)[],"leetcode"?: Json | null,"lesson_id": string,"return_type"?: string,"solution": NonNullable<Json>,"starter": NonNullable<Json>,"tests": NonNullable<Json>,"updated_at"?: string,"video_lesson_id"?: string | null
+                    "arg_types"?: (string)[],"compare"?: string,"difficulty"?: string | null,"entry": string,"hints"?: (string)[],"lesson_id": string,"return_type"?: string,"solution": NonNullable<Json>,"starter": NonNullable<Json>,"tests": NonNullable<Json>,"updated_at"?: string,"video_lesson_id"?: string | null
                   }
                   Update: {
-                    "arg_types"?: (string)[],"compare"?: string,"entry"?: string,"hints"?: (string)[],"leetcode"?: Json | null,"lesson_id"?: string,"return_type"?: string,"solution"?: NonNullable<Json>,"starter"?: NonNullable<Json>,"tests"?: NonNullable<Json>,"updated_at"?: string,"video_lesson_id"?: string | null
+                    "arg_types"?: (string)[],"compare"?: string,"difficulty"?: string | null,"entry"?: string,"hints"?: (string)[],"lesson_id"?: string,"return_type"?: string,"solution"?: NonNullable<Json>,"starter"?: NonNullable<Json>,"tests"?: NonNullable<Json>,"updated_at"?: string,"video_lesson_id"?: string | null
                   }
                   Relationships: [
                     {

@@ -52,7 +52,7 @@ export type CodeExerciseData = {
   lastLanguage: CodeLanguage | null;
   tests: CodeTest[];
   hints: string[];
-  leetcode: { number: number; title: string; slug: string; difficulty: string } | null;
+  difficulty: "Easy" | "Medium" | "Hard" | null;
   /** Lesson whose animation explains the idea. */
   videoLessonId: string | null;
 };
@@ -119,7 +119,7 @@ export async function getPlayerData(slug: string, lessonId: string): Promise<Pla
       ? supabase.from("submissions").select("body_text, file_path, status, grade, feedback, graded_at, created_at, updated_at").eq("lesson_id", lessonId).eq("user_id", user.id).maybeSingle()
       : Promise.resolve({ data: null }),
     lesson.kind === "code"
-      ? supabase.from("code_exercises").select("entry, arg_types, return_type, compare, starter, tests, hints, leetcode, video_lesson_id").eq("lesson_id", lessonId).maybeSingle()
+      ? supabase.from("code_exercises").select("entry, arg_types, return_type, compare, starter, tests, hints, difficulty, video_lesson_id").eq("lesson_id", lessonId).maybeSingle()
       : Promise.resolve({ data: null }),
     lesson.kind === "code"
       ? supabase.from("code_drafts").select("language, code").eq("lesson_id", lessonId).eq("user_id", user.id).order("updated_at", { ascending: false })
@@ -176,7 +176,7 @@ export async function getPlayerData(slug: string, lessonId: string): Promise<Pla
           lastLanguage: (drafts.data?.[0]?.language as CodeLanguage | undefined) ?? null,
           tests: exercise.data.tests as CodeTest[],
           hints: exercise.data.hints,
-          leetcode: exercise.data.leetcode as CodeExerciseData["leetcode"],
+          difficulty: exercise.data.difficulty as CodeExerciseData["difficulty"],
           videoLessonId: exercise.data.video_lesson_id,
         }
       : null,

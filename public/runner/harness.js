@@ -35,7 +35,7 @@
     }
     return out;
   }
-  // Trees are written level by level with null for a missing child, as LeetCode does.
+  // Trees are written level by level with null for a missing child.
   function toTree(values) {
     if (!values.length || values[0] === null) return null;
     const rootNode = new TreeNode(values[0]);

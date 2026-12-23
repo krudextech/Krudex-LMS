@@ -38,7 +38,7 @@ Payments or paid courses · general forums (questions belong to a lesson) · liv
 | D5 | What is a certificate? | A printable page (save as PDF from the browser) with a public verification link and QR code |
 | D6 | Badges | Computed from activity, not stored: first lesson, 7-day streak, perfect quiz, course complete |
 | D7 | Where does learner code run? | In the learner's own browser, in a worker the page can stop. Nothing runs on the server, so a pass is self-reported, like "Mark complete" on an article |
-| D8 | LeetCode content | Exercises use our own wording and tests and link to the matching LeetCode problem. LeetCode's text is copyrighted |
+| D8 | Exercise content | Classic algorithm problems in our own wording, with our own function names and tests. No links to other practice sites |
 | D9 | Late work | Due dates are guidance. Late work is accepted and marked late |
 | D10 | Leaving a course | Allowed until it is complete. Progress, notes and code are kept and return on re-enrolling |
 
