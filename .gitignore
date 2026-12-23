@@ -53,4 +53,5 @@ next-env.d.ts
 
 # Text to speech for the course animations: its packages and generated sentences
 /scripts/animations/voice/node_modules/
+/scripts/animations/voice/indian/.venv
 /scripts/animations/voice/cache/

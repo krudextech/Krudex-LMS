@@ -411,7 +411,9 @@ Built on `feat/student-experience`. Requirements: `docs/PRD.md` P-27 to P-32; de
 | P-31 Calendar and dates | E2E student, Unit (`schedule.test.ts`), DB, Audit |
 | P-32 Reviews | E2E student, DB, Audit |
 
-DSA from Scratch to Advanced: 15 modules, 93 lessons, 47 exercises, 15 animations. Other emerging-tech courses follow once the user has reviewed this one.
+DSA from Scratch to Advanced: 15 modules, 93 lessons, 47 exercises, 15 animations.
+
+System Design: FAANG: 14 modules, 63 lessons (14 cartoons, 14 articles, 15 exercises, 14 quizzes, 6 graded design drills). Narrated in Indian English; Hindi and Telugu versions of the videos are open, because a lesson can hold only one video.
 
 **Limits**
 - A solved exercise is self-reported by the browser (PRD D7), so a certificate from a coding course is as strong as "Mark complete".

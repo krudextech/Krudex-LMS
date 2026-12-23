@@ -26,20 +26,20 @@ const NODE_NOTE = {
 };
 
 /** Builds the lessons of one module so every exercise points at that module's animation. */
-export function moduleKit(prefix: string) {
-  const videoKey = `dsa-${prefix}-video`;
+export function moduleKit(prefix: string, course = "dsa") {
+  const videoKey = `${course}-${prefix}-video`;
   return {
     video: (title: string, isPreview = false): SeedLesson => ({
       key: videoKey,
       title,
       kind: "video",
       durationSec: 0, // the seed reads the real length from the file
-      videoFile: `dsa-${prefix}.mp4`,
+      videoFile: `${course}-${prefix}.mp4`,
       isPreview,
       bodyMd: transcript(prefix),
     }),
     article: (title: string, minutes: number, bodyMd: string, isPreview = false): SeedLesson => ({
-      key: `dsa-${prefix}-notes`,
+      key: `${course}-${prefix}-notes`,
       title,
       kind: "article",
       durationSec: minutes * 60,
@@ -51,7 +51,7 @@ export function moduleKit(prefix: string) {
       const note = (lang: "js" | "py") =>
         (["list", "tree"] as const).filter((t) => types.includes(t)).map((t) => `${NODE_NOTE[lang][t]}\n`).join("");
       return {
-        key: `dsa-${p.key}`,
+        key: `${course}-${p.key}`,
         title: p.title,
         kind: "code",
         durationSec: p.minutes * 60,
@@ -74,7 +74,7 @@ export function moduleKit(prefix: string) {
       };
     },
     quiz: (title: string, questions: SeedQuestion[]): SeedLesson => ({
-      key: `dsa-${prefix}-quiz`,
+      key: `${course}-${prefix}-quiz`,
       title,
       kind: "quiz",
       durationSec: questions.length * 60,

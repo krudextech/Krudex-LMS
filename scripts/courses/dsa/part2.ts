@@ -355,10 +355,10 @@ def waysToPay(coins, amount):
     explore(0, amount)
     return result`,
         tests: [
-          [[[2, 3, 5], 8], [[2, 2, 2, 2], [2, 3, 3], [3, 5]]],
+          [[[2, 4, 7], 11], [[2, 2, 7], [4, 7]]],
           [[[4], 6], []],
           [[[3], 9], [[3, 3, 3]]],
-          [[[7, 2, 3], 7], [[7], [2, 2, 3]]],
+          [[[6, 3, 2], 6], [[6], [3, 3], [2, 2, 2]]],
         ],
         hints: ["Allow reuse by exploring from the same position again.", "Sort the coins so you can stop as soon as one is larger than what is left."],
         difficulty: "Medium",
@@ -745,7 +745,7 @@ def fewestCoins(coins, amount):
           [[[2], 0], 0],
           [[[2, 5, 10], 27], 4],
           [[[7, 3], 9], 3],
-          [[[186, 419, 83, 408], 6249], 20],
+          [[[137, 250, 61, 90], 4783], 22],
         ],
         hints: ["Let fewest[a] be the answer for amount a.", "Try every coin as the last one.", "Taking the largest coin first fails on the first example."],
         difficulty: "Medium",
@@ -793,7 +793,7 @@ def longestRising(nums):
           [[[4, 10, 4, 3, 8, 9]], 3],
           [[[7, 7, 7]], 1],
           [[[5, 4, 3, 2]], 1],
-          [[[0, 1, 0, 3, 2, 3]], 4],
+          [[[2, 6, 1, 7, 5, 8]], 4],
           [[[1, 2, 3, 4, 5]], 5],
         ],
         hints: ["Let best[i] be the longest list that ends at position i. Which earlier positions can come before it?", "For O(n log n): for each length, remember the smallest possible last number. That list stays sorted, so binary search it."],
@@ -833,7 +833,7 @@ def longestShared(a, b):
           [["stream", "team"], 4],
           [["abc", "xyz"], 0],
           [["same", "same"], 4],
-          [["bdcaba", "abcbdab"], 4],
+          [["garden", "danger"], 2],
           [["a", "bca"], 1],
         ],
         hints: ["Compare the last letters. What can you do when they match, and when they don't?", "dp[i][j]: the answer for the first i letters of a and the first j letters of b."],
@@ -1498,7 +1498,7 @@ def editSteps(a, b):
         previous = current
     return previous[len(b)]`,
         tests: [
-          [["kitten", "sitting"], 3],
+          [["monitor", "motor"], 2],
           [["", "abc"], 3],
           [["same", "same"], 0],
           [["course", "source"], 2],

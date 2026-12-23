@@ -1,4 +1,5 @@
 import { dsaCourse } from "./courses/dsa";
+import { systemDesignCourse } from "./courses/system-design";
 
 export type Role = "learner" | "instructor" | "admin";
 export type Level = "beginner" | "intermediate" | "advanced";
@@ -3356,6 +3357,7 @@ export const courses: SeedCourse[] = [
   freelanceCourse,
   jsCourse,
   dsaCourse,
+  systemDesignCourse,
 ];
 
 // ---------------------------------------------------------------- enrollments
@@ -3410,6 +3412,8 @@ export const enrollments: SeedEnrollment[] = [
   { user: "amara", course: "dsa", completedLessons: 3 },
   { user: "arjun", course: "dsa", completedLessons: 7 },
   { user: "alexandra", course: "dsa", completedLessons: 1 },
+  { user: "lars", course: "system-design", completedLessons: 4 },
+  { user: "kenji", course: "system-design", completedLessons: 2 },
 ];
 
 export const reviews: SeedReview[] = [
@@ -3455,6 +3459,11 @@ export const announcements: SeedAnnouncement[] = [
     body: "Watch the animation, close it, and try the exercise for ten minutes before you open a hint.\n\nWhen all tests pass, solve it once more a few days later without looking at your old code. The habit matters more than the speed.",
   },
   { course: "sql", title: "Assignment feedback is back within three days", body: "I grade on Mondays and Thursdays. If your query runs but the numbers look odd, say so in your submission. That's a skill too." },
+  {
+    course: "system-design",
+    title: "How to use this course",
+    body: "Watch the cartoon first, then read the article and take the quiz. Leave the design drills for a quiet hour and set a timer. I read every design you hand in and grade it with the table at the end of the task.",
+  },
 ];
 
 // ---------------------------------------------------------------- submissions

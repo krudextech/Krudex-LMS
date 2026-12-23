@@ -136,10 +136,10 @@ describe("seed data: video lessons", () => {
 describe("seed data: courses and enrollments", () => {
   const assignmentsOf = (c: SeedCourse) => lessonsOf(c).filter((l) => l.kind === "assignment");
 
-  it("gives every published course exactly one assignment", () => {
+  it("gives every published course at least one assignment", () => {
     const published = courses.filter((c) => c.status === "published");
     expect(published.length).toBeGreaterThan(0);
-    for (const c of published) expect(assignmentsOf(c), `${c.key} assignments`).toHaveLength(1);
+    for (const c of published) expect(assignmentsOf(c).length, `${c.key} assignments`).toBeGreaterThan(0);
   });
 
   it("gives every course at least one module and lesson", () => {

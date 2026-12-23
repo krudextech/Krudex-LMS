@@ -254,6 +254,8 @@ The player calls `saveProgress` at most every 10 s while playing, on pause, and 
 ### 6.6 Animations
 `scripts/animations/scenes.ts` computes each scene by running the algorithm it shows; `record.mts` draws and records it in Chrome (`pnpm videos:dsa`). The voice reads each step's caption, which the scene computes, and then the explanation in `narration.ts`, one entry per step. The caption on screen is the sentence being spoken, and the same words form the transcript in the lesson text.
 
+The System Design cartoons use the same recorder (`pnpm videos:system-design`). A story in `cartoon/stories.ts` is a list of shots, each with its text and its pictures; `cartoon/art.ts` draws the pictures as canvas code, so there are no image files or licences to track. The Indian English voice (`voice/indian/speak.py`) transcribes each sentence it has spoken and repeats it when the words or the pitch are off.
+
 Speech comes from Kokoro (Apache 2.0) and runs locally in `scripts/animations/voice/`, a separate package so the app never installs its 400 MB runtime. macOS system voices are not used: Apple licenses them for personal use only. Spoken sentences are cached by their text, so a changed sentence costs one new clip.
 
 ## 7. Environment

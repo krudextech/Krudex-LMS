@@ -1,6 +1,6 @@
 // Records the course animations, with narration, as MP4 files in scripts/sample-media/, in the installed Chrome.
-// No ffmpeg needed. The voice needs one install first: pnpm --dir scripts/animations/voice install
-// Run: pnpm videos:dsa            all animations
+// No ffmpeg needed. Each course has its own voice, which needs one install first (AGENTS.md, section 3).
+// Run: pnpm videos:dsa            all animations of a course (or videos:system-design)
 //      pnpm videos:dsa stack dp   only these
 //      pnpm videos:dsa --stills   one PNG per sentence in the folder given by STILLS_DIR, for checking the layout
 import { spawn } from "node:child_process";
@@ -9,6 +9,9 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { chromium, type Browser } from "@playwright/test";
 import { fileURLToPath } from "node:url";
+import { createArt } from "./cartoon/art";
+import { narrateStory, storySteps } from "./cartoon/narration";
+import { stories } from "./cartoon/stories";
 import { narrate, type Sentence } from "./narration";
 import { scenes } from "./scenes";
 import type { Step } from "./types";
@@ -16,39 +19,77 @@ import type { Step } from "./types";
 const OUT = new URL("../sample-media/", import.meta.url);
 const VOICE = fileURLToPath(new URL("./voice/", import.meta.url));
 const CACHE = path.join(VOICE, "cache");
-const args = process.argv.slice(2);
+const PYTHON = path.join(VOICE, "indian/.venv/bin/python");
+
+type Film = { file: string; title: string; steps: Step[]; said: Sentence[][] };
+type Course = { films: Record<string, () => Film>; cartoon: boolean; installed: string; howToInstall: string; voices: number; speaker: [command: string, script: string]; cachePrefix: string };
+
+const courses: Record<string, Course> = {
+  dsa: {
+    films: Object.fromEntries(
+      Object.entries(scenes).map(([key, scene]) => [
+        key,
+        () => {
+          const steps = scene.build();
+          return { file: `dsa-${key}`, title: scene.title, steps, said: narrate(key, steps.map((s) => s.caption)) };
+        },
+      ]),
+    ),
+    cartoon: false,
+    installed: path.join(VOICE, "node_modules"),
+    howToInstall: "pnpm --dir scripts/animations/voice install",
+    voices: 3, // speech processes; each loads the model (about 1 GB of memory)
+    speaker: [process.execPath, path.join(VOICE, "speak.mjs")],
+    cachePrefix: "",
+  },
+  "system-design": {
+    films: Object.fromEntries(Object.entries(stories).map(([key, story]) => [key, () => ({ file: `sd-${key}`, title: story.title, steps: storySteps(story), said: narrateStory(story) })])),
+    cartoon: true,
+    installed: PYTHON,
+    howToInstall: "python3 -m venv scripts/animations/voice/indian/.venv && scripts/animations/voice/indian/.venv/bin/pip install -r scripts/animations/voice/indian/requirements.txt",
+    voices: 1, // this model keeps the graphics chip busy on its own
+    speaker: [PYTHON, path.join(VOICE, "indian/speak.py")],
+    cachePrefix: "indian-",
+  },
+};
+
+const [courseName, ...args] = process.argv.slice(2);
+const course = courses[courseName];
+if (!course) throw new Error(`Name a course first: ${Object.keys(courses).join(" or ")}`);
 const stills = args.includes("--stills");
 const names = args.filter((a) => !a.startsWith("--"));
-const keys = names.length ? names : Object.keys(scenes);
+const unknown = names.filter((n) => !course.films[n]);
+if (unknown.length) throw new Error(`No animation named ${unknown.join(", ")}. Known: ${Object.keys(course.films).join(", ")}`);
+const films = (names.length ? names : Object.keys(course.films)).map((key) => course.films[key]());
 const AT_ONCE = 4; // recording is real time; more pages at once starts dropping frames
-const VOICES_AT_ONCE = 3; // speech processes; each loads the model (about 1 GB of memory)
 
 type Clip = { text: string; wav: string };
 
 /** The sentence's WAV file. The name is a hash of the words, so only changed sentences are spoken again. */
-const wavFile = (s: Sentence) => path.join(CACHE, `${createHash("sha256").update(s.speech).digest("hex").slice(0, 20)}.wav`);
+const wavFile = (s: Sentence) => path.join(CACHE, `${course.cachePrefix}${createHash("sha256").update(s.speech).digest("hex").slice(0, 20)}.wav`);
 
 /** Speaks every sentence that is not in the cache yet. */
 async function speak(sentences: Sentence[]) {
   mkdirSync(CACHE, { recursive: true });
-  const jobs = [...new Map(sentences.map((s) => [wavFile(s), { text: s.speech, file: wavFile(s) }])).values()].filter((j) => !existsSync(j.file));
+  const jobs = [...new Map(sentences.map((s) => [wavFile(s), { ...s, file: wavFile(s) }])).values()].filter((j) => !existsSync(j.file));
   if (!jobs.length) return;
-  if (!existsSync(path.join(VOICE, "node_modules"))) throw new Error("The voice is not installed. Run: pnpm --dir scripts/animations/voice install");
+  if (!existsSync(course.installed)) throw new Error(`The voice is not installed. Run: ${course.howToInstall}`);
+  const [command, script] = course.speaker;
   console.log(`Speaking ${jobs.length} sentences`);
   await Promise.all(
-    Array.from({ length: Math.min(VOICES_AT_ONCE, jobs.length) }, (_, n) =>
+    Array.from({ length: Math.min(course.voices, jobs.length) }, (_, n) =>
       new Promise<void>((resolve, reject) => {
-        const child = spawn(process.execPath, [path.join(VOICE, "speak.mjs")], { stdio: ["pipe", "inherit", "inherit"] });
+        const child = spawn(command, [script], { stdio: ["pipe", "inherit", "inherit"] });
         child.on("error", reject);
-        child.on("exit", (code) => (code === 0 ? resolve() : reject(new Error(`speak.mjs exited with code ${code}`))));
-        child.stdin.end(JSON.stringify(jobs.filter((_, i) => i % VOICES_AT_ONCE === n)));
+        child.on("exit", (code) => (code === 0 ? resolve() : reject(new Error(`${path.basename(script)} exited with code ${code}`))));
+        child.stdin.end(JSON.stringify(jobs.filter((_, i) => i % course.voices === n)));
       }),
     ),
   );
 }
 
 /** Runs inside the page: draws and records one scene. */
-async function perform({ title, steps, clips, mode }: { title: string; steps: Step[]; clips: Clip[][]; mode: "video" | "stills" }): Promise<string[]> {
+async function perform({ title, steps, clips, cartoon, mode }: { title: string; steps: Step[]; clips: Clip[][]; cartoon: boolean; mode: "video" | "stills" }): Promise<string[]> {
   type Tone = Step["nodes"][number]["tone"];
   const W = 1280, H = 720;
   const STAGE_DOWN = 50; // scenes draw between y = 120 and y = 560; this makes room for the captions above
@@ -65,6 +106,7 @@ async function perform({ title, steps, clips, mode }: { title: string; steps: St
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext("2d")!;
+  const art = (globalThis as unknown as { createArt: typeof createArt }).createArt(ctx);
   const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
   const mix = (a: number, b: number, t: number) => a + (b - a) * t;
   const rgb = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
@@ -82,17 +124,17 @@ async function perform({ title, steps, clips, mode }: { title: string; steps: St
     return [...lines, line];
   };
 
-  type Drawn<T> = T & { alpha: number; was: T };
+  type Drawn<T> = T & { alpha: number; was: T; isNew: boolean };
   function between<T extends { id: string }>(prev: T[], next: T[], t: number): Drawn<T>[] {
     const before = new Map(prev.map((p) => [p.id, p]));
     const now = new Set(next.map((n) => n.id));
     return [
-      ...prev.filter((p) => !now.has(p.id)).map((p) => ({ ...p, alpha: 1 - t, was: p })),
-      ...next.map((n) => ({ ...n, alpha: before.has(n.id) ? 1 : t, was: before.get(n.id) ?? n })),
+      ...prev.filter((p) => !now.has(p.id)).map((p) => ({ ...p, alpha: 1 - t, was: p, isNew: false })),
+      ...next.map((n) => ({ ...n, alpha: before.has(n.id) ? 1 : t, was: before.get(n.id) ?? n, isNew: !before.has(n.id) })),
     ];
   }
 
-  function draw(prev: Step, step: Step, raw: number, overall: number, caption: string, captionAge: number) {
+  function draw(prev: Step, step: Step, raw: number, overall: number, caption: string, captionAge: number, age: number, clock: number) {
     const t = ease(Math.min(raw, 1));
     ctx.globalAlpha = 1;
     ctx.fillStyle = "#000000";
@@ -115,6 +157,26 @@ async function perform({ title, steps, clips, mode }: { title: string; steps: St
     ctx.globalAlpha = 1;
     ctx.save();
     ctx.translate(0, STAGE_DOWN);
+    const isPlace = (id: string) => Number(id.startsWith("place-"));
+    for (const p of between(prev.art ?? [], step.art ?? [], t).sort((a, b) => isPlace(b.id) - isPlace(a.id))) {
+      const moves = p.walk !== undefined || art.isPerson(p.kind);
+      // Whoever walks passes every place on the way at a steady pace. New arrivals start at the first one.
+      const places = !moves ? [] : p.walk ? (p.isNew ? p.walk : [p.was.x, ...p.walk]) : [p.was.x, p.x];
+      let left = age * 270;
+      let x = moves ? places[0] : mix(p.was.x, p.x, t);
+      let flip = p.flip ?? false;
+      let walking = false;
+      for (let i = 1; i < places.length && !walking; i++) {
+        const way = places[i] - places[i - 1];
+        walking = left < Math.abs(way);
+        x = walking ? places[i - 1] + Math.sign(way) * left : places[i];
+        if (walking) flip = way < 0;
+        left -= Math.abs(way);
+      }
+      ctx.globalAlpha = p.alpha;
+      art.draw(p.kind, x, mix(p.was.y, p.y, t), mix(p.was.scale ?? 1, p.scale ?? 1, t), flip, clock, { walking, pose: walking ? "" : (p.pose ?? ""), carry: p.carry, text: p.text });
+    }
+    ctx.globalAlpha = 1;
 
     const nodes = between(prev.nodes, step.nodes, t).map((n) => ({ ...n, x: mix(n.was.x, n.x, t), y: mix(n.was.y, n.y, t), w: mix(n.was.w, n.w, t), h: mix(n.was.h, n.h, t) }));
     const at = new Map(nodes.map((n) => [n.id, n]));
@@ -151,7 +213,7 @@ async function perform({ title, steps, clips, mode }: { title: string; steps: St
       ctx.stroke();
       ctx.fillStyle = blend(tones[n.was.tone].text, tones[n.tone].text, t);
       ctx.textAlign = "center";
-      ctx.font = `600 ${n.text.length > 3 ? 24 : 32}px ${FONT}`;
+      ctx.font = `600 ${cartoon || n.text.length > 3 ? 24 : 32}px ${FONT}`;
       ctx.fillText(t < 0.5 ? n.was.text : n.text, n.x, n.y + 2);
     }
     for (const l of between(prev.labels ?? [], step.labels ?? [], t)) {
@@ -172,7 +234,7 @@ async function perform({ title, steps, clips, mode }: { title: string; steps: St
   if (mode === "stills") {
     return steps.flatMap((s, i) =>
       clips[i].map((clip) => {
-        draw(s, s, 1, (i + 1) / steps.length, clip.text, 1);
+        draw(s, s, 1, (i + 1) / steps.length, clip.text, 1, 99, 1.2 + i);
         return canvas.toDataURL("image/png").split(",")[1];
       }),
     );
@@ -202,10 +264,10 @@ async function perform({ title, steps, clips, mode }: { title: string; steps: St
   await audio.resume();
 
   const stream = new MediaStream([...canvas.captureStream(30).getVideoTracks(), ...sink.stream.getAudioTracks()]);
-  const rec = new MediaRecorder(stream, { mimeType: "video/mp4;codecs=avc1.64001F,mp4a.40.2", videoBitsPerSecond: 250_000, audioBitsPerSecond: 80_000 });
+  const rec = new MediaRecorder(stream, { mimeType: "video/mp4;codecs=avc1.64001F,mp4a.40.2", videoBitsPerSecond: cartoon ? 600_000 : 250_000, audioBitsPerSecond: 80_000 });
   const chunks: Blob[] = [];
   rec.ondataavailable = (e) => chunks.push(e.data);
-  draw(steps[0], steps[0], 1, 0, spoken[0].text, 1);
+  draw(steps[0], steps[0], 1, 0, spoken[0].text, 1, 0, 0);
   rec.start();
   const t0 = audio.currentTime + 0.1;
   for (const s of spoken) {
@@ -222,7 +284,7 @@ async function perform({ title, steps, clips, mode }: { title: string; steps: St
       // The first sentence of a step appears with its picture, not only when the voice starts.
       while (k < spoken.length - 1 && now >= spoken[k + 1].at - 0.15) k++;
       try {
-        draw(steps[Math.max(0, i - 1)], steps[i], i === 0 ? 1 : (now - starts[i]) / 0.7, Math.min(now / total, 1), spoken[k].text, k === 0 ? 1 : now - spoken[k].at + 0.15);
+        draw(steps[Math.max(0, i - 1)], steps[i], i === 0 ? 1 : (now - starts[i]) / 0.7, Math.min(now / total, 1), spoken[k].text, k === 0 ? 1 : now - spoken[k].at + 0.15, now - starts[i], now);
       } catch (err) {
         return fail(err);
       }
@@ -241,39 +303,34 @@ async function perform({ title, steps, clips, mode }: { title: string; steps: St
   return [btoa(bin)];
 }
 
-async function run(browser: Browser, key: string) {
-  const scene = scenes[key];
+async function run(browser: Browser, { file, title, steps, said }: Film) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
   const page = await context.newPage();
   // tsx compiles with keepNames, which wraps functions in a helper the page does not have.
-  await page.addInitScript("globalThis.__name = (f) => f");
+  await page.addInitScript(`globalThis.__name = (f) => f; globalThis.createArt = ${createArt.toString()}`);
   await page.goto("about:blank");
-  const steps = scene.build();
-  const clips = narrate(key, steps.map((s) => s.caption)).map((said) => said.map((s) => ({ text: s.text, wav: stills ? "" : readFileSync(wavFile(s)).toString("base64") })));
-  const out = await page.evaluate(perform, { title: scene.title, steps, clips, mode: stills ? ("stills" as const) : ("video" as const) });
+  const clips = said.map((step) => step.map((s) => ({ text: s.text, wav: stills ? "" : readFileSync(wavFile(s)).toString("base64") })));
+  const out = await page.evaluate(perform, { title, steps, clips, cartoon: course.cartoon, mode: stills ? ("stills" as const) : ("video" as const) });
   if (stills) {
     const dir = process.env.STILLS_DIR;
     if (!dir) throw new Error("Set STILLS_DIR to a folder for the images.");
     mkdirSync(dir, { recursive: true });
-    out.forEach((b64, i) => writeFileSync(path.join(dir, `${key}-${String(i).padStart(3, "0")}.png`), Buffer.from(b64, "base64")));
-    console.log(`${key}: ${out.length} stills`);
+    out.forEach((b64, i) => writeFileSync(path.join(dir, `${file}-${String(i).padStart(3, "0")}.png`), Buffer.from(b64, "base64")));
+    console.log(`${file}: ${out.length} stills`);
   } else {
-    const file = Buffer.from(out[0], "base64");
-    writeFileSync(new URL(`dsa-${key}.mp4`, OUT), file);
-    console.log(`dsa-${key}.mp4  ${(file.length / 1e6).toFixed(1)} MB`);
+    const video = Buffer.from(out[0], "base64");
+    writeFileSync(new URL(`${file}.mp4`, OUT), video);
+    console.log(`${file}.mp4  ${(video.length / 1e6).toFixed(1)} MB`);
   }
   await context.close();
 }
 
 mkdirSync(OUT, { recursive: true });
-const unknown = keys.filter((k) => !scenes[k]);
-if (unknown.length) throw new Error(`No animation named ${unknown.join(", ")}. Known: ${Object.keys(scenes).join(", ")}`);
-if (!stills) await speak(keys.flatMap((k) => narrate(k, scenes[k].build().map((s) => s.caption)).flat()));
+if (!stills) await speak(films.flatMap((f) => f.said.flat()));
 const browser = await chromium.launch({ channel: "chrome", args: ["--autoplay-policy=no-user-gesture-required"] });
-const queue = [...keys];
 await Promise.all(
   Array.from({ length: AT_ONCE }, async () => {
-    for (let key = queue.shift(); key; key = queue.shift()) await run(browser, key);
+    for (let film = films.shift(); film; film = films.shift()) await run(browser, film);
   }),
 );
 await browser.close();

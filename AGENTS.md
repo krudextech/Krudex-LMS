@@ -33,6 +33,7 @@ Sections 1 to 3 describe the project and must stay true. Update them when you le
 - Coding exercises: `src/features/code/` (editor, runner, lesson UI); learner code runs only in browser workers from `public/runner/` (JavaScript, and Python through self-hosted Pyodide). See `docs/TRD.md` §6.5.
 - Student features: `src/features/{community,my-learning,planner}/` (questions, reviews; saved, bookmarks, grades, notes; calendar and due dates).
 - DSA course: content in `scripts/courses/dsa/`, animations in `scripts/animations/` (scenes, narration, recorder; recorded to `scripts/sample-media/dsa-*.mp4`). After editing an exercise run `pnpm check:exercises`; after editing a scene run `pnpm videos:dsa <name>`.
+- System Design course: content in `scripts/courses/system-design/` (built with `moduleKit` from the DSA course); cartoons in `scripts/animations/cartoon/` (`stories.ts` says what happens and what is said, `art.ts` draws the cast and props; recorded to `scripts/sample-media/sd-*.mp4`). Lecturer guide: `docs/system-design-lecturer-guide.md`. After editing a story run `pnpm videos:system-design <name>`. All course content is original: other sites may inform the topic list, never the text, questions, test data or diagrams.
 - Demo data: `scripts/seed-data.ts` (content) loaded by `scripts/seed.ts` through the service-role key; it refuses non-local URLs and uploads the videos in `scripts/sample-media/` (made by `scripts/make-sample-videos.mjs`).
 - Tests: unit tests next to the code (`*.test.ts`, Vitest), `supabase/tests/*.test.sql` (pgTAP), `e2e/` (Playwright: `audit.spec.ts` a11y/overflow audit of every route, `journeys/*` full role flows, `smoke.spec.ts` also on a phone viewport).
 - Dev-only pages (404 in production): `/dev/kitchen-sink`, `/dev/art`, `/dev/shells/{marketing,app,studio,admin}`.
@@ -105,6 +106,8 @@ Keep this table to top-level folders and key root files. Keep it to top-level fo
 | Check every coding exercise's solution in both languages | `pnpm check:exercises` |
 | Install the narration voice (once, 400 MB plus a 330 MB model on first use) | `pnpm --dir scripts/animations/voice install` |
 | Re-record the DSA animations with narration (real time, 10–20 minutes for all; or by name) | `pnpm videos:dsa` / `pnpm videos:dsa stack` |
+| Install the Indian English voice (once, Apple silicon only, about 5 GB of models on first use) | `python3 -m venv scripts/animations/voice/indian/.venv`, then `scripts/animations/voice/indian/.venv/bin/pip install -r scripts/animations/voice/indian/requirements.txt` |
+| Re-record the System Design cartoons (all: over an hour if every sentence is new; or by name) | `pnpm videos:system-design` / `pnpm videos:system-design caching` |
 | Database security tests (pgTAP) | `pnpm test:db` (runs `supabase/tests/*.test.sql` against the local stack) |
 | End-to-end (all / one file) | `pnpm test:e2e` / `pnpm exec playwright test e2e/journeys/grading.spec.ts --project=desktop` — uses installed Chrome, reseeds demo data first, reuses the dev server on :3100 |
 | Apply a new migration without wiping data | `pnpm exec supabase migration up` |

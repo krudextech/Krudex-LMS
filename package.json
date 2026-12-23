@@ -18,7 +18,8 @@
     "check:contrast": "tsx scripts/check-contrast.ts",
     "test": "vitest run",
     "check:exercises": "tsx scripts/verify-exercises.mts",
-    "videos:dsa": "tsx scripts/animations/record.mts",
+    "videos:dsa": "tsx scripts/animations/record.mts dsa",
+    "videos:system-design": "tsx scripts/animations/record.mts system-design",
     "test:e2e": "playwright test"
   },
   "dependencies": {
