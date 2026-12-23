@@ -5,7 +5,7 @@ import { scenes } from "./scenes";
 describe("speakable", () => {
   it.each([
     ["O(n²) against O(n log n).", "O of n squared against O of n log n."],
-    ["Choose “b”. Save {a, b}.", "Choose bee. Save eh, bee."],
+    ["Choose “b”. Save {a, b}.", "Choose B. Save A, B."],
     ["At 9 the partner is -2.", "At 9 the partner is minus 2."],
     ["22° is warmer.", "22 degrees is warmer."],
     ["3 – 5 starts before 4.", "3 to 5 starts before 4."],
@@ -24,11 +24,5 @@ describe("narrate", () => {
 
   it("fails when a scene and its explanations no longer line up", () => {
     expect(() => narrate("stack", ["one step"])).toThrow("stack has 1 steps but 13 explanations");
-  });
-
-  it("says a capital A as a name in union-find, and as an article elsewhere", () => {
-    const captions = explanations.advanced.map(() => "A meets B.");
-    expect(narrate("advanced", captions)[0][0]).toEqual({ text: "A meets B.", speech: "eh meets B." });
-    expect(narrate("trees", explanations.trees.map(() => "A tree."))[0][0].speech).toBe("A tree.");
   });
 });

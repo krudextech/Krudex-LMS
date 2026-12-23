@@ -1,9 +1,0 @@
-{
-  "name": "krudex-animation-voice",
-  "private": true,
-  "description": "Text to speech for the course animations. Separate from the app so its 300 MB model runtime is never installed or deployed with it.",
-  "type": "module",
-  "dependencies": {
-    "kokoro-js": "1.2.1"
-  }
-}

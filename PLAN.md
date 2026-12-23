@@ -418,5 +418,5 @@ System Design: FAANG: 14 modules, 63 lessons (14 cartoons, 14 articles, 15 exerc
 **Limits**
 - A solved exercise is self-reported by the browser (PRD D7), so a certificate from a coding course is as strong as "Mark complete".
 - E2E edits an existing exercise in Studio; creating one from an empty lesson is not automated.
-- The narration is a computer voice (Kokoro, Apache 2.0). Captions show each sentence as it is spoken, and the lesson text holds the full script.
+- The narration is a computer voice (Svara TTS v1, Indian English). Captions show each sentence as it is spoken, and the lesson text holds the full script.
 - Videos of the other courses are still silent 20-second placeholders.

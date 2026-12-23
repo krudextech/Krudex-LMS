@@ -1,5 +1,5 @@
 // Records the course animations, with narration, as MP4 files in scripts/sample-media/, in the installed Chrome.
-// No ffmpeg needed. Each course has its own voice, which needs one install first (AGENTS.md, section 3).
+// No ffmpeg needed. The voice needs one install first (AGENTS.md, section 3).
 // Run: pnpm videos:dsa            all animations of a course (or videos:system-design)
 //      pnpm videos:dsa stack dp   only these
 //      pnpm videos:dsa --stills   one PNG per sentence in the folder given by STILLS_DIR, for checking the layout
@@ -10,10 +10,10 @@ import path from "node:path";
 import { chromium, type Browser } from "@playwright/test";
 import { fileURLToPath } from "node:url";
 import { createArt } from "./cartoon/art";
-import { narrateStory, storySteps } from "./cartoon/narration";
+import { dsaStories } from "./cartoon/dsa-stories";
+import { dsaFilm, narrateStory, storySteps } from "./cartoon/narration";
 import { stories } from "./cartoon/stories";
-import { narrate, type Sentence } from "./narration";
-import { scenes } from "./scenes";
+import type { Sentence } from "./narration";
 import type { Step } from "./types";
 
 const OUT = new URL("../sample-media/", import.meta.url);
@@ -22,35 +22,10 @@ const CACHE = path.join(VOICE, "cache");
 const PYTHON = path.join(VOICE, "indian/.venv/bin/python");
 
 type Film = { file: string; title: string; steps: Step[]; said: Sentence[][] };
-type Course = { films: Record<string, () => Film>; cartoon: boolean; installed: string; howToInstall: string; voices: number; speaker: [command: string, script: string]; cachePrefix: string };
 
-const courses: Record<string, Course> = {
-  dsa: {
-    films: Object.fromEntries(
-      Object.entries(scenes).map(([key, scene]) => [
-        key,
-        () => {
-          const steps = scene.build();
-          return { file: `dsa-${key}`, title: scene.title, steps, said: narrate(key, steps.map((s) => s.caption)) };
-        },
-      ]),
-    ),
-    cartoon: false,
-    installed: path.join(VOICE, "node_modules"),
-    howToInstall: "pnpm --dir scripts/animations/voice install",
-    voices: 3, // speech processes; each loads the model (about 1 GB of memory)
-    speaker: [process.execPath, path.join(VOICE, "speak.mjs")],
-    cachePrefix: "",
-  },
-  "system-design": {
-    films: Object.fromEntries(Object.entries(stories).map(([key, story]) => [key, () => ({ file: `sd-${key}`, title: story.title, steps: storySteps(story), said: narrateStory(story) })])),
-    cartoon: true,
-    installed: PYTHON,
-    howToInstall: "python3 -m venv scripts/animations/voice/indian/.venv && scripts/animations/voice/indian/.venv/bin/pip install -r scripts/animations/voice/indian/requirements.txt",
-    voices: 1, // this model keeps the graphics chip busy on its own
-    speaker: [PYTHON, path.join(VOICE, "indian/speak.py")],
-    cachePrefix: "indian-",
-  },
+const courses: Record<string, Record<string, () => Film>> = {
+  dsa: Object.fromEntries(Object.keys(dsaStories).map((key) => [key, () => ({ file: `dsa-${key}`, ...dsaFilm(key) })])),
+  "system-design": Object.fromEntries(Object.entries(stories).map(([key, story]) => [key, () => ({ file: `sd-${key}`, title: story.title, steps: storySteps(story), said: narrateStory(story) })])),
 };
 
 const [courseName, ...args] = process.argv.slice(2);
@@ -58,38 +33,33 @@ const course = courses[courseName];
 if (!course) throw new Error(`Name a course first: ${Object.keys(courses).join(" or ")}`);
 const stills = args.includes("--stills");
 const names = args.filter((a) => !a.startsWith("--"));
-const unknown = names.filter((n) => !course.films[n]);
-if (unknown.length) throw new Error(`No animation named ${unknown.join(", ")}. Known: ${Object.keys(course.films).join(", ")}`);
-const films = (names.length ? names : Object.keys(course.films)).map((key) => course.films[key]());
+const unknown = names.filter((n) => !course[n]);
+if (unknown.length) throw new Error(`No animation named ${unknown.join(", ")}. Known: ${Object.keys(course).join(", ")}`);
+const films = (names.length ? names : Object.keys(course)).map((key) => course[key]());
 const AT_ONCE = 4; // recording is real time; more pages at once starts dropping frames
 
 type Clip = { text: string; wav: string };
 
 /** The sentence's WAV file. The name is a hash of the words, so only changed sentences are spoken again. */
-const wavFile = (s: Sentence) => path.join(CACHE, `${course.cachePrefix}${createHash("sha256").update(s.speech).digest("hex").slice(0, 20)}.wav`);
+const wavFile = (s: Sentence) => path.join(CACHE, `indian-${createHash("sha256").update(s.speech).digest("hex").slice(0, 20)}.wav`);
 
 /** Speaks every sentence that is not in the cache yet. */
 async function speak(sentences: Sentence[]) {
   mkdirSync(CACHE, { recursive: true });
   const jobs = [...new Map(sentences.map((s) => [wavFile(s), { ...s, file: wavFile(s) }])).values()].filter((j) => !existsSync(j.file));
   if (!jobs.length) return;
-  if (!existsSync(course.installed)) throw new Error(`The voice is not installed. Run: ${course.howToInstall}`);
-  const [command, script] = course.speaker;
+  if (!existsSync(PYTHON)) throw new Error("The voice is not installed. See AGENTS.md, section 3.");
   console.log(`Speaking ${jobs.length} sentences`);
-  await Promise.all(
-    Array.from({ length: Math.min(course.voices, jobs.length) }, (_, n) =>
-      new Promise<void>((resolve, reject) => {
-        const child = spawn(command, [script], { stdio: ["pipe", "inherit", "inherit"] });
-        child.on("error", reject);
-        child.on("exit", (code) => (code === 0 ? resolve() : reject(new Error(`${path.basename(script)} exited with code ${code}`))));
-        child.stdin.end(JSON.stringify(jobs.filter((_, i) => i % course.voices === n)));
-      }),
-    ),
-  );
+  await new Promise<void>((resolve, reject) => {
+    const child = spawn(PYTHON, [path.join(VOICE, "indian/speak.py")], { stdio: ["pipe", "inherit", "inherit"] });
+    child.on("error", reject);
+    child.on("exit", (code) => (code === 0 ? resolve() : reject(new Error(`speak.py exited with code ${code}`))));
+    child.stdin.end(JSON.stringify(jobs));
+  });
 }
 
 /** Runs inside the page: draws and records one scene. */
-async function perform({ title, steps, clips, cartoon, mode }: { title: string; steps: Step[]; clips: Clip[][]; cartoon: boolean; mode: "video" | "stills" }): Promise<string[]> {
+async function perform({ title, steps, clips, mode }: { title: string; steps: Step[]; clips: Clip[][]; mode: "video" | "stills" }): Promise<string[]> {
   type Tone = Step["nodes"][number]["tone"];
   const W = 1280, H = 720;
   const STAGE_DOWN = 50; // scenes draw between y = 120 and y = 560; this makes room for the captions above
@@ -102,6 +72,8 @@ async function perform({ title, steps, clips, cartoon, mode }: { title: string; 
     muted: { fill: "#0a0c0f", line: "#2a3038", text: "#8f98a3" },
     alt: { fill: "#3a2a0c", line: "#e8b04b", text: "#ffffff" },
   };
+  /** Quiet boxes and lines would disappear on the dark green of the blackboard. */
+  const boardTones: typeof tones = { ...tones, idle: { fill: "#1d3a30", line: "#8fb0a2", text: "#ffffff" }, muted: { fill: "#172e25", line: "#4f7263", text: "#a9c0b5" } };
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
@@ -178,9 +150,17 @@ async function perform({ title, steps, clips, cartoon, mode }: { title: string; 
     }
     ctx.globalAlpha = 1;
 
-    const nodes = between(prev.nodes, step.nodes, t).map((n) => ({ ...n, x: mix(n.was.x, n.x, t), y: mix(n.was.y, n.y, t), w: mix(n.was.w, n.w, t), h: mix(n.was.h, n.h, t) }));
+    // A diagram on the blackboard and the boxes of a story don't turn into each other.
+    const palette = step.board ? boardTones : tones;
+    const from = Boolean(prev.board) === Boolean(step.board) ? prev : { ...step, nodes: [], edges: [], labels: [] };
+    if (step.board) {
+      ctx.translate(step.board.to[0], step.board.to[1]);
+      ctx.scale(step.board.scale, step.board.scale);
+      ctx.translate(-step.board.from[0], -step.board.from[1]);
+    }
+    const nodes = between(from.nodes, step.nodes, t).map((n) => ({ ...n, x: mix(n.was.x, n.x, t), y: mix(n.was.y, n.y, t), w: mix(n.was.w, n.w, t), h: mix(n.was.h, n.h, t) }));
     const at = new Map(nodes.map((n) => [n.id, n]));
-    for (const e of between(prev.edges ?? [], step.edges ?? [], t)) {
+    for (const e of between(from.edges ?? [], step.edges ?? [], t)) {
       const a = at.get(e.from);
       const b = at.get(e.to);
       if (!a || !b) continue;
@@ -188,7 +168,7 @@ async function perform({ title, steps, clips, cartoon, mode }: { title: string; 
       const [ax, ay] = [a.x + (Math.cos(angle) * a.w) / 2, a.y + (Math.sin(angle) * a.h) / 2];
       const [bx, by] = [b.x - (Math.cos(angle) * b.w) / 2, b.y - (Math.sin(angle) * b.h) / 2];
       ctx.globalAlpha = Math.min(e.alpha, a.alpha, b.alpha);
-      ctx.strokeStyle = ctx.fillStyle = blend(tones[e.was.tone].line, tones[e.tone].line, t);
+      ctx.strokeStyle = ctx.fillStyle = blend(palette[e.was.tone].line, palette[e.tone].line, t);
       ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.moveTo(ax, ay);
@@ -203,22 +183,22 @@ async function perform({ title, steps, clips, cartoon, mode }: { title: string; 
     }
     for (const n of nodes) {
       ctx.globalAlpha = n.alpha;
-      ctx.fillStyle = blend(tones[n.was.tone].fill, tones[n.tone].fill, t);
-      ctx.strokeStyle = blend(tones[n.was.tone].line, tones[n.tone].line, t);
+      ctx.fillStyle = blend(palette[n.was.tone].fill, palette[n.tone].fill, t);
+      ctx.strokeStyle = blend(palette[n.was.tone].line, palette[n.tone].line, t);
       ctx.lineWidth = 3;
       ctx.beginPath();
       if (n.round) ctx.ellipse(n.x, n.y, n.w / 2, n.h / 2, 0, 0, Math.PI * 2);
       else ctx.roundRect(n.x - n.w / 2, n.y - n.h / 2, n.w, n.h, Math.min(10, n.w / 2, n.h / 2));
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = blend(tones[n.was.tone].text, tones[n.tone].text, t);
+      ctx.fillStyle = blend(palette[n.was.tone].text, palette[n.tone].text, t);
       ctx.textAlign = "center";
-      ctx.font = `600 ${cartoon || n.text.length > 3 ? 24 : 32}px ${FONT}`;
+      ctx.font = `600 ${!step.board || n.text.length > 3 ? 24 : 32}px ${FONT}`;
       ctx.fillText(t < 0.5 ? n.was.text : n.text, n.x, n.y + 2);
     }
-    for (const l of between(prev.labels ?? [], step.labels ?? [], t)) {
+    for (const l of between(from.labels ?? [], step.labels ?? [], t)) {
       ctx.globalAlpha = l.alpha;
-      ctx.fillStyle = l.tone === "idle" || l.tone === "muted" ? tones[l.tone].text : tones[l.tone].line;
+      ctx.fillStyle = l.tone === "idle" || l.tone === "muted" ? palette[l.tone].text : palette[l.tone].line;
       ctx.textAlign = l.align ?? "center";
       ctx.font = `600 ${l.size ?? 26}px ${FONT}`;
       ctx.fillText(t < 0.5 ? l.was.text : l.text, mix(l.was.x, l.x, t), mix(l.was.y, l.y, t));
@@ -264,7 +244,7 @@ async function perform({ title, steps, clips, cartoon, mode }: { title: string; 
   await audio.resume();
 
   const stream = new MediaStream([...canvas.captureStream(30).getVideoTracks(), ...sink.stream.getAudioTracks()]);
-  const rec = new MediaRecorder(stream, { mimeType: "video/mp4;codecs=avc1.64001F,mp4a.40.2", videoBitsPerSecond: cartoon ? 600_000 : 250_000, audioBitsPerSecond: 80_000 });
+  const rec = new MediaRecorder(stream, { mimeType: "video/mp4;codecs=avc1.64001F,mp4a.40.2", videoBitsPerSecond: 600_000, audioBitsPerSecond: 80_000 });
   const chunks: Blob[] = [];
   rec.ondataavailable = (e) => chunks.push(e.data);
   draw(steps[0], steps[0], 1, 0, spoken[0].text, 1, 0, 0);
@@ -310,7 +290,7 @@ async function run(browser: Browser, { file, title, steps, said }: Film) {
   await page.addInitScript(`globalThis.__name = (f) => f; globalThis.createArt = ${createArt.toString()}`);
   await page.goto("about:blank");
   const clips = said.map((step) => step.map((s) => ({ text: s.text, wav: stills ? "" : readFileSync(wavFile(s)).toString("base64") })));
-  const out = await page.evaluate(perform, { title, steps, clips, cartoon: course.cartoon, mode: stills ? ("stills" as const) : ("video" as const) });
+  const out = await page.evaluate(perform, { title, steps, clips, mode: stills ? ("stills" as const) : ("video" as const) });
   if (stills) {
     const dir = process.env.STILLS_DIR;
     if (!dir) throw new Error("Set STILLS_DIR to a folder for the images.");

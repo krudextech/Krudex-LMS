@@ -211,17 +211,13 @@ export const explanations: Record<string, string[]> = {
 /** One spoken sentence and the text shown while it is spoken. */
 export type Sentence = { text: string; speech: string };
 
-const LETTERS: Record<string, string> = { a: "eh", b: "bee", c: "see", d: "dee", e: "ee" };
-/** A letter on its own as its name: a speech engine reads "A" as the article "uh". */
-const letter = (l: string) => LETTERS[l.toLowerCase()] ?? l;
-
 /** Rewrites symbols as words, so the voice says "O of n squared" and not "O n two". */
 export function speakable(text: string): string {
   return text
     .replace(/O\(n²\)/g, "O of n squared")
     .replace(/O\(([^)]+)\)/g, "O of $1")
-    .replace(/“(\w)”/g, (_, l: string) => letter(l))
-    .replace(/\{([a-c](?:, [a-c])*)\}/g, (_, set: string) => set.split(", ").map(letter).join(", "))
+    .replace(/“(\w)”/g, (_, l: string) => l.toUpperCase())
+    .replace(/\{([a-c](?:, [a-c])*)\}/g, (_, set: string) => set.toUpperCase())
     .replace(/°/g, " degrees")
     .replace(/(\d) – (\d)/g, "$1 to $2")
     .replace(/(^|\s)-(\d)/g, "$1minus $2")
@@ -235,7 +231,5 @@ export function narrate(key: string, captions: string[]): Sentence[][] {
   const extra = explanations[key];
   if (!extra) throw new Error(`No narration for ${key} in scripts/animations/narration.ts`);
   if (extra.length !== captions.length) throw new Error(`${key} has ${captions.length} steps but ${extra.length} explanations in scripts/animations/narration.ts`);
-  // In union-find the people are called A to F, so there a capital A is a name, never an article.
-  const say = (text: string) => speakable(key === "advanced" ? text.replace(/\bA\b/g, "“a”") : text);
-  return captions.map((caption, i) => `${caption} ${extra[i]}`.split(/(?<=[.?!])\s+/).map((text) => ({ text, speech: say(text) })));
+  return captions.map((caption, i) => `${caption} ${extra[i]}`.split(/(?<=[.?!])\s+/).map((text) => ({ text, speech: speakable(text) })));
 }

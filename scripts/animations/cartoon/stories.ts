@@ -1,17 +1,6 @@
-import type { Art, Edge, Node, Tone } from "../types";
+import { arrows, chip, on, place, type Story } from "./kit";
 
-/** One picture of a cartoon and everything that is said while it is on screen. */
-export type Shot = { say: string; art: Art[]; nodes?: Node[]; edges?: Edge[] };
-export type Story = { title: string; intro: string; shots: Shot[] };
-
-const PEOPLE = ["asha", "ravi", "meera", "cook", "guide", "dada"];
-type Extra = Partial<Omit<Art, "kind" | "x">>;
-const place = (kind: string): Art => ({ id: `place-${kind}`, kind, x: 0, y: 0 });
-/** Something standing on the floor. Give `id` when a picture shows the same kind twice. */
-const on = (kind: string, x: number, extra: Extra = {}): Art => ({ id: kind, kind, x, y: 594, scale: PEOPLE.includes(kind) ? 1.1 : 1, ...extra });
-const chip = (id: string, x: number, y: number, text: string, tone: Tone = "active", w = 60 + text.length * 14): Node => ({ id, x, y, w, h: 54, text, tone });
-const arrows = (...pairs: string[]): Edge[] => pairs.map((p) => ({ id: p, from: p.split(">")[0], to: p.split(">")[1], tone: "active", arrow: true }));
-
+/** The cartoons of the System Design course. */
 export const stories: Record<string, Story> = {
   approach: {
     title: "Think like an architect",

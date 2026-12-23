@@ -128,6 +128,14 @@ export function createArt(ctx: CanvasRenderingContext2D) {
     server(time, { text }) { box(-46, -116, 92, 116, 8, "#39465a"); for (let k = 0; k < 3; k++) { box(-36, -104 + k * 34, 72, 25, 4, "#222b38"); disc(-24, -91 + k * 34, 4, 4, text === "down" ? "#e05a3c" : Math.sin(time * 5 + k * 2) > -0.3 ? "#5bc783" : "#2f6b45"); line([[-10, -91 + k * 34], [26, -91 + k * 34]], 4, "#56657c"); } },
     cross() { line([[-30, -70], [30, -10]], 14, "#e05a3c"); line([[30, -70], [-30, -10]], 14, "#e05a3c"); },
     tick() { line([[-32, -40], [-8, -14], [34, -70]], 14, "#5bc783"); },
+    plates(time, { text }) { const n = Number(text ?? 4); for (let k = 0; k < n; k++) { disc(0, -8 - k * 14, 58, 11, "#c9d6e2"); disc(0, -11 - k * 14, 58, 11, "#f4f8fb"); disc(0, -11 - k * 14, 36, 6, "#d5e2ee"); } },
+    coin(time, { text }) { disc(0, -30, 30, 30, "#c98a1c"); disc(0, -30, 25, 25, "#f3b63f"); write(text ?? "1", 0, -29, 28, "#6b4300"); },
+    bag() { box(-46, -84, 92, 84, 16, "#2f8f83"); box(-30, -46, 60, 38, 9, "#23736a"); arc(0, -84, 22, Math.PI, 0, 8, "#23736a"); box(-7, -52, 14, 12, 3, "#f3b63f"); },
+    signpost(time, { text }) { box(-5, -110, 10, 110, 2, "#7a4a2b"); poly("#f3e6c8", [[-52, -128], [36, -128], [58, -106], [36, -84], [-52, -84]]); write(text ?? "", -6, -105, 22, "#5a3511", 80); },
+    wall(time, { text }) { const h = Number(text ?? 1) * 62; box(-40, -h, 80, h, 2, "#b8643f"); for (let y = 0; y < h; y += 20.6) { line([[-38, -y], [38, -y]], 2, "#8f4a2c"); const shift = Math.round(y / 20.6) % 2 ? 0 : 20; for (const x of [-20, 20]) if (y + 20 <= h + 1) line([[x - shift + 10, -y], [x - shift + 10, -y - 20]], 2, "#8f4a2c"); } },
+    water(time, { text }) { const h = Number(text ?? 1) * 62; const a = ctx.globalAlpha; ctx.globalAlpha = a * 0.85; box(-40, -h, 80, h, 0, "#4a9ede"); ctx.globalAlpha = a; line([[-38, -h + Math.sin(time * 3) * 2], [0, -h - Math.sin(time * 3) * 2], [38, -h + Math.sin(time * 3) * 2]], 4, "#bfe3f5"); },
+    frame(time, { text }) { const w = Number(text ?? 300); ctx.strokeStyle = "#f3b63f"; ctx.lineWidth = 10; ctx.beginPath(); ctx.roundRect(-w / 2, -290, w, 296, 12); ctx.stroke(); },
+    trophy() { poly("#f3b63f", [[-30, -96], [30, -96], [20, -46], [-20, -46]]); arc(-30, -80, 14, 1.2, 4.8, 7, "#f3b63f"); arc(30, -80, 14, -1.7, 1.9, 7, "#f3b63f"); box(-6, -48, 12, 26, 2, "#c98a1c"); box(-26, -24, 52, 24, 4, "#7a4a2b"); },
     tree() { box(-8, -60, 16, 60, 3, "#7a4a2b"); disc(0, -92, 44, 42, "#3d8a55"); disc(-24, -74, 26, 24, "#357a4b"); disc(24, -76, 28, 25, "#46995f"); },
   };
   const room = (wall: string, floor: string) => { box(48, 122, 1184, 488, 18, wall); box(48, 556, 1184, 54, 0, floor); box(48, 556, 1184, 5, 0, "rgba(255,255,255,.14)"); };
@@ -138,6 +146,7 @@ export function createArt(ctx: CanvasRenderingContext2D) {
     street(time) { box(48, 122, 1184, 488, 18, "#4a86b8"); disc(1120, 190, 36, 36, "#ffe08a"); for (const [i, h] of [150, 210, 120, 180, 240, 140, 200, 160].entries()) box(70 + i * 146, 520 - h, 120, h + 40, 4, i % 2 ? "#3a6d97" : "#417aa6"); const a = ctx.globalAlpha; ctx.globalAlpha = a * 0.8; for (const k of [0, 1]) { const x = 100 + ((time * 14 + k * 560) % 1060); disc(x, 190 + k * 40, 34, 13, "#dcebf6"); disc(x + 24, 182 + k * 40, 26, 14, "#dcebf6"); } ctx.globalAlpha = a; box(48, 520, 1184, 90, 0, "#4b5058"); for (let k = 0; k < 12; k++) box(70 + k * 100, 580, 52, 6, 2, "#d9d3b8"); },
     night() { box(48, 122, 1184, 488, 18, "#1a2340"); disc(1120, 195, 32, 32, "#f4ecc8"); disc(1107, 187, 28, 28, "#1a2340"); for (let k = 0; k < 26; k++) disc(80 + ((k * 197) % 1120), 145 + ((k * 83) % 190), 1.8, 1.8, "#ffffff"); box(48, 556, 1184, 54, 0, "#38304a"); },
     map() { box(48, 122, 1184, 488, 18, "#cfe3c4"); poly("#8cc4e6", [[48, 470], [420, 420], [760, 520], [1232, 430], [1232, 480], [760, 570], [420, 470], [48, 520]]); for (let k = 1; k < 8; k++) line([[48 + k * 148, 122], [48 + k * 148, 610]], 3, "#a5bf99"); for (let k = 1; k < 4; k++) line([[48, 122 + k * 122], [1232, 122 + k * 122]], 3, "#a5bf99"); },
+    classroom() { room("#3b5a6e", "#8a6a4a"); box(62, 134, 1040, 440, 10, "#9a6a3c"); box(74, 146, 1016, 416, 4, "#12261e"); box(500, 562, 160, 10, 3, "#c98a4d"); box(520, 556, 34, 7, 2, "#ffffff"); box(566, 556, 26, 7, 2, "#f3b63f"); },
     plain() { box(48, 122, 1184, 488, 18, "#1b2836"); },
   };
   function draw(kind: string, time: number, o: Options) {
