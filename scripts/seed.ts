@@ -1,5 +1,6 @@
 // Loads the demo data in scripts/seed-data.ts into the local Supabase stack.
 // Run: pnpm seed   (reads .env.local). Safe to re-run: seed courses and users are deleted and recreated.
+// Run: pnpm seed --add <course key>...   adds only those courses, deletes nothing and leaves accounts alone.
 // Uses the service-role key, so RLS is bypassed but every trigger (completion, certificates, notifications) still runs.
 import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
@@ -29,6 +30,13 @@ const db = createClient<Database>(url, env("SUPABASE_SERVICE_ROLE_KEY"), {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 const password = env("SEED_PASSWORD");
+const addAt = process.argv.indexOf("--add");
+/** Course keys to add to a database that is already seeded; null = reload everything. */
+const addKeys = addAt < 0 ? null : process.argv.slice(addAt + 1);
+if (addKeys) {
+  const unknown = addKeys.filter((k) => !data.courses.some((c) => c.key === k));
+  if (!addKeys.length || unknown.length) throw new Error(`--add needs course keys from: ${data.courses.map((c) => c.key).join(", ")}`);
+}
 
 type Result = { data: unknown; error: { message: string } | null };
 // Supabase results are unions of a success branch (error: null) and a failure branch; return the success data.
@@ -74,7 +82,13 @@ async function wipe() {
 }
 
 async function seed() {
-  await wipe();
+  if (addKeys) {
+    const slugs = data.courses.filter((c) => addKeys.includes(c.key)).map((c) => c.slug);
+    const there = must(await db.from("courses").select("slug").in("slug", slugs), "find courses");
+    if (there.length) throw new Error(`already loaded: ${there.map((c) => c.slug).join(", ")}`);
+  } else {
+    await wipe();
+  }
 
   // Categories (upsert keeps ids stable across re-runs).
   const cats = must(
@@ -85,7 +99,14 @@ async function seed() {
 
   // Users: the auth trigger creates profiles + profile_private; we then fill them in.
   const userId = new Map<string, string>();
-  for (const [i, u] of data.users.entries()) {
+  if (addKeys) {
+    const { users } = must(await db.auth.admin.listUsers({ perPage: 1000 }), "list users");
+    for (const u of data.users) {
+      const found = users.find((x) => x.email === u.email);
+      if (found) userId.set(u.key, found.id);
+    }
+  }
+  for (const [i, u] of addKeys ? [] : data.users.entries()) {
     const created = must(
       await db.auth.admin.createUser({
         email: u.email,
@@ -121,6 +142,7 @@ async function seed() {
   const lessonKind = new Map<string, string>();
   const curriculum = new Map<string, string[]>(); // course key -> lesson keys in order
   for (const [i, c] of data.courses.entries()) {
+    if (addKeys && !addKeys.includes(c.key)) continue;
     const course = must(
       await db
         .from("courses")
@@ -222,6 +244,10 @@ async function seed() {
       }
     }
     curriculum.set(c.key, order);
+  }
+  if (addKeys) {
+    console.log(`Added ${[...curriculum].map(([key, lessons]) => `${key} (${lessons.length} lessons)`).join(", ")}`);
+    return;
   }
   const exercise = new Map(data.courses.flatMap((c) => c.modules.flatMap((m) => m.lessons.flatMap((l) => (l.code ? [[l.key, l.code.solution.javascript] as const] : [])))));
   const lid = (key: string) => lessonId.get(key) ?? fail(`unknown lesson ${key}`);
