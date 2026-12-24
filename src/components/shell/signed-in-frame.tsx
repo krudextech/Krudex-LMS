@@ -2,11 +2,12 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { NoAccess, Skeleton } from "@/components/ui";
 import { signOut } from "@/features/auth/actions";
+import { countUnread } from "@/features/notifications/queries";
 import { isAdmin, isInstructor, requireUser, type CurrentUser } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
 import { AdminShell } from "./admin-shell";
 import { AppShell } from "./app-shell";
 import { StudioShell } from "./studio-shell";
+import { Wordmark } from "./wordmark";
 
 type Area = "app" | "studio" | "admin";
 
@@ -65,14 +66,8 @@ export async function SignedInFrame({ area, children }: { area: Area; children: 
     );
   }
 
-  const supabase = await createClient();
-  const { count } = await supabase
-    .from("notifications")
-    .select("id", { count: "exact", head: true })
-    .eq("user_id", user.id)
-    .is("read_at", null);
   return (
-    <AppShell user={shellUser(user)} unreadCount={count ?? 0} signOutAction={signOut}>
+    <AppShell user={shellUser(user)} unreadCount={await countUnread(user.id)} signOutAction={signOut}>
       {body}
     </AppShell>
   );
@@ -82,7 +77,12 @@ export async function SignedInFrame({ area, children }: { area: Area; children: 
 export function FrameSkeleton() {
   return (
     <div aria-busy="true" aria-label="Loading" className="flex flex-1 flex-col">
-      <div className="h-16 border-b border-border" />
+      <div className="border-b border-border">
+        <div className="mx-auto flex h-16 max-w-6xl items-center px-4">
+          <Wordmark href={null} className="text-3xl" />
+          <Skeleton className="ml-auto size-8 rounded-full" />
+        </div>
+      </div>
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-8">
         <Skeleton className="h-9 w-64" />
         <Skeleton className="h-5 w-96 max-w-full" />

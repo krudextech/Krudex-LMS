@@ -6,9 +6,14 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
 
 const variants = {
-  top: "inline-flex items-center rounded-control px-3 py-2 text-sm font-medium text-muted hover:text-text",
-  side: "flex items-center gap-3 rounded-control px-3 py-2 text-sm font-medium text-muted hover:bg-surface-2 hover:text-text",
-  tab: "flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-muted",
+  // Fills the header's height, so the current page's bar sits on the header's bottom edge.
+  top:
+    "relative inline-flex h-16 items-center px-3 text-sm font-medium text-muted hover:text-text aria-[current=page]:text-text " +
+    "after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-transparent aria-[current=page]:after:bg-accent",
+  side:
+    "flex items-center gap-3 rounded-control px-3 py-2 text-sm font-medium text-muted hover:bg-surface-2 hover:text-text " +
+    "aria-[current=page]:bg-accent-soft aria-[current=page]:text-accent",
+  tab: "flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-muted aria-[current=page]:text-accent",
 } as const;
 
 type NavLinkProps = Omit<ComponentProps<typeof Link>, "href"> & {
@@ -21,7 +26,7 @@ type NavLinkProps = Omit<ComponentProps<typeof Link>, "href"> & {
 };
 
 /**
- * A link that marks itself with aria-current="page" and an accent fill when its route is active.
+ * A link that marks itself with aria-current="page" and stands out when its route is active.
  * The pathname is request data under cacheComponents, so the active state streams in behind Suspense;
  * the plain link is the static fallback and keeps the shell prerenderable on dynamic routes.
  */
@@ -44,7 +49,7 @@ function StyledLink({ href, variant, active, className, ...props }: Omit<NavLink
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={cn(variants[variant], variant !== "tab" && "aria-[current=page]:bg-accent-soft", "aria-[current=page]:text-accent", className)}
+      className={cn(variants[variant], className)}
       {...props}
     />
   );

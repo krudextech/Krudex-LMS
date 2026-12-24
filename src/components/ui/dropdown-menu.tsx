@@ -4,6 +4,7 @@ import { cn } from "@/lib/cn";
 
 export const DropdownMenu = DropdownMenuPrimitive.Root;
 export const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
+export const DropdownMenuRadioGroup = DropdownMenuPrimitive.RadioGroup;
 
 export function DropdownMenuContent({
   className,
@@ -35,6 +36,21 @@ export function DropdownMenuItem({ variant = "default", className, ...props }: D
         "flex w-full cursor-default items-center gap-2 rounded-control px-3 py-2 text-left text-sm outline-none",
         "data-[highlighted]:bg-accent-soft data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         variant === "danger" ? "text-danger" : "text-text",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/** One choice of a DropdownMenuRadioGroup laid out in a row. Choosing it keeps the menu open, so the effect can be seen. */
+export function DropdownMenuRadioItem({ className, ...props }: ComponentProps<typeof DropdownMenuPrimitive.RadioItem>) {
+  return (
+    <DropdownMenuPrimitive.RadioItem
+      onSelect={(event) => event.preventDefault()}
+      className={cn(
+        "flex flex-1 cursor-default flex-col items-center gap-1 rounded-control border border-transparent px-2 py-2 text-xs font-medium text-muted outline-none",
+        "data-[highlighted]:border-border-strong data-[state=checked]:bg-accent-soft data-[state=checked]:text-accent",
         className,
       )}
       {...props}

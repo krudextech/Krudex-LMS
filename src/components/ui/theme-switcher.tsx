@@ -5,7 +5,7 @@ import { Monitor, Moon, Sun } from "lucide-react";
 import { RadioGroup } from "radix-ui";
 import { THEME_COOKIE, type ThemeChoice } from "@/lib/theme";
 
-const options = [
+export const THEME_OPTIONS = [
   { value: "system", label: "System", Icon: Monitor },
   { value: "light", label: "Light", Icon: Sun },
   { value: "dark", label: "Dark", Icon: Moon },
@@ -27,7 +27,7 @@ function getSnapshot(): ThemeChoice {
 
 const getServerSnapshot = (): ThemeChoice => "system";
 
-function applyTheme(choice: ThemeChoice) {
+export function applyTheme(choice: ThemeChoice) {
   if (choice === "system") {
     document.cookie = `${THEME_COOKIE}=; path=/; max-age=0; SameSite=Lax`;
     delete document.documentElement.dataset.theme;
@@ -37,8 +37,12 @@ function applyTheme(choice: ThemeChoice) {
   }
 }
 
+export function useTheme(): ThemeChoice {
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+}
+
 export function ThemeSwitcher() {
-  const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const theme = useTheme();
 
   return (
     <RadioGroup.Root
@@ -47,7 +51,7 @@ export function ThemeSwitcher() {
       onValueChange={(value) => applyTheme(value as ThemeChoice)}
       className="inline-flex rounded-control border border-border-strong bg-surface p-1"
     >
-      {options.map(({ value, label, Icon }) => (
+      {THEME_OPTIONS.map(({ value, label, Icon }) => (
         <RadioGroup.Item
           key={value}
           value={value}

@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import type { CSSProperties } from "react";
 import { Search } from "lucide-react";
 import { EmptyCertificates, HeroMark, HeroStudy, OnboardingInterests } from "@/components/art";
+import { Tagline } from "@/components/shell/wordmark";
 import { Button, Field, Input } from "@/components/ui";
 import {
   CategoriesSkeleton,
@@ -60,7 +61,10 @@ export default function HomePage() {
             </Button>
           </form>
         </div>
-        <SearchDemo />
+        <div className="flex flex-col items-center gap-6">
+          <HeroMark className="aspect-[4/3] w-full max-w-xs lg:max-w-xl" />
+          <Tagline className="krx-hero-tagline" />
+        </div>
       </section>
 
       <section aria-labelledby="categories-heading" className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10">
@@ -159,7 +163,7 @@ export default function HomePage() {
               <Link href="/signup">Create your free account</Link>
             </Button>
           </div>
-          <HeroMark className="aspect-[4/3] w-full max-w-xs justify-self-center md:max-w-md" />
+          <SearchDemo />
         </div>
       </section>
     </>

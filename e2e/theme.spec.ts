@@ -50,7 +50,7 @@ test("the app follows the device again after leaving a public page", async ({ pa
   await page.goto("/courses");
   expect(await bg(page)).toBe("#000000");
   await page.getByRole("link", { name: "My learning" }).click();
-  await page.waitForURL(/\/dashboard/);
+  await page.waitForURL(/\/my-learning/);
   await expect.poll(() => bg(page)).toBe("#fafafa");
 });
 

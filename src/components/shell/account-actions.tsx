@@ -1,20 +1,34 @@
-import Link from "next/link";
-import { Button } from "@/components/ui";
 import { signOut } from "@/features/auth/actions";
+import { countUnread } from "@/features/notifications/queries";
 import { getCurrentUser } from "@/lib/auth";
-import { GuestActions } from "./marketing-shell";
-import { UserMenu } from "./user-menu";
+import { HideOnCoursePage } from "./hide-on-course-page";
+import { LearnerActions, LearnerNav, LearnerTabBar } from "./learner-nav";
+import { GuestActions, GuestNav } from "./marketing-shell";
 
-/** Marketing header actions: guest buttons, or "My learning" + account menu when signed in. Render inside <Suspense>. */
+// The parts of the public pages' shell that depend on the session. Render each inside <Suspense>.
+
+/** The learner's own links when signed in, so opening the catalog does not swap the navigation. */
+export async function AccountNav() {
+  return (await getCurrentUser()) ? <LearnerNav /> : <GuestNav />;
+}
+
 export async function AccountActions() {
   const user = await getCurrentUser();
   if (!user) return <GuestActions />;
   return (
-    <>
-      <Button asChild variant="ghost" size="sm" className="max-sm:hidden">
-        <Link href="/dashboard">My learning</Link>
-      </Button>
-      <UserMenu user={{ fullName: user.fullName, avatarUrl: user.avatarUrl, role: user.role }} signOutAction={signOut} />
-    </>
+    <LearnerActions
+      user={{ fullName: user.fullName, avatarUrl: user.avatarUrl, role: user.role }}
+      unreadCount={await countUnread(user.id)}
+      signOutAction={signOut}
+    />
+  );
+}
+
+export async function AccountTabBar() {
+  if (!(await getCurrentUser())) return null;
+  return (
+    <HideOnCoursePage>
+      <LearnerTabBar />
+    </HideOnCoursePage>
   );
 }

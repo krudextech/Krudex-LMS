@@ -2,6 +2,7 @@ import { cache } from "react";
 import type { Database } from "@/lib/database.types";
 import { LENGTH_BUCKETS } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
+import { toSearchQuery } from "./search-query";
 import { PAGE_SIZE, certificateCode, type CatalogFilters } from "./schemas";
 
 // Reads cookies through createClient(), so every caller renders inside <Suspense>.
@@ -84,7 +85,10 @@ export async function searchCourses(f: CatalogFilters): Promise<CatalogPage> {
   const supabase = await createClient();
   // RLS would hide other people's drafts from visitors, but instructors and admins can see them, so filter explicitly.
   let query = supabase.from("course_cards").select(CARD_COLUMNS, { count: "exact" }).eq("status", "published");
-  if (f.q) query = query.textSearch("search", f.q, { type: "websearch", config: "english" });
+  if (f.q) {
+    const { query: words, type } = toSearchQuery(f.q);
+    query = query.textSearch("search", words, { type, config: "english" });
+  }
   if (f.category) query = query.eq("category_slug", f.category);
   if (f.level) query = query.eq("level", f.level);
   if (f.length) {

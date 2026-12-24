@@ -19,6 +19,14 @@ test("landing renders the hero and a working search", async ({ page }) => {
   expect(await hasNoHorizontalOverflow(page)).toBe(true);
 });
 
+test("the X slides together in the landing hero, without scrolling, on every screen size", async ({ page }) => {
+  await page.goto("/");
+  const mark = page.locator("[data-hero-mark]");
+  await expect(mark).toBeInViewport({ ratio: 0.5 });
+  const names = await mark.evaluate((el) => [".krx-chevron-left", ".krx-chevron-right"].map((s) => getComputedStyle(el.querySelector(s)!).animationName));
+  expect(names).toEqual(["krx-from-left", "krx-from-right"]);
+});
+
 test("landing hero is fully visible with reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");

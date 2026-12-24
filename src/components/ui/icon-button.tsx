@@ -1,3 +1,7 @@
+"use client";
+
+// Client on purpose: as a server component it renders to a Tooltip before an `asChild` trigger around it (SheetTrigger) can add its click handler, so the click was lost.
+
 import { cn } from "@/lib/cn";
 import { Button, type ButtonProps } from "./button";
 import { Tooltip } from "./tooltip";

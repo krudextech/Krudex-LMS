@@ -69,7 +69,7 @@ export function SidebarShell({ area, items, user, signOutAction, children }: Sid
               </SheetContent>
             </Sheet>
           </div>
-          <Wordmark href="/dashboard" />
+          <Wordmark href="/dashboard" className="text-3xl" />
           <Badge variant="accent">{area}</Badge>
           <div className="ml-auto">
             <UserMenu user={user} signOutAction={signOutAction} />

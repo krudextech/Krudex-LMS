@@ -4,6 +4,8 @@ import { z } from "zod";
 import { fail, ok, type ActionResult } from "@/lib/action";
 import { getMediaUrl } from "@/features/media/actions";
 import { createClient } from "@/lib/supabase/server";
+import { getFeaturedCategories, getPopularCourses, searchCourses, type CourseCardData } from "./queries";
+import { catalogFilters } from "./schemas";
 
 export type VideoSource = { mode: "file" | "embed" | "link"; url: string };
 
@@ -14,6 +16,33 @@ export type PreviewLesson = {
   video: VideoSource | null;
   bodyMd: string | null;
 };
+
+export type QuickSearch = {
+  topics: { slug: string; name: string; glyph: string }[];
+  courses: { slug: string; title: string; topic: string | null; level: NonNullable<CourseCardData["level"]>; durationSec: number | null }[];
+  total: number;
+};
+
+const QUICK_RESULTS = 5;
+
+/** What the header search shows: the best matches, or topics and popular courses before anything is typed. */
+export async function quickSearch(text: string): Promise<ActionResult<QuickSearch>> {
+  const filters = catalogFilters.safeParse({ q: text, sort: "popular" });
+  if (!filters.success) return fail("VALIDATION", "Type a course, topic or skill.");
+  const brief = (courses: CourseCardData[]) =>
+    courses.map((c) => ({ slug: c.slug!, title: c.title!, topic: c.category_name, level: c.level!, durationSec: c.duration_sec }));
+  try {
+    if (filters.data.q) {
+      const { courses, total } = await searchCourses(filters.data);
+      return ok({ topics: [], courses: brief(courses.slice(0, QUICK_RESULTS)), total });
+    }
+    const [topics, popular] = await Promise.all([getFeaturedCategories(), getPopularCourses()]);
+    return ok({ topics: topics.map(({ slug, name, glyph }) => ({ slug, name, glyph })), courses: brief(popular), total: popular.length });
+  } catch (error) {
+    console.error("[quickSearch]", error);
+    return fail("INTERNAL", "Search isn't responding. Try again in a moment.");
+  }
+}
 
 // Ids are interpolated into a URL, so only accept what real ids look like.
 function embed(base: string, id: string | null | undefined): VideoSource | null {

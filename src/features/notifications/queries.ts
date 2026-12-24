@@ -18,3 +18,13 @@ export async function listNotifications(userId: string) {
   if (error) throw new Error(`Could not load your notifications: ${error.message}`);
   return data;
 }
+
+export async function countUnread(userId: string): Promise<number> {
+  const supabase = await createClient();
+  const { count } = await supabase
+    .from("notifications")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .is("read_at", null);
+  return count ?? 0;
+}
