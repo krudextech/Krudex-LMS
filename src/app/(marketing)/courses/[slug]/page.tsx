@@ -4,14 +4,14 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ChevronLeft, CircleCheck, Clock, Eye, Layers, Users } from "lucide-react";
 import { CourseThumb } from "@/components/course-thumb";
-import { Avatar, Badge, Card, CountUp } from "@/components/ui";
+import { Avatar, Card, CountUp } from "@/components/ui";
 import { EnrollPanel, EnrollPanelSkeleton } from "@/features/catalog/components/enroll-panel";
 import { Syllabus } from "@/features/catalog/components/syllabus";
 import { Rating } from "@/features/community/components/rating";
 import { ReviewsSection, ReviewsSkeleton } from "@/features/community/components/reviews-section";
 import { getCourseDetail } from "@/features/catalog/queries";
 import { getCurrentUser, isAdmin } from "@/lib/auth";
-import { formatDuration, LEVEL_LABEL } from "@/lib/format";
+import { formatDuration, topicAndLevel } from "@/lib/format";
 import { publicUrl } from "@/lib/storage";
 
 export async function generateMetadata({ params }: PageProps<"/courses/[slug]">): Promise<Metadata> {
@@ -55,15 +55,12 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
               <ChevronLeft strokeWidth={1.5} aria-hidden="true" className="size-4" />
               All courses
             </Link>
-            <div className="flex flex-wrap items-center gap-2">
-              {course.categories && <Badge variant="accent">{course.categories.name}</Badge>}
-            </div>
-            <h1 className="text-3xl sm:text-4xl">{course.title}</h1>
+            <h1 className="text-3xl sm:text-5xl">{course.title}</h1>
             {course.subtitle && <p className="max-w-prose text-lg text-muted">{course.subtitle}</p>}
             <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-text">
               <li className="flex items-center gap-2">
                 <Layers strokeWidth={1.5} aria-hidden="true" className="size-4 text-muted" />
-                {LEVEL_LABEL[course.level]}
+                {topicAndLevel(course.categories?.name ?? null, course.level)}
               </li>
               <li className="flex items-center gap-2">
                 <Clock strokeWidth={1.5} aria-hidden="true" className="size-4 text-muted" />
@@ -89,27 +86,14 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
             </p>
           </header>
 
-          <CourseThumb title={course.title} coverPath={course.cover_path} coverSeed={course.cover_seed} categoryName={course.categories?.name} />
-
-          <section aria-labelledby="about-heading" className="flex flex-col gap-3">
-            <h2 id="about-heading" className="text-2xl">
-              About this course
-            </h2>
-            <div className="flex max-w-[var(--measure)] flex-col gap-4">
-              {paragraphs.map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
-            </div>
-          </section>
-
           {course.outcomes.length > 0 && (
-            <section aria-labelledby="outcomes-heading" className="flex flex-col gap-3">
+            <section aria-labelledby="outcomes-heading" className="flex flex-col gap-4 rounded-card border border-border bg-surface p-4 sm:p-6">
               <h2 id="outcomes-heading" className="text-2xl">
                 What you&rsquo;ll learn
               </h2>
-              <ul className="grid max-w-[var(--measure)] gap-3">
+              <ul className="grid gap-x-8 gap-y-3 md:grid-cols-2">
                 {course.outcomes.map((outcome) => (
-                  <li key={outcome} className="flex items-start gap-3">
+                  <li key={outcome} className="flex items-start gap-3 text-sm">
                     <CircleCheck strokeWidth={1.5} aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-success" />
                     <span>{outcome}</span>
                   </li>
@@ -129,6 +113,17 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
             )}
           </section>
 
+          <section aria-labelledby="about-heading" className="flex flex-col gap-3">
+            <h2 id="about-heading" className="text-2xl">
+              About this course
+            </h2>
+            <div className="flex max-w-[var(--measure)] flex-col gap-4">
+              {paragraphs.map((p, i) => (
+                <p key={i}>{p}</p>
+              ))}
+            </div>
+          </section>
+
           <section aria-labelledby="reviews-heading" className="flex flex-col gap-3">
             <h2 id="reviews-heading" className="text-2xl">
               Reviews
@@ -143,12 +138,7 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
               Your instructor
             </h2>
             <Card className="flex flex-col gap-4 sm:flex-row">
-              <Avatar
-                name={instructor.full_name}
-                src={instructor.avatar_path ? publicUrl("avatars", instructor.avatar_path) : null}
-                alt=""
-                size="lg"
-              />
+              <Avatar name={instructor.full_name} src={instructor.avatar_path ? publicUrl("avatars", instructor.avatar_path) : null} alt="" size="lg" />
               <div className="flex min-w-0 flex-col gap-1">
                 <p className="font-semibold text-text">{instructor.full_name}</p>
                 {instructor.bio && <p className="max-w-prose text-sm text-muted">{instructor.bio}</p>}
@@ -160,11 +150,22 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
         {/* Desktop: sticky right column. Mobile: sticks to the bottom of the viewport while the page scrolls, then settles above the footer. */}
         <aside
           aria-label="Enrollment"
-          className="z-20 max-lg:sticky max-lg:bottom-0 max-lg:-mx-4 max-lg:border-t max-lg:border-border max-lg:bg-bg max-lg:p-4 lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1 lg:self-start lg:rounded-card lg:border lg:border-border lg:bg-surface lg:p-6"
+          className="z-20 max-lg:sticky max-lg:bottom-0 max-lg:-mx-4 max-lg:border-t max-lg:border-border max-lg:bg-bg max-lg:p-4 lg:sticky lg:top-22 lg:col-start-2 lg:row-start-1 lg:self-start lg:overflow-hidden lg:rounded-card lg:border lg:border-border lg:bg-surface"
         >
-          <Suspense fallback={<EnrollPanelSkeleton />}>
-            <EnrollPanel course={course} />
-          </Suspense>
+          <div className="max-lg:hidden">
+            <CourseThumb
+              title={course.title}
+              coverPath={course.cover_path}
+              coverSeed={course.cover_seed}
+              categoryName={course.categories?.name}
+              className="rounded-none"
+            />
+          </div>
+          <div className="lg:p-6">
+            <Suspense fallback={<EnrollPanelSkeleton />}>
+              <EnrollPanel course={course} />
+            </Suspense>
+          </div>
         </aside>
       </div>
     </div>

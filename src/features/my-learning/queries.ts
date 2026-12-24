@@ -1,6 +1,7 @@
 import { CARD_COLUMNS, type CourseCardData } from "@/features/catalog/queries";
 import { dueDay, isLate } from "@/features/planner/schedule";
 import type { CurrentUser } from "@/lib/auth";
+import type { Database } from "@/lib/database.types";
 import { createClient } from "@/lib/supabase/server";
 
 // Everything here reads the session, so render callers inside <Suspense>. Several tables are also readable by
@@ -102,6 +103,26 @@ export async function isSaved(user: CurrentUser, courseId: string): Promise<bool
   const supabase = await createClient();
   const { data } = await supabase.from("saved_courses").select("course_id").eq("user_id", user.id).eq("course_id", courseId).maybeSingle();
   return Boolean(data);
+}
+
+export type OutlineLesson = { id: string; title: string; kind: Database["public"]["Enums"]["lesson_kind"]; durationSec: number; done: boolean };
+export type OutlineModule = { id: string; title: string; lessons: OutlineLesson[] };
+
+/** A course's modules and lessons in order, with this learner's completions. */
+export async function getOutline(user: CurrentUser, courseId: string): Promise<OutlineModule[]> {
+  const supabase = await createClient();
+  const [modules, progress] = await Promise.all([
+    supabase.from("modules").select("id, title, position, lessons(id, title, kind, position, duration_sec)").eq("course_id", courseId).order("position"),
+    supabase.from("lesson_progress").select("lesson_id").eq("user_id", user.id).eq("course_id", courseId).eq("status", "completed"),
+  ]);
+  const done = new Set(check("your progress", progress).map((p) => p.lesson_id));
+  return check("the lessons", modules).map((m) => ({
+    id: m.id,
+    title: m.title,
+    lessons: [...m.lessons]
+      .sort((a, b) => a.position - b.position)
+      .map((l) => ({ id: l.id, title: l.title, kind: l.kind, durationSec: l.duration_sec, done: done.has(l.id) })),
+  }));
 }
 
 export async function getAnnouncements(courseId: string) {

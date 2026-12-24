@@ -58,6 +58,8 @@
     color: var(--text);
     font-family: var(--font-sans);
     -webkit-text-size-adjust: 100%;
+    /* Keeps focused controls and #anchors clear of the sticky header. */
+    scroll-padding-top: 5rem;
   }
 
   body {

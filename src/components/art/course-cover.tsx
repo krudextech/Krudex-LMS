@@ -1,4 +1,5 @@
 import { X_LEFT, X_MAX_X, X_MIN_X, X_RIGHT } from "@/components/shell/wordmark";
+import { CoverMotif } from "./cover-motif";
 import { ArtSvg } from "./illustrations";
 import { createRandom, hashString } from "./random";
 
@@ -85,13 +86,26 @@ export type CourseCoverProps = {
   variant?: "card" | "share";
   className?: string;
   preserveAspectRatio?: string;
+  /** Draws the category's picture without any lettering, for places that already print the title beside the cover. */
+  artOnly?: boolean;
 };
 
-export function CourseCover({ seed, title, categoryName, variant = "card", className, preserveAspectRatio }: CourseCoverProps) {
+export function CourseCover({ seed, title, categoryName, variant = "card", className, preserveAspectRatio, artOnly = false }: CourseCoverProps) {
   const { width, height } = SIZES[variant];
   const scale = width / SPACE_WIDTH;
   const spaceHeight = height / scale;
   const { bg, chevron } = COVER_PALETTE[coverPaletteIndex(categoryName, seed)];
+
+  if (artOnly) {
+    return (
+      <ArtSvg viewBox={`0 0 ${width} ${height}`} className={className} nonScaling={false} preserveAspectRatio={preserveAspectRatio}>
+        <g transform={scale === 1 ? undefined : `scale(${scale})`}>
+          <rect width={SPACE_WIDTH} height={spaceHeight} fill={bg} stroke="none" />
+          <CoverMotif category={categoryName} seed={seed} color={chevron} />
+        </g>
+      </ArtSvg>
+    );
+  }
 
   const rnd = createRandom(seed);
   const big = rnd.int(32, 44) / 10;

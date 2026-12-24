@@ -199,11 +199,13 @@
 @keyframes krx-up {
   from { opacity: 0; transform: translateY(12px); }
 }
+/* Position only, never opacity: a section that has not been scrolled to yet must still be readable
+   (print, full-page capture, find in page). */
 @keyframes krx-reveal {
-  from { opacity: 0; transform: translateY(16px); }
+  from { transform: translateY(16px); }
 }
 @keyframes krx-tilt-in {
-  from { opacity: 0; transform: perspective(1200px) rotateX(14deg) translateY(24px); }
+  from { transform: perspective(1200px) rotateX(14deg) translateY(24px); }
 }
 @keyframes krx-fade {
   from { opacity: 0; }
@@ -274,10 +276,7 @@
     animation: none;
   }
   @supports (animation-timeline: view()) {
-    .krx-reveal {
-      animation-name: krx-fade;
-    }
-    /* The tilt is static under reduced motion. */
+    .krx-reveal,
     .krx-tilt-in {
       animation: none;
     }

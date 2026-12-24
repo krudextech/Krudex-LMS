@@ -31,7 +31,7 @@ export function AppShell({ user, unreadCount, signOutAction, children }: AppShel
   return (
     <>
       <SkipLink />
-      <header className="border-b border-border bg-bg">
+      <header className="sticky top-0 z-40 border-b border-border bg-bg">
         <div className="mx-auto flex h-16 max-w-6xl items-center px-4">
           <Wordmark href="/dashboard" />
           <nav aria-label="Main" className="ml-6 hidden items-center gap-1 md:flex lg:ml-8">

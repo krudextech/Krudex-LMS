@@ -244,9 +244,9 @@ export function CoursePlayer({ data, body, suspended, learnerName }: CoursePlaye
   );
 
   return (
-    <div className="flex h-dvh flex-col bg-bg">
+    <div className="relative flex h-dvh flex-col overflow-hidden bg-bg">
       <TopBar
-        courseSlug={course.slug}
+        courseHref={data.enrolled ? `/my-learning/${course.slug}` : `/courses/${course.slug}`}
         courseTitle={course.title}
         progress={progress}
         prevHref={prevHref}
@@ -269,10 +269,10 @@ export function CoursePlayer({ data, body, suspended, learnerName }: CoursePlaye
         )}
       >
         <aside aria-label="Curriculum" inert={!railVisible} className="row-start-1 min-w-0 overflow-hidden max-lg:hidden lg:col-start-1">
-          <div className="h-full w-72 overflow-y-auto border-r border-border bg-surface p-4">{curriculum()}</div>
+          <div className="relative h-full w-72 overflow-y-auto border-r border-border bg-surface p-4">{curriculum()}</div>
         </aside>
 
-        <main id="main" tabIndex={0} className="col-start-1 row-start-1 min-w-0 overflow-y-auto focus-visible:-outline-offset-2 lg:col-start-2">
+        <main id="main" tabIndex={0} className="relative col-start-1 row-start-1 min-w-0 overflow-y-auto focus-visible:-outline-offset-2 lg:col-start-2">
           <div className={cn("mx-auto flex w-full flex-col gap-6 px-4 py-6 sm:px-8", lesson.kind === "code" ? "sm:py-6" : "max-w-6xl sm:py-10")}>
             {access === "preview" && !data.enrolled && (
               <div role="note" className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-accent bg-accent-soft px-4 py-3 text-sm text-text">
@@ -312,6 +312,7 @@ export function CoursePlayer({ data, body, suspended, learnerName }: CoursePlaye
               done={done}
               videoRef={videoRef}
               nextHref={nextHref}
+              nextTitle={nextHref ? order[index + 1].title : null}
               onComplete={completeLesson}
               onResult={onResult}
             />
@@ -320,7 +321,7 @@ export function CoursePlayer({ data, body, suspended, learnerName }: CoursePlaye
 
         {hasPane && (
           <aside aria-label={paneLabel} inert={!paneVisible} className="row-start-1 min-w-0 overflow-hidden max-lg:hidden lg:col-start-3">
-            <div className="flex h-full w-80 flex-col border-l border-border bg-surface p-4">{isDesktop && sidePanel}</div>
+            <div className="relative flex h-full w-80 flex-col overflow-hidden border-l border-border bg-surface p-4">{isDesktop && sidePanel}</div>
           </aside>
         )}
       </div>

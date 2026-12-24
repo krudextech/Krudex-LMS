@@ -42,7 +42,7 @@ export function ProgressRing({ value, max = 100, label, size = "md", className }
         aria-hidden="true"
         className="-rotate-90"
       >
-        <circle {...circle} className="stroke-surface-2" />
+        <circle {...circle} className="stroke-border" />
         <circle
           {...circle}
           strokeLinecap="round"

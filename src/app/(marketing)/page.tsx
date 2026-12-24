@@ -4,7 +4,6 @@ import { Suspense } from "react";
 import type { CSSProperties } from "react";
 import { Search } from "lucide-react";
 import { EmptyCertificates, HeroMark, HeroStudy, OnboardingInterests } from "@/components/art";
-import { Tagline } from "@/components/shell/wordmark";
 import { Button, Field, Input } from "@/components/ui";
 import {
   CategoriesSkeleton,
@@ -15,6 +14,7 @@ import {
   SeeAllLink,
   revealProps,
 } from "@/features/catalog/components/home-sections";
+import { SearchDemo } from "@/features/catalog/components/search-demo";
 import { CertificateFace } from "@/features/certificates/components/certificate-face";
 
 export const metadata: Metadata = {
@@ -41,13 +41,16 @@ const stagger = (n: number) => ({ "--krx-delay": `calc(var(--stagger) * ${n})` }
 export default function HomePage() {
   return (
     <>
-      <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 lg:grid-cols-2 lg:py-20">
+      <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-10 lg:grid-cols-2 lg:gap-16 lg:py-20">
         <div className="flex min-w-0 flex-col items-start gap-6">
           <h1 className="krx-fade-up font-display text-display leading-tight">Learn something useful, for free.</h1>
           <p className="krx-fade-up max-w-prose text-lg text-muted" style={stagger(1)}>
             Courses in code, data, design, product and writing, taught by people who do the work. No fees, and a certificate anyone can verify.
           </p>
-          <form action="/courses" method="get" role="search" style={stagger(2)} className="krx-fade-up flex w-full max-w-md items-end gap-2">
+          <Button asChild size="lg" className="krx-fade-up" style={stagger(2)}>
+            <Link href="/signup">Start learning free</Link>
+          </Button>
+          <form action="/courses" method="get" role="search" style={stagger(3)} className="krx-fade-up flex w-full max-w-md items-end gap-2">
             <Field label="Search courses" className="min-w-0 flex-1">
               <Input type="search" name="q" maxLength={100} placeholder="Algorithms, SQL, accessibility" />
             </Field>
@@ -56,19 +59,8 @@ export default function HomePage() {
               <span className="max-sm:sr-only">Search</span>
             </Button>
           </form>
-          <div className="krx-fade-up flex flex-wrap gap-3" style={stagger(3)}>
-            <Button asChild size="lg">
-              <Link href="/signup">Start learning free</Link>
-            </Button>
-            <Button asChild size="lg" variant="secondary">
-              <Link href="/courses">Browse courses</Link>
-            </Button>
-          </div>
         </div>
-        <div className="flex flex-col items-center gap-6">
-          <HeroMark className="aspect-[4/3] w-full max-w-xs lg:max-w-xl" />
-          <Tagline className="krx-hero-tagline" />
-        </div>
+        <SearchDemo />
       </section>
 
       <section aria-labelledby="categories-heading" className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10">
@@ -81,7 +73,7 @@ export default function HomePage() {
       </section>
 
       <section aria-labelledby="popular-heading" className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10">
-        <div className="krx-reveal flex flex-wrap items-end justify-between gap-3">
+        <div className="krx-reveal flex items-center justify-between gap-3">
           <h2 id="popular-heading" className="text-2xl">
             Popular right now
           </h2>
@@ -106,13 +98,10 @@ export default function HomePage() {
             {steps.map((step, i) => (
               <li key={step.title} {...revealProps(i)}>
                 <div className="flex flex-col gap-2">
-                  {/* The drawings differ in height; bottom-aligning them keeps the numbers on one line. */}
+                  {/* The drawings differ in height; bottom-aligning them keeps the headings on one line. */}
                   <div className="flex h-30 items-end">
                     <step.Art className="h-auto w-40 text-text" />
                   </div>
-                  <span aria-hidden="true" className="font-display text-3xl text-accent">
-                    {i + 1}
-                  </span>
                   <h3 className="text-lg">{step.title}</h3>
                   <p className="max-w-prose text-sm text-muted">{step.body}</p>
                 </div>
@@ -159,15 +148,18 @@ export default function HomePage() {
 
       <section
         aria-labelledby="cta-heading"
-        className="krx-reveal border-t border-border bg-[radial-gradient(60%_80%_at_50%_0%,var(--accent-soft),transparent)]"
+        className="krx-reveal border-t border-border"
       >
-        <div className="mx-auto flex max-w-6xl flex-col items-center gap-6 px-4 py-20 text-center">
-          <h2 id="cta-heading" className="font-display text-3xl">
-            Your next skill starts with one lesson
-          </h2>
-          <Button asChild size="lg">
-            <Link href="/signup">Create your free account</Link>
-          </Button>
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 md:grid-cols-2">
+          <div className="flex flex-col items-start gap-6">
+            <h2 id="cta-heading" className="font-display text-4xl">
+              Your next skill starts with one lesson
+            </h2>
+            <Button asChild size="lg">
+              <Link href="/signup">Create your free account</Link>
+            </Button>
+          </div>
+          <HeroMark className="aspect-[4/3] w-full max-w-xs justify-self-center md:max-w-md" />
         </div>
       </section>
     </>

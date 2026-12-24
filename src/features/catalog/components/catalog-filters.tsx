@@ -3,10 +3,11 @@ import { ChevronDown, Search, SlidersHorizontal, X } from "lucide-react";
 import { Button, Field, Input, Select } from "@/components/ui";
 import { LENGTH_BUCKETS, LEVEL_LABEL } from "@/lib/format";
 import { catalogHref, type CatalogFilters } from "../schemas";
+import { FilterForm } from "./filter-form";
 
 type Category = { slug: string; name: string };
 
-/** A plain GET form: the URL is the state, so it works without JavaScript and results are shareable. */
+/** The URL is the state, so results are shareable. Picking a filter applies it; without JavaScript the Search button does. */
 export function CatalogFilterForm({
   filters,
   categories,
@@ -18,14 +19,8 @@ export function CatalogFilterForm({
     [filters.category, filters.level, filters.length].filter(Boolean).length +
     (filters.sort !== "newest" ? 1 : 0);
   return (
-    <form
-      action="/courses"
-      method="get"
-      role="search"
-      aria-label="Search and filter courses"
-      className="flex flex-col gap-4"
-    >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+    <FilterForm values={{ q: filters.q ?? "", category: filters.category ?? "", level: filters.level ?? "", length: filters.length ?? "", sort: filters.sort }}>
+      <div className="flex items-end gap-2 sm:gap-3">
         <Field label="Search courses" className="min-w-0 flex-1">
           <Input
             type="search"
@@ -35,9 +30,9 @@ export function CatalogFilterForm({
             placeholder="SQL, accessibility, A/B tests"
           />
         </Field>
-        <Button type="submit" className="sm:w-auto">
+        <Button type="submit">
           <Search strokeWidth={1.5} aria-hidden="true" className="size-5" />
-          Search
+          <span className="max-sm:sr-only">Search</span>
         </Button>
       </div>
       {/* Closed on phones behind a native disclosure; from 640px the panel is always shown (summary hidden where
@@ -62,7 +57,7 @@ export function CatalogFilterForm({
             className="size-4 text-muted transition-transform duration-[var(--duration-fast)] ease-out group-open:rotate-180"
           />
         </summary>
-        <div className="grid gap-3 pt-3 sm:grid-cols-2 sm:rounded-card sm:border sm:border-border sm:bg-surface sm:p-4 lg:grid-cols-4">
+        <div className="grid gap-3 pt-3 sm:grid-cols-2 sm:pt-0 lg:grid-cols-4">
           <Field label="Category">
             <Select name="category" defaultValue={filters.category ?? ""}>
               <option value="">All categories</option>
@@ -102,7 +97,7 @@ export function CatalogFilterForm({
           </Field>
         </div>
       </details>
-    </form>
+    </FilterForm>
   );
 }
 

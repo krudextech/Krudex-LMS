@@ -210,6 +210,39 @@ test("course cards stay flat under reduced motion", async ({ page }) => {
   expect(style.transform).toBe("none");
 });
 
+test("landing sections can be read before they are scrolled to", async ({ page }) => {
+  await page.goto("/");
+  const hidden = await page.locator(".krx-reveal, .krx-tilt-in").evaluateAll((els) => els.filter((el) => getComputedStyle(el).opacity !== "1").length);
+  expect(hidden).toBe(0);
+});
+
+test("the landing demo finds the chosen number by halving", async ({ page }) => {
+  await page.goto("/");
+  const demo = page.getByRole("region", { name: /^Find \d+ in as few checks/ });
+  await demo.getByRole("button", { name: "8", exact: true }).click();
+  await expect(demo.getByRole("heading", { name: /^Find 8 / })).toBeVisible();
+  const check = demo.getByRole("button", { name: "Check the middle" });
+  await check.click();
+  await expect(demo.getByText(/^34 is too big/)).toBeVisible();
+  await check.click();
+  await check.click();
+  await expect(demo.getByText(/^Found 8 in 3 checks/)).toBeVisible();
+  await expect(demo.getByRole("button", { name: "Start over" })).toBeVisible();
+});
+
+test("choosing a filter applies it, and clearing it resets the field", async ({ page, isMobile }) => {
+  await page.goto("/courses");
+  if (isMobile) await page.getByText("Filters", { exact: true }).click();
+  const category = page.getByRole("combobox", { name: "Category" });
+  await category.selectOption({ label: "Design" });
+  await expect(page).toHaveURL(/category=design/);
+  await expect(page.getByRole("heading", { level: 3, name: "Accessible Interface Design" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 3, name: "SQL for Product Analysts" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Clear filters" }).click();
+  await expect(page.getByRole("heading", { level: 3, name: "SQL for Product Analysts" })).toBeVisible();
+  await expect(category).toHaveValue("");
+});
+
 test("filters stay usable at every width", async ({ page, isMobile }) => {
   await page.goto("/courses");
   const category = page.getByRole("combobox", { name: "Category" });

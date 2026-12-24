@@ -21,10 +21,11 @@ type VideoLessonProps = {
   videoRef: RefObject<HTMLVideoElement | null>;
   onComplete: () => Promise<boolean>;
   nextHref: string | null;
+  nextTitle: string | null;
   summary: ReactNode;
 };
 
-export function VideoLesson({ source, title, done, onComplete, nextHref, canTrack, summary, ...rest }: VideoLessonProps) {
+export function VideoLesson({ source, title, done, onComplete, nextHref, nextTitle, canTrack, summary, ...rest }: VideoLessonProps) {
   let player: ReactNode;
   if (source.kind === "file" || source.kind === "direct") {
     player = <NativeVideo {...rest} title={title} source={source} canTrack={canTrack} done={done} onComplete={onComplete} />;
@@ -63,7 +64,7 @@ export function VideoLesson({ source, title, done, onComplete, nextHref, canTrac
   return (
     <div className="flex flex-col gap-6">
       {player}
-      {canTrack && source.kind !== "none" && <CompleteBar done={done} onComplete={onComplete} nextHref={nextHref} quiet={native} />}
+      {canTrack && source.kind !== "none" && <CompleteBar done={done} onComplete={onComplete} nextHref={nextHref} nextTitle={nextTitle} quiet={native} />}
       {summary}
     </div>
   );

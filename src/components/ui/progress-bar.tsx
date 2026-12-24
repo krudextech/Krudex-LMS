@@ -28,7 +28,7 @@ export function ProgressBar({ value, max = 100, label, showLabel = false, classN
         aria-valuemin={0}
         aria-valuemax={max}
         aria-valuenow={value}
-        className="h-2 w-full overflow-hidden rounded-full bg-surface-2"
+        className="h-2 w-full overflow-hidden rounded-full bg-border"
       >
         <div
           className="h-full rounded-full bg-accent transition-[width] duration-[var(--duration-slow)] ease-out"

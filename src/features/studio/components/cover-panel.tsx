@@ -17,7 +17,7 @@ export function CoverPanel({ courseId, title, coverPath, coverSeed, categoryName
   return (
     <div className="flex max-w-2xl flex-col gap-4">
       <div className="w-full max-w-sm">
-        <CourseThumb title={title} coverPath={coverPath} coverSeed={coverSeed} categoryName={categoryName} />
+        <CourseThumb lettered title={title} coverPath={coverPath} coverSeed={coverSeed} categoryName={categoryName} />
       </div>
       <p className="text-sm text-muted">{coverPath ? "Showing your uploaded cover." : "Showing the generated cover. Upload an image to replace it."}</p>
       <FileUploader

@@ -173,6 +173,17 @@ describe("CourseCover", () => {
     expect(render({ seed: 1, title: "t" })).not.toContain("preserveAspectRatio");
   });
 
+  it("draws a picture without lettering when artOnly is set", () => {
+    const art = (categoryName?: string, seed = 9) => renderToStaticMarkup(createElement(CourseCover, { seed, title: "Intro to SQL", categoryName, artOnly: true }));
+    const names = ["Data", "Design", "Web Development", "Product", "Writing", "Computer Science", "Cooking"];
+    for (const name of names) expect(art(name), name).not.toContain("<text");
+    // Each category has its own picture, not only its own colour.
+    const shapes = names.map((n) => art(n).replace(/#[0-9a-f]{6}/g, ""));
+    expect(new Set(shapes).size).toBe(names.length);
+    expect(art("Data", 4)).toBe(art("Data", 4));
+    expect(() => art("__proto__", -5)).not.toThrow();
+  });
+
   it("does not render a glyph slot", () => {
     expect(render({ seed: 3, title: "Intro to SQL", categoryName: "Data" })).not.toContain("<circle");
   });

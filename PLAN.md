@@ -199,7 +199,7 @@ Theme: follows `prefers-color-scheme`, overridable in Settings (stored in cookie
 - **Empty states (6):** no enrollments, no search results, empty studio, nothing to grade, no notifications, no certificates. Each has a one-line message and the one action that fixes it.
 - **Onboarding (3):** pick interests, set weekly goal, first course suggestion.
 - **Error pages:** 404 (torn page), 500 (unplugged lamp), no-permission (locked drawer).
-- **Course cover generator:** when no thumbnail is uploaded, a deterministic SVG cover from `course.id` seed: 5 pattern families (grid, waves, rings, stripes, dots) × category glyph × title set in Fraunces. Same art at 16:9 card and 1200×630 share size. Instructors can upload their own instead.
+- **Course cover generator:** when no thumbnail is uploaded, a deterministic SVG cover from `course.id` seed: 5 pattern families (grid, waves, rings, stripes, dots) × category glyph × title set in Fraunces (since 2026-12-24 cards show one picture per category without lettering; the share image keeps the title). Same art at 16:9 card and 1200×630 share size. Instructors can upload their own instead.
 - **Badges (4 derived):** medallion shapes with a line glyph each — first lesson, 7-day streak, perfect quiz, course complete.
 - **Certificate:** landscape A4/Letter, SVG guilloché border generated from the course seed, Fraunces name, verification code + QR (via `qrcode` package, SVG output).
 - **Icons:** Lucide everywhere; any custom icon drawn on the same 24 px grid / 1.5 px stroke.

@@ -26,12 +26,9 @@ export default async function DashboardPage() {
   const firstName = user.fullName.split(/\s+/)[0];
 
   return (
-    <div className="flex min-w-0 flex-col gap-10">
+    <div className="flex min-w-0 flex-col gap-8">
       {data.continueCourse && <RingsSeen />}
-      <div className="flex flex-col gap-1">
-        <h1 className="break-words text-3xl">Welcome back, {firstName}</h1>
-        <p className="text-muted">Pick up where you left off, or find something new to learn.</p>
-      </div>
+      <h1 className="break-words text-3xl">Welcome back, {firstName}</h1>
 
       {data.courses.length === 0 ? (
         <EmptyState
@@ -46,12 +43,12 @@ export default async function DashboardPage() {
           titleAs="h2"
         />
       ) : (
-          <div className="grid items-start gap-6 lg:grid-cols-3">
-            <div className="flex min-w-0 flex-col gap-10 lg:col-span-2">
+          <div className="grid items-start gap-x-6 gap-y-8 lg:grid-cols-3 lg:grid-rows-[auto_1fr]">
+            <div className="flex min-w-0 flex-col gap-8 lg:col-span-2">
               {data.continueCourse ? <ContinueCard course={data.continueCourse} /> : <AllDoneCard />}
-              <MyCourses courses={data.courses} />
+              <MyCourses courses={data.courses} continuing={data.continueCourse} />
             </div>
-            <div className="flex min-w-0 flex-col gap-6">
+            <div className="flex min-w-0 flex-col gap-6 lg:col-start-3 lg:row-span-2 lg:row-start-1">
               <WeeklyGoal weekly={data.weekly} />
               <Card as="section" aria-labelledby="upcoming-heading" className="flex min-w-0 flex-col gap-4">
                 <div className="flex items-baseline justify-between gap-4">
@@ -65,16 +62,19 @@ export default async function DashboardPage() {
                 {upcoming.length ? (
                   <PlanList items={upcoming} today={plan.today} />
                 ) : (
-                  <p className="text-sm text-muted">Nothing is due. Open a course below to set a finish date.</p>
+                  <p className="text-sm text-muted">Nothing is due. Open a course from My learning to set a finish date.</p>
                 )}
               </Card>
+              <RecentCertificates certificates={data.certificates} />
+              <Badges badges={data.badges} />
+            </div>
+            {/* After the side column on phones: the learner's own goal and dates come before suggestions. */}
+            <div className="min-w-0 lg:col-span-2">
+              <Recommended recommended={data.recommended} />
             </div>
           </div>
       )}
-
-      <Recommended recommended={data.recommended} />
-      <Badges badges={data.badges} />
-      <RecentCertificates certificates={data.certificates} />
+      {data.courses.length === 0 && <Recommended recommended={data.recommended} />}
     </div>
   );
 }

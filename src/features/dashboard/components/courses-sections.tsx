@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { CircleCheck } from "lucide-react";
 import { CourseThumb } from "@/components/course-thumb";
-import { Badge, ProgressBar } from "@/components/ui";
+import { Badge, Button, ProgressBar } from "@/components/ui";
 import { CourseCard, CourseGrid } from "@/features/catalog/components/course-card";
 import { cn } from "@/lib/cn";
 import { formatDate, lessonsLabel } from "@/lib/format";
@@ -18,40 +19,43 @@ function CourseRow({ course, index }: { course: CourseProgress; index: number })
       style={stagger.style}
       className={cn("flex min-w-0 flex-wrap items-center gap-4 rounded-card border border-border bg-surface p-4 sm:flex-nowrap", stagger.className)}
     >
-      <div className="w-24 shrink-0 max-sm:self-start sm:w-40">
+      <div className="w-24 shrink-0 max-sm:self-start sm:w-36">
         <CourseThumb title={course.title} coverPath={course.coverPath} coverSeed={course.coverSeed} categoryName={course.categoryName} />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          {completed ? (
-            <Badge variant="success">Completed {formatDate(course.completedAt!)}</Badge>
-          ) : (
-            <Badge variant="accent">In progress</Badge>
-          )}
-          {course.status === "archived" && <Badge variant="warning">Archived</Badge>}
-        </div>
         <h3 className="line-clamp-2 break-words text-lg">
           <Link href={`/my-learning/${course.slug}`} className="underline-offset-4 hover:underline">
             {course.title}
           </Link>
         </h3>
-        <ProgressBar
-          value={course.doneCount}
-          max={Math.max(course.lessonCount, 1)}
-          label={lessonsLabel(course.doneCount, course.lessonCount)}
-          showLabel
-        />
-      </div>
-      <div className="flex shrink-0 flex-wrap gap-x-4 gap-y-2 max-sm:basis-full sm:w-40 sm:flex-col sm:items-end">
-        {completed && course.certificateId && (
-          <Link href={`/certificates/${course.certificateId}`} className={linkClass}>
-            View certificate<span className="sr-only"> for {course.title}</span>
-          </Link>
+        {course.status === "archived" && (
+          <div>
+            <Badge variant="warning">Archived</Badge>
+          </div>
         )}
-        <Link href={href} className={linkClass}>
-          {completed ? "Review course" : "Resume"}
-          <span className="sr-only"> {course.title}</span>
-        </Link>
+        {completed ? (
+          <p className="flex items-center gap-2 text-sm text-success">
+            <CircleCheck strokeWidth={1.5} aria-hidden="true" className="size-4 shrink-0" />
+            Completed {formatDate(course.completedAt!)}
+          </p>
+        ) : (
+          <ProgressBar value={course.doneCount} max={Math.max(course.lessonCount, 1)} label={lessonsLabel(course.doneCount, course.lessonCount)} showLabel className="max-w-md" />
+        )}
+      </div>
+      <div className="flex shrink-0 flex-wrap gap-2 max-sm:basis-full">
+        {completed && course.certificateId && (
+          <Button asChild variant="secondary" size="sm">
+            <Link href={`/certificates/${course.certificateId}`}>
+              View certificate<span className="sr-only"> for {course.title}</span>
+            </Link>
+          </Button>
+        )}
+        <Button asChild variant={completed ? "ghost" : "secondary"} size="sm" className="max-sm:flex-1">
+          <Link href={href}>
+            {completed ? "Review" : course.doneCount > 0 ? "Resume" : "Start"}
+            <span className="sr-only"> {course.title}</span>
+          </Link>
+        </Button>
       </div>
     </li>
   );
@@ -69,9 +73,10 @@ export function CourseList({ courses }: { courses: CourseProgress[] }) {
 
 const DASHBOARD_COURSES = 3;
 
-/** The other courses in progress; the full list lives in My learning. */
-export function MyCourses({ courses }: { courses: CourseProgress[] }) {
-  const recent = [...courses].sort((a, b) => Number(Boolean(a.completedAt)) - Number(Boolean(b.completedAt)) || b.lastTouchedAt.localeCompare(a.lastTouchedAt)).slice(0, DASHBOARD_COURSES);
+/** The learner's other courses, unfinished first; `continuing` is already the card above, so it is left out. */
+export function MyCourses({ courses, continuing }: { courses: CourseProgress[]; continuing: CourseProgress | null }) {
+  const recent = courses.filter((c) => c.courseId !== continuing?.courseId).sort((a, b) => Number(Boolean(a.completedAt)) - Number(Boolean(b.completedAt)) || b.lastTouchedAt.localeCompare(a.lastTouchedAt)).slice(0, DASHBOARD_COURSES);
+  if (recent.length === 0) return null;
   return (
     <section aria-labelledby="my-courses-heading" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -79,7 +84,7 @@ export function MyCourses({ courses }: { courses: CourseProgress[] }) {
           My courses
         </h2>
         <Link href="/my-learning" className={linkClass}>
-          {courses.length > recent.length ? `See all ${courses.length} courses` : "Go to My learning"}
+          {`See all ${courses.length} courses`}
         </Link>
       </div>
       <CourseList courses={recent} />
@@ -99,7 +104,7 @@ export function Recommended({ recommended }: { recommended: DashboardData["recom
           Browse all courses
         </Link>
       </div>
-      {/* Phones: one row that scrolls sideways. Two cards fill the row instead of leaving an empty third column. */}
+      {/* Phones: one row that scrolls sideways. Beside the dashboard's side column there is room for two or three. */}
       <CourseGrid
         className={cn(
           "max-sm:auto-cols-[85%] max-sm:grid-flow-col max-sm:snap-x max-sm:snap-mandatory max-sm:gap-4 max-sm:overflow-x-auto max-sm:pb-2",

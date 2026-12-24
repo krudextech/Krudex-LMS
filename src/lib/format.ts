@@ -84,3 +84,8 @@ export const LENGTH_BUCKETS = {
 export type LengthBucket = keyof typeof LENGTH_BUCKETS;
 
 export const LEVEL_LABEL = { beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced" } as const;
+
+/** "Data, beginner", or just "Beginner" for a course without a category. */
+export function topicAndLevel(category: string | null, level: keyof typeof LEVEL_LABEL): string {
+  return category ? `${category}, ${LEVEL_LABEL[level].toLowerCase()}` : LEVEL_LABEL[level];
+}

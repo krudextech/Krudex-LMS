@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Megaphone } from "lucide-react";
+import { ArrowLeft, ChevronDown, Megaphone } from "lucide-react";
 import { Markdown } from "@/components/markdown";
 import { Button, Card, ProgressBar } from "@/components/ui";
 import { getDashboardData } from "@/features/dashboard/queries";
 import { LeaveCourseButton } from "@/features/my-learning/components/toggle-buttons";
-import { getAnnouncements } from "@/features/my-learning/queries";
+import { CourseOutline } from "@/features/my-learning/components/course-outline";
+import { getAnnouncements, getOutline } from "@/features/my-learning/queries";
 import { PlanList } from "@/features/planner/components/plan-list";
 import { TargetDateForm } from "@/features/planner/components/planner-forms";
 import { getPlan } from "@/features/planner/queries";
@@ -15,14 +16,14 @@ import { formatDate, lessonsLabel } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Course overview" };
 
-/** The learner's home for one course: progress, announcements, dates, and leaving. */
+/** The learner's home for one course: progress, lessons, announcements, dates, and leaving. */
 export default async function CourseHomePage({ params }: PageProps<"/my-learning/[slug]">) {
   const { slug } = await params;
   const user = await requireUser(`/my-learning/${slug}`);
   const [{ courses }, plan] = await Promise.all([getDashboardData(user), getPlan(user)]);
   const course = courses.find((c) => c.slug === slug);
   if (!course) notFound();
-  const announcements = await getAnnouncements(course.courseId);
+  const [announcements, outline] = await Promise.all([getAnnouncements(course.courseId), getOutline(user, course.courseId)]);
   const pace = plan.courses.find((c) => c.courseId === course.courseId);
   const due = plan.items.filter((i) => i.kind === "assignment" && i.href.startsWith(`/learn/${slug}/`));
   const finished = Boolean(course.completedAt);
@@ -54,31 +55,39 @@ export default async function CourseHomePage({ params }: PageProps<"/my-learning
       </header>
 
       <div className="grid items-start gap-6 lg:grid-cols-3">
-        <section aria-labelledby="announcements-heading" className="flex min-w-0 flex-col gap-4 lg:col-span-2">
-          <h2 id="announcements-heading" className="text-2xl">
-            Announcements
-          </h2>
-          {announcements.length === 0 ? (
-            <p className="text-muted">Nothing from your instructor yet. You&apos;ll get a notification when there is.</p>
-          ) : (
-            <ul className="flex flex-col gap-4">
-              {announcements.map((a) => (
-                <li key={a.id}>
-                  <Card as="article" className="flex flex-col gap-3">
-                    <div className="flex items-start gap-3">
-                      <Megaphone strokeWidth={1.5} aria-hidden="true" className="mt-1 size-5 shrink-0 text-accent" />
-                      <div className="min-w-0">
-                        <h3 className="break-words text-lg">{a.title}</h3>
-                        <p className="text-sm text-muted">{formatDate(a.created_at)}</p>
+        <div className="flex min-w-0 flex-col gap-8 lg:col-span-2">
+          {/* Collapsed to their titles, so news comes first without pushing the lessons down the page. */}
+          {announcements.length > 0 && (
+            <section aria-labelledby="announcements-heading" className="flex min-w-0 flex-col gap-3">
+              <h2 id="announcements-heading" className="text-xl">
+                Announcements
+              </h2>
+              <ul className="divide-y divide-border rounded-card border border-border bg-surface">
+                {announcements.map((a) => (
+                  <li key={a.id}>
+                    <details className="group">
+                      <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+                        <Megaphone strokeWidth={1.5} aria-hidden="true" className="size-5 shrink-0 text-accent" />
+                        <h3 className="min-w-0 flex-1 break-words text-base">{a.title}</h3>
+                        <span className="shrink-0 text-sm text-muted max-sm:hidden">{formatDate(a.created_at)}</span>
+                        <ChevronDown strokeWidth={1.5} aria-hidden="true" className="size-5 shrink-0 text-muted transition-transform duration-[var(--duration-fast)] group-open:rotate-180" />
+                      </summary>
+                      <div className="px-4 pb-4 sm:pl-12">
+                        <Markdown>{a.body}</Markdown>
                       </div>
-                    </div>
-                    <Markdown>{a.body}</Markdown>
-                  </Card>
-                </li>
-              ))}
-            </ul>
+                    </details>
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
-        </section>
+          <section aria-labelledby="lessons-heading" className="flex min-w-0 flex-col gap-3">
+            <h2 id="lessons-heading" className="text-xl">
+              Lessons
+            </h2>
+            <CourseOutline slug={slug} modules={outline} nextLessonId={finished ? null : (course.resumeLesson?.id ?? null)} />
+          </section>
+        </div>
 
         <div className="flex min-w-0 flex-col gap-6">
           {!finished && (

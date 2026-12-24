@@ -22,6 +22,30 @@ async function write(page: Page, code: string) {
   await page.keyboard.insertText(code);
 }
 
+test("the lesson page is exactly one screen tall, and only the current module is open", async ({ page }) => {
+  await login(page, LEARNER);
+  await page.goto(`/learn/${DSA}/${lessonId("Big-O, watched step by step")}`);
+  const curriculum = page.getByRole("navigation", { name: "Course curriculum" });
+  await expect(curriculum.getByRole("link", { name: /Big-O, watched step by step/ })).toBeVisible();
+  await expect(curriculum.locator("details[open]")).toHaveCount(1);
+  // Visually hidden labels in the long curriculum once stretched the document to several screens of nothing.
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+});
+
+test("the course home lists every lesson and marks the next one", async ({ page }) => {
+  await login(page, LEARNER);
+  await page.goto(`/my-learning/${DSA}`);
+  const lessons = page.getByRole("region", { name: "Lessons" });
+  const next = lessons.getByRole("link", { name: /Up next/ });
+  await expect(next).toHaveCount(1);
+  expect(await lessons.locator('a[href^="/learn/"]').count()).toBe(Number(psql(`select count(*) from lessons l join courses c on c.id=l.course_id where c.slug='${DSA}'`)));
+  const href = await next.getAttribute("href");
+  await next.click();
+  await expect(page).toHaveURL(new RegExp(`${href}$`));
+  await page.getByRole("link", { name: /Back to course/ }).click();
+  await expect(page).toHaveURL(new RegExp(`/my-learning/${DSA}$`));
+});
+
 test("a learner writes code, reads a failure, survives an endless loop and solves the exercise", async ({ page }) => {
   test.setTimeout(120_000);
   const ex = exercise("findPair");

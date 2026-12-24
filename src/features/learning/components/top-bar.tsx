@@ -4,7 +4,8 @@ import { Button, IconButton, ProgressBar } from "@/components/ui";
 import { lessonsLabel } from "@/lib/format";
 
 type TopBarProps = {
-  courseSlug: string;
+  /** Where the title leads: the learner's course home, or the public page for a preview. */
+  courseHref: string;
   courseTitle: string;
   progress: { done: number; total: number };
   prevHref: string | null;
@@ -24,22 +25,16 @@ function NavButton({ href, direction }: { href: string | null; direction: "prev"
   const prev = direction === "prev";
   const label = prev ? "Previous lesson" : "Next lesson";
   const Icon = prev ? ChevronLeft : ChevronRight;
-  const content = (
-    <>
-      {prev && <Icon strokeWidth={1.5} aria-hidden="true" className="size-5" />}
-      <span className="max-lg:sr-only">{prev ? "Previous" : "Next"}</span>
-      {!prev && <Icon strokeWidth={1.5} aria-hidden="true" className="size-5" />}
-    </>
-  );
+  const content = <Icon strokeWidth={1.5} aria-hidden="true" className="size-5" />;
   if (!href) {
     return (
-      <Button variant="secondary" size="sm" disabled aria-label={label}>
+      <Button variant="ghost" size="sm" disabled aria-label={label} className="w-9 px-0">
         {content}
       </Button>
     );
   }
   return (
-    <Button asChild variant="secondary" size="sm">
+    <Button asChild variant="ghost" size="sm" className="w-9 px-0">
       <Link href={href} aria-label={label} title={`${label} (${prev ? "J" : "K"})`}>
         {content}
       </Link>
@@ -70,7 +65,7 @@ export function TopBar(props: TopBarProps) {
         </IconButton>
 
         <Link
-          href={`/courses/${props.courseSlug}`}
+          href={props.courseHref}
           title={props.courseTitle}
           className="flex min-w-0 flex-1 items-center gap-2 rounded-control py-1 text-sm font-medium text-text hover:text-accent"
         >

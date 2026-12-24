@@ -18,11 +18,11 @@ export function ContinueCard({ course }: { course: CourseProgress }) {
     <Card
       as="section"
       aria-labelledby="continue-heading"
-      className="grid min-w-0 overflow-hidden p-0 sm:p-0 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
+      className="grid min-w-0 overflow-hidden p-0 sm:p-0 xl:grid-cols-2"
     >
-      {/* Stacked, the spacer makes the cover 16:9. Side by side (xl, where the card is wide enough) the row height sets it; the cover is the wider track so the crop keeps the whole title. */}
+      {/* Stacked, the spacer makes the cover 16:9. Side by side (xl, where the card is wide enough) the row height sets it. */}
       <div className="relative min-w-0">
-        <div aria-hidden="true" className="aspect-video" />
+        <div aria-hidden="true" className="aspect-video max-sm:aspect-[2/1]" />
         <CourseThumb
           fill
           title={course.title}
@@ -37,8 +37,9 @@ export function ContinueCard({ course }: { course: CourseProgress }) {
           <h2 id="continue-heading" className="text-sm font-medium text-muted">
             Continue where you left off
           </h2>
-          <p className="line-clamp-2 break-words text-xl font-semibold text-text">{course.title}</p>
-          {resumeLesson && <p className="line-clamp-2 break-words text-sm text-muted">Next up: {resumeLesson.title}</p>}
+          {/* The lesson is what the button opens, so it leads; the course is the context. */}
+          <p className="line-clamp-2 break-words font-display text-2xl font-medium leading-tight text-text">{resumeLesson?.title ?? course.title}</p>
+          {resumeLesson && <p className="line-clamp-2 break-words text-sm text-muted">{course.title}</p>}
         </div>
         <div className="flex w-full min-w-0 items-center justify-between gap-4">
           <div className="flex min-w-0 flex-col items-start gap-3">

@@ -20,11 +20,12 @@ type LessonBodyProps = {
   done: boolean;
   videoRef: RefObject<HTMLVideoElement | null>;
   nextHref: string | null;
+  nextTitle: string | null;
   onComplete: () => Promise<boolean>;
   onResult: (result: { completed: boolean; courseCompleted: boolean }) => void;
 };
 
-export function LessonBody({ data, body, suspended, canTrack, done, videoRef, nextHref, onComplete, onResult }: LessonBodyProps) {
+export function LessonBody({ data, body, suspended, canTrack, done, videoRef, nextHref, nextTitle, onComplete, onResult }: LessonBodyProps) {
   const { lesson, course, content } = data;
   if (data.access === "locked" || !content) {
     return <LockedPanel courseId={course.id} courseTitle={course.title} enrolled={data.enrolled} suspended={suspended} />;
@@ -43,6 +44,7 @@ export function LessonBody({ data, body, suspended, canTrack, done, videoRef, ne
           videoRef={videoRef}
           onComplete={onComplete}
           nextHref={nextHref}
+          nextTitle={nextTitle}
           summary={body}
         />
       );
@@ -50,7 +52,7 @@ export function LessonBody({ data, body, suspended, canTrack, done, videoRef, ne
       return (
         <div className="flex flex-col gap-8">
           {body ?? <p className="text-sm text-muted">This article has no text yet.</p>}
-          {canTrack && <CompleteBar done={done} onComplete={onComplete} nextHref={nextHref} />}
+          {canTrack && <CompleteBar done={done} onComplete={onComplete} nextHref={nextHref} nextTitle={nextTitle} />}
         </div>
       );
     case "quiz":
