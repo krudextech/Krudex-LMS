@@ -1,5 +1,5 @@
 -- Launch basics (docs/PRD.md P-33 to P-35): certificates that keep the name they were issued to, a contact form with an
--- admin inbox, a roster that is right for courses of any size, and owners able to remove their own public files.
+-- admin inbox, and a roster that is right for courses of any size.
 
 -- ---------------------------------------------------------------- certificates: a record, not a live view
 -- Names used to be read from the profile and course at view time, so renaming an account renamed its certificates.
