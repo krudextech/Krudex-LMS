@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button, Field, Input, useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { setStudyDays, setTargetDate } from "../actions";
@@ -10,7 +10,8 @@ import { WEEKDAYS } from "../schedule";
 export function TargetDateForm({ courseId, targetDate, today }: { courseId: string; targetDate: string | null; today: string }) {
   const router = useRouter();
   const { toast } = useToast();
-  const [date, setDate] = useState(targetDate ?? "");
+  // The field keeps its own value: a date typed before React has loaded would be missing from state.
+  const field = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -20,7 +21,7 @@ export function TargetDateForm({ courseId, targetDate, today }: { courseId: stri
     setPending(false);
     setError(res.ok ? null : res.error.message);
     if (!res.ok) return;
-    if (next === null) setDate("");
+    if (next === null && field.current) field.current.value = "";
     toast({ title: next ? "Finish date saved" : "Finish date removed", variant: "success" });
     router.refresh();
   }
@@ -30,13 +31,14 @@ export function TargetDateForm({ courseId, targetDate, today }: { courseId: stri
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
+        const date = field.current?.value;
         if (date) void save(date);
         else setError("Pick a date first.");
       }}
       className="flex flex-col gap-3"
     >
       <Field label="Finish by" error={error}>
-        <Input type="date" min={today} value={date} onChange={(e) => setDate(e.target.value)} />
+        <Input ref={field} type="date" min={today} defaultValue={targetDate ?? ""} />
       </Field>
       <div className="flex flex-wrap gap-2">
         <Button type="submit" size="sm" variant="secondary" loading={pending}>

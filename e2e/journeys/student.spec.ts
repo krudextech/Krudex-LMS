@@ -150,6 +150,27 @@ test("an announcement notifies learners and shows on their course page", async (
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
 });
 
+test("a finish date typed while the page is still loading is kept", async ({ page }) => {
+  await login(page, LEARNER);
+  let release = () => {};
+  const typed = new Promise<void>((resolve) => (release = resolve));
+  await page.route(/\/_next\/static\/.*\.js/, async (route) => {
+    await typed;
+    await route.continue();
+  });
+  await page.goto(`/my-learning/${DSA}`, { waitUntil: "commit" });
+  const target = new Date(Date.now() + 50 * 86_400_000).toISOString().slice(0, 10);
+  await page.getByLabel("Finish by").fill(target);
+  release();
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Save date" }).click();
+  await expect(toastText(page, "Finish date saved")).toBeVisible();
+  await expect(page.getByLabel("Finish by")).toHaveValue(target);
+  await page.getByRole("button", { name: "Remove date" }).click();
+  await expect(toastText(page, "Finish date removed")).toBeVisible();
+  await expect(page.getByLabel("Finish by")).toHaveValue("");
+});
+
 test("finish date, study days, bookmark, notes search and grades", async ({ page }) => {
   await login(page, LEARNER);
   await page.goto(`/my-learning/${DSA}`);
