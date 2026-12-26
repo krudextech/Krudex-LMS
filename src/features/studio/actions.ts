@@ -7,6 +7,7 @@ import { fail, fromDbError, formToObject, ok, parse, type ActionResult } from "@
 import { getCurrentUser, isInstructor, type CurrentUser } from "@/lib/auth";
 import type { Json } from "@/lib/database.types";
 import { createClient } from "@/lib/supabase/server";
+import { listFiles, removeFiles } from "@/features/media/cleanup";
 import {
   announcementSchema,
   codeExerciseSchema,
@@ -35,6 +36,11 @@ const studioPaths = (courseId: string) => {
   revalidatePath(`/studio/courses/${courseId}`, "layout");
   revalidatePath("/studio");
 };
+
+async function removeLessonFiles(ctx: Ctx, courseId: string, lessonIds: string[]) {
+  const files = await Promise.all(lessonIds.map((id) => listFiles(ctx.supabase, "course-media", `${courseId}/${id}`)));
+  await removeFiles(ctx.supabase, "course-media", files.flat());
+}
 
 export async function createCourse(_prev: unknown, form: FormData): Promise<ActionResult<never>> {
   const input = parse(newCourseSchema, formToObject(form));
@@ -81,9 +87,18 @@ export async function deleteDraftCourse(courseId: string): Promise<ActionResult<
   if (!z.uuid().safeParse(courseId).success) return fail("VALIDATION", "Unknown course.");
   const ctx = await instructor();
   if (isFail(ctx)) return ctx;
+  const notDraft = fail("FORBIDDEN", "Only drafts can be deleted. Ask an admin to archive a published course.");
+  // Storage checks who owns the course, so its files have to go while the course still exists.
+  const { data: course } = await ctx.supabase.from("courses").select("status, instructor_id, lessons(id)").eq("id", courseId).maybeSingle();
+  if (course?.status !== "draft" || (course.instructor_id !== ctx.user.id && ctx.user.role !== "admin")) return notDraft;
+  const media = await Promise.all(course.lessons.map((l) => listFiles(ctx.supabase, "course-media", `${courseId}/${l.id}`)));
+  await Promise.all([
+    removeFiles(ctx.supabase, "course-media", media.flat()),
+    removeFiles(ctx.supabase, "covers", await listFiles(ctx.supabase, "covers", courseId)),
+  ]);
   const { error, count } = await ctx.supabase.from("courses").delete({ count: "exact" }).eq("id", courseId);
   if (error) return fromDbError(error);
-  if (!count) return fail("FORBIDDEN", "Only drafts can be deleted. Ask an admin to archive a published course.");
+  if (!count) return notDraft;
   revalidatePath("/studio");
   redirect("/studio");
 }
@@ -115,9 +130,11 @@ export async function saveModule(input: z.input<typeof moduleSchema>): Promise<A
 export async function deleteModule(courseId: string, moduleId: string): Promise<ActionResult<null>> {
   const ctx = await instructor();
   if (isFail(ctx)) return ctx;
+  const { data: lessons } = await ctx.supabase.from("lessons").select("id").eq("module_id", moduleId).eq("course_id", courseId);
   const { error, count } = await ctx.supabase.from("modules").delete({ count: "exact" }).eq("id", moduleId).eq("course_id", courseId);
   if (error) return fromDbError(error);
   if (!count) return fail("NOT_FOUND", "That module was already removed.");
+  await removeLessonFiles(ctx, courseId, (lessons ?? []).map((l) => l.id));
   studioPaths(courseId);
   return ok(null);
 }
@@ -161,6 +178,7 @@ export async function deleteLesson(courseId: string, lessonId: string): Promise<
   const { error, count } = await ctx.supabase.from("lessons").delete({ count: "exact" }).eq("id", lessonId).eq("course_id", courseId);
   if (error) return fromDbError(error);
   if (!count) return fail("NOT_FOUND", "That lesson was already removed.");
+  await removeLessonFiles(ctx, courseId, [lessonId]);
   studioPaths(courseId);
   return ok(null);
 }
@@ -177,8 +195,10 @@ export async function saveLessonContent(input: z.input<typeof lessonContentSchem
     row.video_url = videoUrl || null;
     if (videoUrl) row.video_path = null; // a link replaces an uploaded file
   }
+  const { data: before } = await ctx.supabase.from("lesson_content").select("video_path").eq("lesson_id", lessonId).maybeSingle();
   const { error } = await ctx.supabase.from("lesson_content").upsert(row);
   if (error) return fromDbError(error);
+  if (row.video_path === null) await removeFiles(ctx.supabase, "course-media", [before?.video_path]);
   const { data: lesson } = await ctx.supabase.from("lessons").select("course_id").eq("id", lessonId).single();
   if (lesson) studioPaths(lesson.course_id);
   return ok(null);

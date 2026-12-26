@@ -1,4 +1,5 @@
-import { EmptyState } from "@/components/ui";
+import Link from "next/link";
+import { Button, EmptyState } from "@/components/ui";
 import { NoAccessArt } from "@/components/art";
 import { EnrollButton } from "./enroll-button";
 
@@ -28,10 +29,18 @@ export function LockedPanel({ courseId, courseTitle, enrolled, suspended }: Lock
       title="Enroll to continue"
       description={
         suspended
-          ? "Your account is suspended, so you can't enroll in courses right now. Contact support if you think this is a mistake."
+          ? "Your account is suspended, so you can't enroll in courses right now. If you think this is a mistake, contact us and an admin will take a look."
           : `This lesson is part of ${courseTitle}. Enrolling is free and keeps your progress, notes and certificate together.`
       }
-      action={suspended ? undefined : <EnrollButton courseId={courseId} />}
+      action={
+        suspended ? (
+          <Button asChild variant="secondary">
+            <Link href="/contact">Contact us</Link>
+          </Button>
+        ) : (
+          <EnrollButton courseId={courseId} />
+        )
+      }
     />
   );
 }

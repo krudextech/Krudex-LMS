@@ -13,6 +13,15 @@ const links = [
   { href: "/verify", label: "Check a certificate" },
 ];
 
+const footerLinks = [
+  { href: "/courses", label: "Browse courses" },
+  { href: "/contact", label: "Contact" },
+  { href: "/teach", label: "Teach on Krudex" },
+  { href: "/privacy", label: "Privacy" },
+  { href: "/verify", label: "Check a certificate" },
+  { href: "/terms", label: "Terms" },
+];
+
 /** Header links for visitors from 768px up; also the fallback while the session is read. */
 export function GuestNav() {
   return (
@@ -98,16 +107,16 @@ export function MarketingShell({ children, nav, account, tabBar }: MarketingShel
             <Tagline />
             <p className="text-sm text-muted">Free courses in data, design and code, with certificates you can verify.</p>
           </div>
-          <nav aria-label="Footer" className="flex flex-col gap-2 text-sm sm:items-end">
-            <Link href="/courses" className="text-text underline-offset-4 hover:underline">
-              Browse courses
-            </Link>
-            <Link href="/teach" className="text-text underline-offset-4 hover:underline">
-              Teach on Krudex
-            </Link>
-            <Link href="/login" className="text-text underline-offset-4 hover:underline">
-              Log in
-            </Link>
+          <nav aria-label="Footer">
+            <ul className="grid grid-cols-2 gap-x-12 gap-y-2 text-sm">
+              {footerLinks.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="inline-flex min-h-6 items-center text-text underline-offset-4 hover:underline">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </nav>
         </div>
       </footer>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Outfit, Plus_Jakarta_Sans } from "next/font/google";
 import { Toaster } from "@/components/ui/toast";
+import { env } from "@/lib/env";
 import { RINGS_SEEN_KEY } from "@/lib/first-view";
 import { THEME_COOKIE } from "@/lib/theme";
 import "./globals.css";
@@ -11,8 +12,11 @@ const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(env.siteUrl),
   title: { default: "Krudex — learn, build, grow", template: "%s · Krudex" },
   description: "Free, well-made courses in data, design, web development, product and writing.",
+  openGraph: { siteName: "Krudex", type: "website", locale: "en" },
+  twitter: { card: "summary_large_image" },
 };
 
 // Applies an explicit theme choice before first paint. Done client-side so the root layout stays static

@@ -79,6 +79,18 @@ export async function getCodingCourse() {
   return [...byCourse.values()].sort((a, b) => b.exercises - a.exercises)[0] ?? null;
 }
 
+/** Slugs of every published course, for the sitemap. The API returns at most 1,000 rows per request. */
+export async function listPublishedSlugs(): Promise<string[]> {
+  const supabase = await createClient();
+  const slugs: string[] = [];
+  for (;;) {
+    const { data, error } = await supabase.from("courses").select("slug").eq("status", "published").order("slug").range(slugs.length, slugs.length + 999);
+    if (error) throw new Error(`Could not list courses: ${error.message}`);
+    slugs.push(...data.map((c) => c.slug));
+    if (data.length < 1000) return slugs;
+  }
+}
+
 export type CatalogPage = { courses: CourseCardData[]; total: number; pageCount: number; outOfRange: boolean };
 
 export async function searchCourses(f: CatalogFilters): Promise<CatalogPage> {

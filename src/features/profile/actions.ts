@@ -13,7 +13,7 @@ export async function updateProfile(input: ProfileInput): Promise<ActionResult<n
   const user = await getCurrentUser();
   if (!user) return fail("UNAUTHENTICATED", "Your session has ended. Log in again.");
   // RLS would let a suspended user edit their own profile, so the rule is enforced here.
-  if (user.suspended) return fail("FORBIDDEN", "Your account is suspended, so you can't change your profile. Contact support if this is a mistake.");
+  if (user.suspended) return fail("FORBIDDEN", "Your account is suspended, so you can't change your profile. If this is a mistake, write to us from the Contact page.");
 
   const supabase = await createClient();
   const { error } = await supabase

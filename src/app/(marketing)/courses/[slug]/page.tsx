@@ -9,9 +9,12 @@ import { EnrollPanel, EnrollPanelSkeleton } from "@/features/catalog/components/
 import { Syllabus } from "@/features/catalog/components/syllabus";
 import { Rating } from "@/features/community/components/rating";
 import { ReviewsSection, ReviewsSkeleton } from "@/features/community/components/reviews-section";
+import { courseJsonLd } from "@/features/catalog/course-json-ld";
 import { getCourseDetail } from "@/features/catalog/queries";
 import { getCurrentUser, isAdmin } from "@/lib/auth";
+import { env } from "@/lib/env";
 import { formatDuration, topicAndLevel } from "@/lib/format";
+import { JsonLd } from "@/lib/json-ld";
 import { publicUrl } from "@/lib/storage";
 
 export async function generateMetadata({ params }: PageProps<"/courses/[slug]">): Promise<Metadata> {
@@ -21,6 +24,7 @@ export async function generateMetadata({ params }: PageProps<"/courses/[slug]">)
   return {
     title: course.title,
     description: course.subtitle ?? course.summary.slice(0, 160),
+    alternates: { canonical: `/courses/${course.slug}` },
     ...(course.status !== "published" && { robots: { index: false } }),
   };
 }
@@ -42,6 +46,7 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
+      {!isDraftPreview && <JsonLd data={courseJsonLd(course, env.siteUrl)} />}
       {isDraftPreview && (
         <p role="status" className="mb-6 flex items-center gap-2 rounded-card border border-warning bg-warning-soft px-4 py-3 text-sm text-text">
           <Eye strokeWidth={1.5} aria-hidden="true" className="size-5 shrink-0 text-warning" />

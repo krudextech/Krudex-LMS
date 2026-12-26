@@ -38,7 +38,7 @@ export default async function CertificatesPage() {
               id={c.id}
               code={c.code}
               issuedAt={c.issued_at}
-              courseTitle={c.courses?.title ?? "Course"}
+              courseTitle={c.course_title}
             />
           ))}
         </ul>

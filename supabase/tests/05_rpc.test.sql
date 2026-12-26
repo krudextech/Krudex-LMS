@@ -258,6 +258,9 @@ select pg_temp.as_user('cccccccc-0000-0000-0000-000000000001');
 select throws_ok($$select public.platform_report(now() - interval '1 day', now() + interval '1 day')$$, '42501', 'Only admins can view platform reports', 'platform_report: a learner cannot call it');
 select pg_temp.as_user('bbbbbbbb-0000-0000-0000-000000000001');
 select throws_ok($$select public.platform_report(now() - interval '1 day', now() + interval '1 day')$$, '42501', 'Only admins can view platform reports', 'platform_report: an instructor cannot call it');
+-- The report lists only the 10 most enrolled courses, and demo courses count too.
+select pg_temp.as_pg();
+update public.courses set enrollment_count = 1000000 where slug = 'pt-arch';
 select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000001');
 select set_config('pt.r', public.platform_report(now() - interval '1 day', now() + interval '1 day')::text, true);
 select is(array(select k from jsonb_object_keys(current_setting('pt.r')::jsonb) k order by k collate "C"),

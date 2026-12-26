@@ -36,7 +36,7 @@ async function CertificateView({ params }: { params: PageProps<"/certificates/[i
         </Link>
         <CertificateActions verifyUrl={verifyUrlFor(cert.code)} />
       </div>
-      <CertificateFace cert={cert} learnerName={user.fullName} />
+      <CertificateFace cert={cert} learnerName={cert.learnerName} />
     </div>
   );
 }

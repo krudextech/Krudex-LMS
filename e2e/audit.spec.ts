@@ -67,6 +67,9 @@ const visitor: Route[] = [
   ["/courses/[slug] coding", () => `/courses/${DSA}`],
   ["/teach", () => "/teach"],
   ["/verify", () => "/verify"],
+  ["/contact", () => "/contact"],
+  ["/privacy", () => "/privacy"],
+  ["/terms", () => "/terms"],
   ["/verify/[code]", (x) => `/verify/${x.code}`],
   ["/login", () => "/login"],
   ["/signup", () => "/signup"],
@@ -123,6 +126,7 @@ const admin: Route[] = [
   ["/admin/users", () => "/admin/users"],
   ["/admin/courses", () => "/admin/courses"],
   ["/admin/applications", () => "/admin/applications"],
+  ["/admin/messages", () => "/admin/messages"],
   ["/admin/reports", () => "/admin/reports"],
 ];
 

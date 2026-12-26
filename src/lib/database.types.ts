@@ -111,14 +111,14 @@ isOneToOne: false
                   ]
                 },"certificates": {
                   Row: {
-                    "code": string,"course_id": string,"id": string,"issued_at": string,"user_id": string
+                    "code": string,"course_id": string,"course_title": string,"id": string,"instructor_name": string,"issued_at": string,"learner_name": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "code"?: string,"course_id": string,"id"?: string,"issued_at"?: string,"user_id": string
+                    "code"?: string,"course_id": string,"course_title": string,"id"?: string,"instructor_name": string,"issued_at"?: string,"learner_name": string,"user_id": string
                   }
                   Update: {
-                    "code"?: string,"course_id"?: string,"id"?: string,"issued_at"?: string,"user_id"?: string
+                    "code"?: string,"course_id"?: string,"course_title"?: string,"id"?: string,"instructor_name"?: string,"issued_at"?: string,"learner_name"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -761,6 +761,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"support_messages": {
+                  Row: {
+                    "body": string,"closed_at": string | null,"closed_by": string | null,"created_at": string,"email": string,"id": string,"name": string,"topic": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"closed_at"?: string | null,"closed_by"?: string | null,"created_at"?: string,"email": string,"id"?: string,"name": string,"topic": string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "body"?: string,"closed_at"?: string | null,"closed_by"?: string | null,"created_at"?: string,"email"?: string,"id"?: string,"name"?: string,"topic"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "support_messages_closed_by_fkey"
+      columns: ["closed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "support_messages_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -798,8 +824,16 @@ isOneToOne: false
 "can_view_lesson_content":
 { Args: { "lid": string }; Returns: boolean
                            },
+"close_support_message":
+{ Args: { "p_closed": boolean,"p_id": string }; Returns: undefined
+                           },
 "course_analytics":
 { Args: { "p_course_id": string }; Returns: Json
+                           },
+"course_roster":
+{ Args: { "p_course_id": string,"p_limit"?: number,"p_offset"?: number,"p_search"?: string,"p_sort"?: string }; Returns: {
+              "avatar_path": string,"completed_at": string,"enrolled_at": string,"full_name": string,"last_active": string,"progress": number,"quiz_average": number,"total_count": number,"user_id": string
+            }[]
                            },
 "in_course":
 { Args: { "cid": string }; Returns: boolean
@@ -839,6 +873,9 @@ isOneToOne: false
                            },
 "save_quiz":
 { Args: { "p_lesson_id": string,"p_max_attempts": number,"p_pass_score": number,"p_questions": Json }; Returns: number
+                           },
+"send_support_message":
+{ Args: { "p_body": string,"p_email": string,"p_name": string,"p_topic": string }; Returns: undefined
                            },
 "submit_quiz_attempt":
 { Args: { "p_answers": Json,"p_lesson_id": string }; Returns: Json

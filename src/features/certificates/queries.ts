@@ -9,7 +9,7 @@ export async function listCertificates(userId: string) {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("certificates")
-    .select("id, code, issued_at, courses(title)")
+    .select("id, code, issued_at, course_title")
     .eq("user_id", userId)
     .order("issued_at", { ascending: false });
   if (error) throw new Error(`Could not load your certificates: ${error.message}`);
@@ -23,7 +23,7 @@ export async function getCertificate(id: string, userId: string) {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("certificates")
-    .select("id, code, issued_at, courses(title, cover_seed, profiles!courses_instructor_id_fkey(full_name))")
+    .select("id, code, issued_at, learner_name, course_title, instructor_name, courses(cover_seed)")
     .eq("id", id)
     .eq("user_id", userId)
     .maybeSingle();
@@ -33,8 +33,9 @@ export async function getCertificate(id: string, userId: string) {
     id: data.id,
     code: data.code,
     issuedAt: data.issued_at,
-    courseTitle: data.courses.title,
+    learnerName: data.learner_name,
+    courseTitle: data.course_title,
     coverSeed: data.courses.cover_seed,
-    instructorName: data.courses.profiles?.full_name ?? "Krudex instructor",
+    instructorName: data.instructor_name,
   };
 }

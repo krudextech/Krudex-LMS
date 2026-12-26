@@ -6,6 +6,7 @@ import { fail, fromDbError, ok, parse, type ActionResult } from "@/lib/action";
 import { getCurrentUser } from "@/lib/auth";
 import { formatBytes, mimeLabels, UPLOAD_RULES, type UploadKind } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
+import { removeFiles } from "./cleanup";
 
 const uploadRequest = z.object({
   kind: z.enum(Object.keys(UPLOAD_RULES) as [UploadKind, ...UploadKind[]]),
@@ -92,7 +93,9 @@ export async function attachMedia(input: z.input<typeof attachRequest>): Promise
   if (!req.path.startsWith(expectedPrefix) || req.path.includes("..")) return fail("VALIDATION", "That upload doesn't belong here.");
 
   let error;
+  let replaced: string | null | undefined;
   if (req.kind === "video") {
+    replaced = (await supabase.from("lesson_content").select("video_path").eq("lesson_id", req.lessonId).maybeSingle()).data?.video_path;
     ({ error } = await supabase.from("lesson_content").upsert({ lesson_id: req.lessonId, video_path: req.path, video_url: null }));
     if (!error && req.durationSec) {
       ({ error } = await supabase.from("lessons").update({ duration_sec: req.durationSec }).eq("id", req.lessonId).select("id").single());
@@ -100,11 +103,14 @@ export async function attachMedia(input: z.input<typeof attachRequest>): Promise
   } else if (req.kind === "resource") {
     ({ error } = await supabase.from("lesson_resources").insert({ lesson_id: req.lessonId, name: req.name, file_path: req.path, size_bytes: req.size }));
   } else if (req.kind === "cover") {
+    replaced = (await supabase.from("courses").select("cover_path").eq("id", req.courseId).maybeSingle()).data?.cover_path;
     ({ error } = await supabase.from("courses").update({ cover_path: req.path }).eq("id", req.courseId).select("id").single());
   } else {
+    replaced = (await supabase.from("profiles").select("avatar_path").eq("id", user.id).maybeSingle()).data?.avatar_path;
     ({ error } = await supabase.from("profiles").update({ avatar_path: req.path }).eq("id", user.id));
   }
   if (error) return fromDbError(error);
+  if (replaced !== req.path) await removeFiles(supabase, UPLOAD_RULES[req.kind].bucket, [replaced]);
   revalidatePath("/", "layout");
   return ok(null);
 }

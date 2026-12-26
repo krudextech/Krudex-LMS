@@ -7,6 +7,7 @@ import { TeachCta, TeachCtaSkeleton } from "@/features/catalog/components/teach-
 export const metadata: Metadata = {
   title: "Teach on Krudex",
   description: "Publish a free course to learners who came to finish things. Build it in the Studio, see where people get stuck, and grade assignments in one place.",
+  alternates: { canonical: "/teach" },
 };
 
 const benefits = [

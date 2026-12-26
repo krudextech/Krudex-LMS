@@ -81,6 +81,21 @@ test("header search opens from the keyboard, matches unfinished words and opens 
   await expect(search).toBeHidden();
 });
 
+test("browser autofill does not crash the page", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/teach");
+  const search = page.getByRole("dialog", { name: "Search courses" });
+  // Opening the search proves the key listener is attached before the event under test is sent.
+  await expect(async () => {
+    await page.keyboard.press("ControlOrMeta+k");
+    await expect(search).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  // Chrome announces an autofilled field with a plain "keydown" event that has no `key`.
+  await search.getByRole("searchbox").evaluate((el) => el.dispatchEvent(new Event("keydown", { bubbles: true })));
+  expect(errors).toEqual([]);
+});
+
 test("header search explains an empty result, and Enter opens the catalog", async ({ page }) => {
   await page.goto("/teach");
   await page.getByRole("button", { name: "Search courses" }).click();

@@ -66,7 +66,7 @@ export async function getDashboardData(user: CurrentUser): Promise<DashboardData
       .eq("user_id", user.id),
     supabase
       .from("certificates")
-      .select("id, code, issued_at, course_id, courses(title)")
+      .select("id, code, issued_at, course_id, course_title")
       .eq("user_id", user.id)
       .order("issued_at", { ascending: false }),
     supabase.from("quiz_attempts").select("id").eq("user_id", user.id).eq("score", 100).limit(1),
@@ -152,7 +152,7 @@ export async function getDashboardData(user: CurrentUser): Promise<DashboardData
         id: c.id,
         code: c.code,
         issuedAt: c.issued_at,
-        courseTitle: c.courses?.title ?? "Course",
+        courseTitle: c.course_title,
       })),
     },
   };

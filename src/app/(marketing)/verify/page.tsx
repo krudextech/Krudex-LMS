@@ -6,6 +6,7 @@ import { VerifyForm } from "@/features/catalog/components/verify-form";
 export const metadata: Metadata = {
   title: "Verify a certificate",
   description: "Check that a Krudex certificate is genuine by entering the code printed on it.",
+  alternates: { canonical: "/verify" },
 };
 
 // Reads searchParams, so it sits behind Suspense; the form submits here and we forward to the canonical /verify/CODE URL.

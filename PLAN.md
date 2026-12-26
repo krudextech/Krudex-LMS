@@ -393,9 +393,9 @@ Performance (production build, local machine, installed Chrome, median of 3 cold
 **Known issues and limits (v1)**
 - Resolved 2026-12-03: the flaky "Free preview" step in the course-lifecycle journey was a test locator, not the app. The lesson editor just left stays in the DOM hidden (Activity) and its "Free preview: anyone can watch…" switch matched first; the test now matches the curriculum switch by exact name (passes 4/4 on a production build, 2/2 in dev).
 - Not-found on dynamic routes renders the not-found page with HTTP 200 (Next streams before `notFound()`); pages carry `noindex`.
-- Replacing an uploaded video or cover, or deleting a draft course, leaves the old files in Storage.
-- Roster and CSV load up to 1,000 learners per course (PostgREST row cap); notifications page shows the newest 50.
-- Weekly goal weeks are Monday–Sunday in UTC. Certificates show the learner's current profile name (no snapshot at issue time).
+- Resolved 2026-12-26: old files left in Storage, roster and analytics numbers cut off by the API's 1,000-row limit, and certificates that changed with the profile name (§H).
+- The notifications page shows the newest 50.
+- Weekly goal weeks are Monday–Sunday in UTC.
 - Not built (by design, PRD §3): payments, general forums, email notifications, deployment config.
 
 ## G. Student experience and DSA course (2026-12-23)
@@ -420,3 +420,45 @@ System Design: FAANG: 14 modules, 63 lessons (14 cartoons, 14 articles, 15 exerc
 - E2E edits an existing exercise in Studio; creating one from an empty lesson is not automated.
 - The narration is a computer voice (Svara TTS v1, Indian English). Captions show each sentence as it is spoken, and the lesson text holds the full script.
 - Videos of the other courses are still silent 20-second placeholders.
+
+## H. Running Krudex as a business (2026-12-26)
+
+The user's decisions: lessons stay free and a paid Pro plan earns the money (PRD D11), sold in India and worldwide from its first day (D12), starting with the launch basics below.
+
+### H.1 Launch basics: built
+
+| ID | Verified by |
+|---|---|
+| P-33 Contact page and admin inbox | E2E launch, Unit, DB, Audit |
+| P-34 Privacy policy and terms, as drafts | Audit. The wording needs a lawyer |
+| P-35 Sitemap, robots, course facts, link previews | E2E launch, Unit. Not tested with Google's own tools, which need a public address |
+| P-12 Certificates keep the names they were issued with | E2E launch, DB |
+| P-15, P-16 Replaced and deleted files leave Storage | E2E launch (cover, lesson, draft course). Avatar and module: same code, not automated |
+| P-20 Roster, CSV and analytics past 1,000 rows | E2E launch, DB |
+
+Two faults were also fixed: browser autofill crashed every page with the search box, and `pnpm seed` deleted the demo data before noticing a missing video.
+
+### H.2 Before the first real visitor
+
+1. Fill in `src/lib/business.ts` and have a lawyer read `/privacy` and `/terms`.
+2. Hosting, a domain and a database in the cloud (`docs/TRD.md` §11), with `NEXT_PUBLIC_SITE_URL` set to the domain: the sitemap and link previews use it.
+3. An email provider for sign-up and password emails.
+4. Real videos. Ten System Design cartoons were never recorded (queues, reliability, links, feed, chat, rides, booking, media, search, monitoring), so those lessons are shown as reading until the files exist. The other courses play silent 20-second placeholders.
+
+### H.3 What others get wrong, and our answer
+
+From public reviews and vendor comparisons, so treat it as a direction and not as measured data.
+
+| Complaint elsewhere | Krudex |
+|---|---|
+| Support can't be reached | Contact page without an account, a person answers (built) |
+| Renewals nobody expected, refunds refused | Pro: reminder before renewal, cancel in one click, refund rules in plain words (planned) |
+| Courses removed or changed after buying | Lessons are free; an archived course stays open to its learners (built) |
+| Certificates that prove little | Pro certificate shows the graded work behind it (planned) |
+
+### H.4 Pro: next, not started
+
+1. Needs from the user: a payment account for India and one for other countries, both prices, the refund rule, and who grades.
+2. Database: plans, subscriptions and payments, written only by verified messages from the payment provider and never by the browser.
+3. Checkout, receipts with tax, cancelling, renewal reminders.
+4. What Pro unlocks: graded assignments with a promised turnaround, the graded certificate, interview preparation.

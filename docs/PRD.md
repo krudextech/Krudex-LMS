@@ -25,7 +25,7 @@ A suspended user can sign in and read but cannot write anything.
 Catalog and search · course pages with preview · email/password and magic-link auth · onboarding · learner dashboard · course player (video, article, resources, notes, progress, resume) · quizzes · assignments · completion, certificates and public verification · derived badges · apply to teach · instructor studio (course builder, media upload, quiz builder, review submission, grading, roster, analytics) · admin (users, moderation, applications, reports, audit log) · in-app notifications · coding exercises that run in the browser (JavaScript, Python) with animations · lesson questions and answers · course announcements · grades, notes search, bookmarks and saved courses · calendar with due dates and finish dates · course ratings and reviews · profile and theme settings · light and dark themes.
 
 ### Not in v1
-Payments or paid courses · general forums (questions belong to a lesson) · live classes · cohorts · multiple organisations · translations · SCORM/xAPI · email notifications (only auth emails) · WYSIWYG editor (Markdown with preview instead) · video transcoding / adaptive streaming · social login.
+Payments or paid courses (planned next, D11) · general forums (questions belong to a lesson) · live classes · cohorts · multiple organisations · translations · SCORM/xAPI · email notifications (only auth emails) · WYSIWYG editor (Markdown with preview instead) · video transcoding / adaptive streaming · social login.
 
 ## 4. Decisions on gaps
 
@@ -41,6 +41,9 @@ Payments or paid courses · general forums (questions belong to a lesson) · liv
 | D8 | Exercise content | Classic algorithm problems in our own wording, with our own function names and test data. Nothing is copied or lightly reworded from other sites |
 | D9 | Late work | Due dates are guidance. Late work is accepted and marked late |
 | D10 | Leaving a course | Allowed until it is complete. Progress, notes and code are kept and return on re-enrolling |
+| D11 | How does Krudex earn money? | Decided 2026-12-26. Every lesson stays free. A paid Pro plan sells what costs a person's time or helps in getting a job: human-graded assignments, a certificate backed by graded work, and interview preparation. Instructors are not paid a share |
+| D12 | Where is Pro sold? | Decided 2026-12-26. India (₹, UPI and cards) and worldwide (USD) from its first day |
+| D13 | Whose name is on a certificate? | The names and course title from the day it was issued. Later changes to the profile or course do not alter it |
 
 ## 5. Requirements and acceptance criteria
 
@@ -71,6 +74,11 @@ Each ID maps to screens, actions and tables in the traceability matrix in [PLAN.
 - **P-30 My learning.** All enrolled courses, grades (best quiz scores, assignment grades and feedback), searchable notes, saved courses and bookmarked lessons, leave a course.
 - **P-31 Calendar.** Assignment due dates (days after enrolling, set by the instructor), the learner's finish date per course and study days, with lessons needed per study day. The dashboard lists what is next.
 - **P-32 Reviews.** Enrolled learners rate a course 1–5 with optional text, and can edit or delete it. Reviews are public with the author's name. The catalog shows and sorts by rating.
+
+### Support, policies and discovery
+- **P-33 Contact.** `/contact` works without an account and while suspended. Name, email, topic and message; a mistake never clears what was typed. At most 5 messages per address per day. Admins get a notification and see messages at `/admin/messages`, oldest first, reply from their own email app and mark them answered or reopen them.
+- **P-34 Policies.** `/privacy` and `/terms` describe only what the software does. They are marked as drafts, kept out of search results and not linked from sign-up until every value in `src/lib/business.ts` is filled in.
+- **P-35 Search and sharing.** Published courses are in `/sitemap.xml`, have a canonical address, course facts search engines can read (schema.org) and their own link preview image. Drafts and signed-in areas are not listed.
 
 ### Teaching
 - **P-14 Apply to teach.** Form: headline, areas of expertise, optional link to past work. One pending application at a time. Applicant sees status; gets a notification on decision.

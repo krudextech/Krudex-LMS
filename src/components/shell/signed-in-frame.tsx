@@ -17,7 +17,11 @@ function SuspendedBanner() {
   return (
     <p role="status" className="mb-6 rounded-card border border-warning bg-warning-soft px-4 py-3 text-sm text-warning">
       Your account is suspended. You can still read your courses, but you can&apos;t enroll, submit work or make changes.
-      Contact support if you think this is a mistake.
+      If you think this is a mistake,{" "}
+      <Link href="/contact" className="font-medium underline underline-offset-4">
+        contact us
+      </Link>
+      {"."}
     </p>
   );
 }

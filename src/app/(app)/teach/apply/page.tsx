@@ -45,7 +45,8 @@ export default async function ApplyToTeachPage() {
     body = (
       <NoAccess
         title="You can't apply while your account is suspended"
-        message="Suspended accounts can't submit applications. If you think this is a mistake, contact support and an admin will take a look."
+        message="Suspended accounts can't submit applications. If you think this is a mistake, contact us and an admin will take a look."
+        action={<Link className="font-medium text-accent underline-offset-4 hover:underline" href="/contact">Contact us</Link>}
       />
     );
   } else {

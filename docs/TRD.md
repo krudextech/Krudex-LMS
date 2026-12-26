@@ -114,7 +114,7 @@ erDiagram
 | `notes` | `id`, `user_id`, `lesson_id`, `body` (check length 1–2000), `position_sec` | index (`user_id`, `lesson_id`) |
 | `quiz_attempts` | `id`, `user_id`, `lesson_id`, `answers jsonb`, `score int`, `passed bool` | index (`user_id`, `lesson_id`) |
 | `submissions` | `id`, `user_id`, `lesson_id`, `course_id`, `body_text`, `file_path`, `status default 'submitted'`, `grade int check (grade between 0 and 100)`, `feedback`, `graded_by`, `graded_at` | unique (`user_id`, `lesson_id`); check `body_text` or `file_path` present |
-| `certificates` | `id`, `user_id`, `course_id`, `code text` (10-char url-safe), `issued_at` | unique (`user_id`, `course_id`); unique `code` |
+| `certificates` | `id`, `user_id`, `course_id`, `code text` (10-char url-safe), `issued_at`, `learner_name`, `course_title`, `instructor_name` (stamped when issued) | unique (`user_id`, `course_id`); unique `code` |
 | `notifications` | `id`, `user_id`, `kind`, `title`, `body`, `link`, `read_at` | index (`user_id`, `read_at`, `created_at desc`) |
 | `code_exercises` | `lesson_id` PK/FK, `entry` (function name), `arg_types[]`, `return_type` (`json`/`list`/`tree`), `compare` (`exact`/`unordered`/`unordered_deep`), `starter jsonb`, `solution jsonb` (per language), `tests jsonb` (1–50), `hints[]`, `difficulty` (`Easy`/`Medium`/`Hard`, optional), `video_lesson_id` | gated like `lesson_content`. Tests and solution are readable by enrolled learners on purpose: grading happens in the browser. Two FKs to `lessons`, so embeds name `code_exercises_lesson_id_fkey` |
 | `code_drafts` | `user_id`, `lesson_id`, `language`, `course_id`, `code`, `solved_at` | PK (`user_id`, `lesson_id`, `language`); `solved_at` never clears |
@@ -123,6 +123,7 @@ erDiagram
 | `announcements` | `course_id`, `title`, `body` | index (`course_id`, `created_at desc`) |
 | `reviews` | `course_id`, `user_id`, `author_name`, `rating` 1–5, `body` | PK (`course_id`, `user_id`); maintains `courses.rating_avg` / `rating_count` |
 | planning columns | `lessons.due_after_days` (1–365, from enrollment), `enrollments.target_date`, `profile_private.study_days` (ISO weekdays) | dates are UTC calendar days |
+| `support_messages` | `id`, `user_id` (null for visitors), `name`, `email`, `topic` (check), `body` (10–4,000 characters), `closed_at`, `closed_by` | written only through RPCs; index (`created_at`) where open, (`lower(email)`, `created_at`) |
 | `audit_log` | `id`, `actor_id`, `action`, `target_table`, `target_id`, `meta jsonb` | insert only through triggers/RPCs; admin read |
 
 **View** `course_cards` (`security_invoker = true`): course columns + instructor name + lesson count + total duration + enrollment count. Used by catalog and dashboard.
@@ -149,7 +150,11 @@ erDiagram
 | `in_course(uuid)` | `stable security definer` | Enrolled, owner or admin |
 | `submit_quiz_attempt(lesson_id, answers jsonb)` | RPC, security definer | Check enrollment and attempts left, grade against `quiz_keys`, insert attempt, upsert progress, return score and per-question result — one transaction |
 | `reorder_curriculum(course_id, payload jsonb)` | RPC, security invoker | Rewrite module/lesson positions atomically (deferred unique constraints) |
-| `course_analytics(course_id)` | RPC, security invoker | Enrollment series, completion rate, per-lesson drop-off, score histogram |
+| `course_analytics(course_id)` | RPC, security invoker | Enrollment series, completion rate, learners active in 7 days, quiz average, per-lesson drop-off, score histogram |
+| `course_roster(course_id, search, sort, limit, offset)` | RPC, owner or admin only | One page of learners with progress, last activity, quiz average and the total count. Computed in the database because the API returns at most 1,000 rows per request |
+| `stamp_certificate` | before insert on `certificates` | Copies the learner's, course's and instructor's names, so a certificate never changes afterwards |
+| `send_support_message(name, email, topic, body)` | RPC, security definer, granted to `anon` | Stores a contact message and notifies admins. 5 per address per day, 200 per hour in total. Open to suspended users |
+| `close_support_message(id, closed)` | RPC, admin only | Marks a message answered or reopens it |
 | `platform_report(from, to)` | RPC, admin only | Admin reports |
 | `verify_certificate(code)` | RPC, security definer, granted to `anon` | Returns learner name, course title, instructor name, issue date only |
 | `save_quiz(lesson_id, pass_score, max_attempts, questions jsonb)` | RPC, security invoker | Replaces a quiz's questions and answer keys in one transaction and validates them (migration `…0500`) |
@@ -157,7 +162,7 @@ erDiagram
 
 ## 5. Access control
 
-Migrations, in order: `…0100` core schema, `…0200` RLS and guards, `…0300` triggers and RPCs, `…0400` storage, `…0500` Studio/admin RPCs, `…0600` ZIP MIME type, `…0700` policy fixes. Each is covered by `supabase/tests/*.test.sql` (812 pgTAP tests: allowed and denied case for every rule); `20261223000100`–`000300` add coding exercises and the student features.
+Migrations, in order: `…0100` core schema, `…0200` RLS and guards, `…0300` triggers and RPCs, `…0400` storage, `…0500` Studio/admin RPCs, `…0600` ZIP MIME type, `…0700` policy fixes. Each is covered by `supabase/tests/*.test.sql` (851 pgTAP tests: allowed and denied case for every rule); `20261223000100`–`000400` add coding exercises and the student features; `20261226000100`–`000200` add certificate names, contact messages, the roster and analytics totals.
 
 ### 5.1 Session
 `@supabase/ssr` keeps the session in cookies. `src/proxy.ts` (Next 16 renamed `middleware.ts` to `proxy.ts`) refreshes it on each request and redirects signed-out users away from `/onboarding`, `/dashboard`, `/learn`, `/certificates`, `/notifications`, `/settings`, `/studio`, `/admin`. Layouts for `/studio` and `/admin` check role and render a no-permission page otherwise.
@@ -188,6 +193,7 @@ RLS is enabled on every table. ✓ = allowed, with the condition shown. Every ce
 | announcements | — | select if enrolled | insert, delete | all |
 | reviews | select with the course | insert/update own if enrolled, delete own | select | delete |
 | enrollments (leave) | — | delete own until complete | — | all |
+| support_messages | via `send_support_message` only | via `send_support_message` only | — | select; close via RPC |
 | audit_log | — | — | — | select |
 
 All write policies also require `is_active()` (not suspended), with one deliberate exception: a suspended user can still mark their own notifications read or delete them, which affects nobody else. Progress rows can only be created by enrolled learners (a free preview does not start progress). These rules were tightened in migration `…0700` after the pgTAP suite found gaps.
@@ -229,6 +235,7 @@ Every action: parse input with its Zod schema → get the per-request Supabase c
 | studio | `createCourse`, `updateCourse`, `deleteDraftCourse`, `upsertModule`, `deleteModule`, `upsertLesson`, `deleteLesson`, RPC `reorder_curriculum`, `saveQuiz`, `createUploadUrl`, `attachMedia`, `submitForReview`, `gradeSubmission`, `exportRoster`, RPC `course_analytics` |
 | admin | `setRole`, `setSuspended`, `reviewCourse({courseId, decision, note})`, `decideApplication`, RPC `platform_report` |
 | notifications | `markRead`, `markAllRead` |
+| support | `sendMessage`, `setMessageClosed` |
 
 ### 6.2 Pagination
 Catalog and admin tables: offset with `.range()` and `count: 'exact'` (24 / 50 per page), page number in the URL. Notifications: keyset on (`created_at`, `id`).
@@ -239,6 +246,8 @@ Catalog and admin tables: offset with `.range()` and `count: 'exact'` (24 / 50 p
 3. Browser uploads directly to Storage with progress and cancel.
 4. `attachMedia` stores the path on the lesson/resource/course. Storage policies make the upload fail if steps were skipped.
 5. Playback/download: `getMediaUrl` returns a signed URL valid for 1 hour after the RLS check passes.
+
+Files nothing refers to any more are deleted by the action that replaced them (`src/features/media/cleanup.ts`): a replaced video, cover or avatar, and the folder of a deleted lesson, module or draft course. A draft's files are deleted before its row, because Storage checks who owns the course. A failed clean-up is logged and never shown to the user.
 
 ### 6.3a Next 16 specifics
 - `createClient()` calls `await connection()` before reading cookies, so every database read is request-time (supabase-js reads `Date.now()`, which Next rejects during prerendering).

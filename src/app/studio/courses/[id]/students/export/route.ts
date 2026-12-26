@@ -2,6 +2,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
+/** The API returns at most 1,000 rows per request. */
+const BATCH = 1000;
+
 // CSV of a course's roster (PRD P-20). RLS limits rows to the course owner or an admin; others get an empty 404.
 export async function GET(_request: NextRequest, ctx: RouteContext<"/studio/courses/[id]/students/export">) {
   const { id } = await ctx.params;
@@ -14,28 +17,15 @@ export async function GET(_request: NextRequest, ctx: RouteContext<"/studio/cour
     return new NextResponse("Course not found.", { status: 404 });
   }
 
-  const [{ data: enrollments }, { data: lessons }, { data: progress }, { data: attempts }] = await Promise.all([
-    supabase.from("enrollments").select("user_id, created_at, completed_at, profiles(full_name)").eq("course_id", id).order("created_at"),
-    supabase.from("lessons").select("id").eq("course_id", id),
-    supabase.from("lesson_progress").select("user_id, status, updated_at").eq("course_id", id),
-    supabase.from("quiz_attempts").select("user_id, score").eq("course_id", id),
-  ]);
-  const total = lessons?.length ?? 0;
-
-  const rows = (enrollments ?? []).map((e) => {
-    const mine = (progress ?? []).filter((p) => p.user_id === e.user_id);
-    const done = mine.filter((p) => p.status === "completed").length;
-    const lastActive = mine.reduce<string | null>((max, p) => (!max || p.updated_at > max ? p.updated_at : max), null);
-    const scores = (attempts ?? []).filter((a) => a.user_id === e.user_id).map((a) => a.score);
-    return [
-      e.profiles?.full_name ?? "",
-      e.created_at.slice(0, 10),
-      total ? Math.round((100 * done) / total) : 0,
-      lastActive?.slice(0, 10) ?? "",
-      scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : "",
-      e.completed_at?.slice(0, 10) ?? "",
-    ];
-  });
+  const rows: (string | number)[][] = [];
+  for (let offset = 0; ; offset += BATCH) {
+    const { data, error } = await supabase.rpc("course_roster", { p_course_id: id, p_sort: "name", p_limit: BATCH, p_offset: offset });
+    if (error) return new NextResponse("The roster could not be loaded. Try again in a moment.", { status: 500 });
+    for (const l of data) {
+      rows.push([l.full_name, l.enrolled_at.slice(0, 10), l.progress, l.last_active?.slice(0, 10) ?? "", l.quiz_average ?? "", l.completed_at?.slice(0, 10) ?? ""]);
+    }
+    if (data.length < BATCH) break;
+  }
 
   // Quote every field and neutralise spreadsheet formulas (names are user input).
   const cell = (v: string | number) => {

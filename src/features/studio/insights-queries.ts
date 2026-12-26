@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
+import type { Database } from "@/lib/database.types";
 import { createClient } from "@/lib/supabase/server";
 import { publicUrl } from "@/lib/storage";
 import { dateFormatter } from "@/lib/format";
@@ -51,72 +52,68 @@ export type RosterLearner = {
   hasStarted: boolean;
 };
 
+type RosterRow = Database["public"]["Functions"]["course_roster"]["Returns"][number];
+
+/** The generated type marks every returned column as present, but these three are null for a learner who has not begun. */
+const toLearner = (r: RosterRow): RosterLearner => ({
+  userId: r.user_id,
+  name: r.full_name,
+  avatarUrl: r.avatar_path ? publicUrl("avatars", r.avatar_path) : null,
+  enrolledAt: r.enrolled_at,
+  progress: r.progress,
+  lastActive: r.last_active,
+  quizAverage: r.quiz_average,
+  completedAt: r.completed_at,
+  hasStarted: Boolean(r.last_active),
+});
+
 export async function getRoster(courseId: string, params: RosterParams) {
   const { course, supabase } = await getManagedCourse(courseId);
-  // shortcut: loads the whole roster and filters, sorts and pages in memory (PostgREST caps a response at 1,000
-  // rows, and progress/last-active are aggregates it cannot sort by); move to an RPC if a course passes ~1,000 learners.
-  const [enrollments, lessons, progress, attempts] = await Promise.all([
-    supabase.from("enrollments").select("user_id, created_at, completed_at, profiles(full_name, avatar_path)").eq("course_id", courseId),
-    supabase.from("lessons").select("id", { count: "exact", head: true }).eq("course_id", courseId),
-    supabase.from("lesson_progress").select("user_id, status, updated_at").eq("course_id", courseId),
-    supabase.from("quiz_attempts").select("user_id, score").eq("course_id", courseId),
+  const fetchPage = async (page: number) =>
+    check(
+      await supabase.rpc("course_roster", {
+        p_course_id: courseId,
+        p_search: params.q,
+        p_sort: params.sort,
+        p_limit: ROSTER_PAGE_SIZE,
+        p_offset: (page - 1) * ROSTER_PAGE_SIZE,
+      }),
+    );
+  const [enrolled, requested] = await Promise.all([
+    supabase.from("enrollments").select("id", { count: "exact", head: true }).eq("course_id", courseId),
+    fetchPage(params.page),
   ]);
-  const enrolled = check(enrollments);
-  const progressRows = check(progress);
-  const attemptRows = check(attempts);
-  if (lessons.error) throw new Error(lessons.error.message);
-  const lessonCount = lessons.count ?? 0;
+  if (enrolled.error) throw new Error(enrolled.error.message);
 
-  const doneBy = new Map<string, { done: number; last: string }>();
-  for (const p of progressRows) {
-    const cur = doneBy.get(p.user_id) ?? { done: 0, last: "" };
-    if (p.status === "completed") cur.done += 1;
-    if (p.updated_at > cur.last) cur.last = p.updated_at;
-    doneBy.set(p.user_id, cur);
+  // The count comes with the rows, so a page past the end (an old or hand-edited URL) has none: show the last page.
+  let page = params.page;
+  let rows = requested;
+  if (rows.length === 0 && page > 1) {
+    page = 1;
+    rows = await fetchPage(1);
+    const last = Math.ceil((rows[0]?.total_count ?? 0) / ROSTER_PAGE_SIZE);
+    if (last > 1) {
+      page = last;
+      rows = await fetchPage(last);
+    }
   }
-  const scoresBy = new Map<string, number[]>();
-  for (const a of attemptRows) scoresBy.set(a.user_id, [...(scoresBy.get(a.user_id) ?? []), a.score]);
+  const total = rows[0]?.total_count ?? 0;
 
-  const all: RosterLearner[] = enrolled.map((e) => {
-    const p = doneBy.get(e.user_id);
-    const scores = scoresBy.get(e.user_id);
-    return {
-      userId: e.user_id,
-      name: e.profiles?.full_name ?? "Former learner",
-      avatarUrl: e.profiles?.avatar_path ? publicUrl("avatars", e.profiles.avatar_path) : null,
-      enrolledAt: e.created_at,
-      progress: lessonCount ? Math.min(100, Math.round((100 * (p?.done ?? 0)) / lessonCount)) : 0,
-      lastActive: p?.last || null,
-      quizAverage: scores ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null,
-      completedAt: e.completed_at,
-      hasStarted: Boolean(p),
-    };
-  });
-
-  const needle = params.q.toLowerCase();
-  const matches = needle ? all.filter((l) => l.name.toLowerCase().includes(needle)) : all;
-  const byName = (a: RosterLearner, b: RosterLearner) => a.name.localeCompare(b.name, "en");
-  matches.sort((a, b) => {
-    if (params.sort === "progress") return b.progress - a.progress || byName(a, b);
-    if (params.sort === "active") return (b.lastActive ?? "").localeCompare(a.lastActive ?? "") || byName(a, b);
-    return byName(a, b);
-  });
-
-  const pageCount = Math.max(1, Math.ceil(matches.length / ROSTER_PAGE_SIZE));
-  const page = Math.min(params.page, pageCount);
   return {
     course,
-    learners: matches.slice((page - 1) * ROSTER_PAGE_SIZE, page * ROSTER_PAGE_SIZE),
-    total: matches.length,
-    enrolledTotal: all.length,
+    learners: rows.map(toLearner),
+    total,
+    enrolledTotal: enrolled.count ?? 0,
     page,
-    pageCount,
+    pageCount: Math.max(1, Math.ceil(total / ROSTER_PAGE_SIZE)),
   };
 }
 
 const rpcSchema = z.object({
   enrolled: z.number(),
   completed: z.number(),
+  active_7d: z.number(),
+  quiz_average: z.number().nullable(),
   enrollments_by_week: z.array(z.object({ week: z.string(), count: z.number() })),
   lessons: z.array(z.object({ lesson_id: z.string(), title: z.string(), kind: z.string(), started: z.number(), completed: z.number() })),
   quiz_scores: z.array(z.object({ bucket: z.number(), count: z.number() })),
@@ -129,16 +126,7 @@ export type CourseAnalytics = Awaited<ReturnType<typeof getAnalytics>>;
 
 export async function getAnalytics(courseId: string) {
   const { course, supabase } = await getManagedCourse(courseId);
-  const since = new Date(Date.now() - 7 * DAY_MS).toISOString();
-  const [rpc, attempts, recent] = await Promise.all([
-    supabase.rpc("course_analytics", { p_course_id: courseId }),
-    supabase.from("quiz_attempts").select("score").eq("course_id", courseId),
-    supabase.from("lesson_progress").select("user_id").eq("course_id", courseId).gte("updated_at", since),
-  ]);
-  if (rpc.error) throw new Error(rpc.error.message);
-  const stats = rpcSchema.parse(rpc.data);
-  const scores = check(attempts).map((a) => a.score);
-  const activeLearners = new Set(check(recent).map((r) => r.user_id)).size;
+  const stats = rpcSchema.parse(check(await supabase.rpc("course_analytics", { p_course_id: courseId })));
 
   // The RPC returns only weeks that had enrollments; fill the last 12 Monday-based weeks (UTC, like date_trunc).
   const now = new Date();
@@ -160,9 +148,9 @@ export async function getAnalytics(courseId: string) {
     enrolled: stats.enrolled,
     completed: stats.completed,
     completionRate: stats.enrolled ? Math.round((100 * stats.completed) / stats.enrolled) : null,
-    averageQuizScore: scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null,
-    quizAttempts: scores.length,
-    activeLearners,
+    averageQuizScore: stats.quiz_average,
+    quizAttempts: stats.quiz_scores.reduce((sum, b) => sum + b.count, 0),
+    activeLearners: stats.active_7d,
     weeks,
     lessons: stats.lessons.map((l) => ({
       id: l.lesson_id,

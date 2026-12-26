@@ -23,7 +23,8 @@ export function HeaderSearch() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key.toLowerCase() !== "k" || !(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey) return;
+      // Browser autofill sends a "keydown" that has no `key`, whatever the type says.
+      if (e.key?.toLowerCase() !== "k" || !(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey) return;
       e.preventDefault();
       setOpen(true);
     };

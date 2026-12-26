@@ -5,6 +5,8 @@ import { CatalogResults, CatalogResultsSkeleton } from "@/features/catalog/compo
 export const metadata: Metadata = {
   title: "Courses",
   description: "Free courses in data, design, code, product and writing from working practitioners. Enroll in one click.",
+  // Searches and filters are views of the same list.
+  alternates: { canonical: "/courses" },
 };
 
 export default function CoursesPage({ searchParams }: PageProps<"/courses">) {

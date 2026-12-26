@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import type { SeedCode, SeedLesson, SeedQuestion } from "../../seed-data";
 import { transcript } from "../../animations/transcript";
 
@@ -29,15 +30,29 @@ const NODE_NOTE = {
 export function moduleKit(prefix: string, course = "dsa") {
   const videoKey = `${course}-${prefix}-video`;
   return {
-    video: (title: string, isPreview = false): SeedLesson => ({
-      key: videoKey,
-      title,
-      kind: "video",
-      durationSec: 0, // the seed reads the real length from the file
-      videoFile: `${course}-${prefix}.mp4`,
-      isPreview,
-      bodyMd: transcript(prefix),
-    }),
+    video: (title: string, isPreview = false): SeedLesson => {
+      const videoFile = `${course}-${prefix}.mp4`;
+      const bodyMd = transcript(prefix);
+      // Until its cartoon is recorded, the lesson is the same story to read.
+      if (!existsSync(new URL(`../../sample-media/${videoFile}`, import.meta.url)))
+        return {
+          key: videoKey,
+          title: title.replace(/^Watch: /, "Read: "),
+          kind: "article",
+          durationSec: 180,
+          isPreview,
+          bodyMd: bodyMd.replace("### What the video says", "### The story"),
+        };
+      return {
+        key: videoKey,
+        title,
+        kind: "video",
+        durationSec: 0, // the seed reads the real length from the file
+        videoFile,
+        isPreview,
+        bodyMd,
+      };
+    },
     article: (title: string, minutes: number, bodyMd: string, isPreview = false): SeedLesson => ({
       key: `${course}-${prefix}-notes`,
       title,

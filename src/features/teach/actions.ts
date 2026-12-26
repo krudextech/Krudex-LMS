@@ -11,7 +11,7 @@ export async function applyToTeach(input: ApplicationInput): Promise<ActionResul
   if (!parsed.ok) return parsed.result;
   const user = await getCurrentUser();
   if (!user) return fail("UNAUTHENTICATED", "Your session has ended. Log in again.");
-  if (user.suspended) return fail("FORBIDDEN", "Your account is suspended, so you can't apply to teach. Contact support if this is a mistake.");
+  if (user.suspended) return fail("FORBIDDEN", "Your account is suspended, so you can't apply to teach. If this is a mistake, write to us from the Contact page.");
   if (isInstructor(user)) return fail("CONFLICT", "You can already teach on Krudex. Open the Studio to start a course.");
 
   const supabase = await createClient();

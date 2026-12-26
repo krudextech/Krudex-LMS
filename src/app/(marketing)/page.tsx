@@ -17,9 +17,12 @@ import {
 } from "@/features/catalog/components/home-sections";
 import { SearchDemo } from "@/features/catalog/components/search-demo";
 import { CertificateFace } from "@/features/certificates/components/certificate-face";
+import { env } from "@/lib/env";
+import { JsonLd } from "@/lib/json-ld";
 
 export const metadata: Metadata = {
   title: { absolute: "Krudex — free courses with certificates you can verify" },
+  alternates: { canonical: "/" },
 };
 
 const steps = [
@@ -42,6 +45,15 @@ const stagger = (n: number) => ({ "--krx-delay": `calc(var(--stagger) * ${n})` }
 export default function HomePage() {
   return (
     <>
+      <JsonLd
+        data={{
+          "@type": "WebSite",
+          name: "Krudex",
+          url: env.siteUrl,
+          publisher: { "@type": "Organization", name: "Krudex", url: env.siteUrl, logo: `${env.siteUrl}/icon.svg` },
+          potentialAction: { "@type": "SearchAction", target: `${env.siteUrl}/courses?q={search_term_string}`, "query-input": "required name=search_term_string" },
+        }}
+      />
       <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-10 lg:grid-cols-2 lg:gap-16 lg:py-20">
         <div className="flex min-w-0 flex-col items-start gap-6">
           <h1 className="krx-fade-up font-display text-display leading-tight">Learn something useful, for free.</h1>

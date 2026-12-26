@@ -2,7 +2,7 @@
 // Run: pnpm seed   (reads .env.local). Safe to re-run: seed courses and users are deleted and recreated.
 // Run: pnpm seed --add <course key>...   adds only those courses, deletes nothing and leaves accounts alone.
 // Uses the service-role key, so RLS is bypassed but every trigger (completion, certificates, notifications) still runs.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import type { Database, Json } from "../src/lib/database.types";
 import { mp4DurationSec } from "./mp4-duration";
@@ -79,9 +79,20 @@ async function wipe() {
   if (old.length) ok(await db.from("courses").delete().in("id", old.map((c) => c.id)), "delete seed courses");
 
   for (const id of seedUserIds) ok(await db.auth.admin.deleteUser(id), `delete user ${id}`);
+
+  // Contact messages outlive their sender's account, and old ones count toward the daily limit per address.
+  ok(await db.from("support_messages").delete().like("email", "%@example.com"), "delete demo messages");
+}
+
+/** Stops before anything is deleted if a file the seed uploads is missing. */
+function checkMedia() {
+  const files = data.courses.flatMap((c) => c.modules.flatMap((m) => m.lessons.flatMap((l) => l.videoFile ?? [])));
+  const missing = [...new Set(files)].filter((f) => !existsSync(new URL(`./sample-media/${f}`, import.meta.url)));
+  if (missing.length) throw new Error(`Nothing was changed. Missing from scripts/sample-media/: ${missing.join(", ")}`);
 }
 
 async function seed() {
+  checkMedia();
   if (addKeys) {
     const slugs = data.courses.filter((c) => addKeys.includes(c.key)).map((c) => c.slug);
     const there = must(await db.from("courses").select("slug").in("slug", slugs), "find courses");
@@ -141,6 +152,12 @@ async function seed() {
   const lessonId = new Map<string, string>();
   const lessonKind = new Map<string, string>();
   const curriculum = new Map<string, string[]>(); // course key -> lesson keys in order
+  // The Animation tab plays a video, so an exercise whose cartoon is not recorded yet gets no link.
+  const animationFor = (key?: string) => {
+    if (!key) return null;
+    const id = lessonId.get(key) ?? fail(`unknown animation ${key}`);
+    return lessonKind.get(key) === "video" ? id : null;
+  };
   for (const [i, c] of data.courses.entries()) {
     if (addKeys && !addKeys.includes(c.key)) continue;
     const course = must(
@@ -225,7 +242,7 @@ async function seed() {
               hints: code.hints,
               difficulty: code.difficulty ?? null,
               // A module's animation comes before its exercises, so its lesson already exists.
-              video_lesson_id: code.videoLesson ? (lessonId.get(code.videoLesson) ?? fail(`unknown animation ${code.videoLesson}`)) : null,
+              video_lesson_id: animationFor(code.videoLesson),
             }),
             `exercise ${l.key}`,
           );
