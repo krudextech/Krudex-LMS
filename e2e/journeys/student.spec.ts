@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { login } from "../helpers/login";
-import { hasNoHorizontalOverflow, mail, openAs, psql } from "../helpers/session";
+import { hasNoHorizontalOverflow, mail, openAs, psql, toastText } from "../helpers/session";
 
 // Alexandra has done one DSA lesson and has no other spec that depends on this course.
 const LEARNER = mail("alexandra.vanderwesthuizen");
